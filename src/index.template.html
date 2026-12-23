@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tribal island</title>
-<meta name="claude:search" content="A 3D real-time-strategy style game world in the browser: a tropical island with palms, grass, rocks, a waterfall, creek and pond. The player guides a detailed tribal hero by clicking the ground or with WASD, hikes to the waterfall, builds a campfire there to found a camp, hunts a wild boar by sneaking and throwing a spear, carries it home and cooks it, dodges a charging sow, welcomes a second islander into the tribe, gathers flint and plants, knaps stone tools to a chalk outline, weaves baskets, raises pigs in a pen, builds a mud hut and a cellar, and pans, rotates and zooms the camera. First build of a tribal simulation game for Mac and Windows.">
+<meta name="claude:search" content="A 3D real-time-strategy style game world in the browser: a tropical island with palms, grass, rocks, a waterfall, creek and pond. The player guides a detailed tribal hero by clicking the ground or with WASD, hikes to the waterfall, builds a campfire there to found a camp, hunts a wild boar by sneaking and throwing a spear, carries it home and cooks it, dodges a charging sow, welcomes a second islander into the tribe, gathers flint and plants, knaps stone tools to a chalk outline, finds raw materials by exploring on foot, weaves baskets, raises pigs in a pen, builds a mud hut and a cellar, and pans, rotates and zooms the camera. First build of a tribal simulation game for Mac and Windows.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Nunito+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -80,7 +80,7 @@ kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hi
       <button id="btnSneak" class="panel" hidden aria-pressed="false" title="Move quietly (Z)"><span id="sneaklabel">Sneak</span> <kbd>Z</kbd></button>
       <button id="gait" class="panel" aria-pressed="true" title="Switch between running and walking (R)"><span id="gaitlabel">Running</span> <kbd>R</kbd></button>
       <button id="btnFollow" class="panel" hidden aria-pressed="false" title="Take Peng along, or send her back to camp (G)"><span id="followlabel">Call Peng</span> <kbd>G</kbd></button>
-      <button id="btnForage" class="panel" hidden aria-pressed="false" title="Send Peng foraging (J)"><span id="foragelabel">Send Peng foraging</span> <kbd>J</kbd></button>
+      <button id="btnForage" class="panel" hidden aria-pressed="false" title="Send Peng to gather by herself (J)"><span id="foragelabel">Send Peng foraging</span> <kbd>J</kbd></button>
       <button id="btnCraft" class="panel" hidden title="Make tools at camp (K)">Craft <kbd>K</kbd></button></div>
       <div class="row"><button id="heroCard" class="panel" title="Center on the hero (Space)"><img id="portrait" alt=""><span><span class="name">Hero</span><br><span id="state">Resting</span><span class="hp"><i id="hp"></i></span></span></button>
       <button id="araCard" class="panel" hidden title="Give Peng orders (2)"><img id="araface" alt=""><span><span class="name">Peng</span><br><span class="sub" id="arastate">At camp</span></span></button></div>
@@ -104,7 +104,7 @@ kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hi
 <dt><kbd>1</kbd> <kbd>2</kbd>, or Tab</dt><dd>Choose who takes your orders. <kbd>G</kbd> brings Peng along or sends her back to camp.</dd>
 <dt><kbd>T</kbd>, or click it</dt><dd>Throw the spear, strike with a blade, lift the boar or cook it, whichever comes next</dd>
 <dt><kbd>K</kbd></dt><dd>Craft at camp: knap flint into blades, bind handles, weave a satchel or basket, and build a pigpen, hut or cellar. Click a building to use it.</dd>
-<dt><kbd>J</kbd></dt><dd>Send Peng foraging, or call it off</dd>
+<dt><kbd>J</kbd></dt><dd>Once you have a hut, send Peng to gather by herself, or call it off</dd>
 <dt><kbd>C</kbd></dt><dd>Look at your camp</dd>
 <dt><kbd>X</kbd></dt><dd>Stop where you are</dd>
 <dt>Drag, or arrow keys</dt><dd>Move the camera across the island</dd>

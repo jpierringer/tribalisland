@@ -80,7 +80,7 @@ class Village {
   stop(u) { const j = this.jobs.get(u); if (!j) return; this.jobs.delete(u); if (j.ph === 'do') { u.work = 0; u.lock = false; } if (j.pig?.held === u) { const k = j.pig; k.held = null; u.carry = false; k.pos.set(u.pos.x, u.pos.y, u.pos.z); k.b0 = [u.pos.x, u.pos.z]; } if (u === this.tribe.u && this.tribe.mode === 'work') { this.tribe.mode = 'camp'; this.tribe.tm = 0; } this.dirty = true; }
   busy(u) { return this.jobs.has(u); }
   work(q, us) { us.forEach((u, i) => { if (u === this.hero && (u.lock || u.carry)) return; this.give(u, { kind: 'build', q, at: v => this.stand(q, v, i), face: q, run: (dt) => { q.p = Math.min(1, q.p + dt / BUILD[q.k].time); this.show(q); if (q.p >= 1) { this.finish(q); return true; } return q.p >= 1; } }); }); }
-  finish(q) { this.keep(); this.dirty = true; const t = { pen: ['The pigpen is ready', 'Now it needs pigs. Piglets can be carried here.'], hut: ['A roof for the tribe', 'Mud and grass keep out the rain. There is room for more people now.'], cellar: ['The cellar is ready', 'Cool and dark. It keeps 100 food and drink for the village.'] }[q.k]; this.banner(...t); }
+  finish(q) { this.keep(); this.dirty = true; const t = { pen: ['The pigpen is ready', 'Now it needs pigs. Piglets can be carried here.'], hut: ['A roof for the tribe', 'Peng knows the island well now. Press J and she gathers by herself.'], cellar: ['The cellar is ready', 'Cool and dark. It keeps 100 food and drink for the village.'] }[q.k]; this.banner(...t); }
   once(u, q, t, f) { this.give(u, { kind: 'act', q, at: v => this.stand(q, v), face: q, run: (dt, j) => { if (j.t < t) return false; f(); this.keep(); this.dirty = true; return true; } }); }
   /* ---- piglets ---- */
   orphans() { return this.hunt.kids.filter(k => k.root.visible && !k.held && (this.hunt.sow.dead || !this.hunt.sow.root.visible)); }
@@ -107,7 +107,7 @@ class Village {
   /* ---- what each building offers ---- */
   info() {
     const q = this.sites[this.open]; if (!q) return null; const s = this.stock, B = BUILD[q.k], u = [...this.members()].find(v => !v.lock && !v.carry && !(v === this.hero && this.hunt.blocksFire)) || this.hero, A = []; if (q.p < 1) return { h: B.name, p: `${Math.floor(q.p * 100)}% built`, a: [['Keep building', true, () => this.work(q, this.members())]] };
-    if (q.k === 'hut') return { h: 'Hut', p: 'Sleeps four, so there is room for two more people.', a: [] };
+    if (q.k === 'hut') return { h: 'Hut', p: 'Sleeps four, so there is room for two more people. With a home to return to, Peng gathers by herself: press J.', a: [] };
     if (q.k === 'cellar') return { h: 'Cellar', p: `${this.stored} of ${this.cap} food and drink. ` + (FOOD.filter(k => s[k]).map(k => `${KIND[k].name} ${s[k]}`).join(', ') || 'Nothing stored yet') + '.', a: [] };
     const big = this.pigs.filter(p => p.big), sm = this.pigs.length - big.length, milk = this.pigs.filter(p => p.milk >= 1).length, food = Object.keys(FEED).find(k => s[k] > 0), preg = this.pigs.find(p => p.preg > 0), pair = big.some(p => p.f) && big.some(p => !p.f);
     const full = this.feed <= 0 ? 'hungry' : this.feed < 4 ? 'nearly out of food' : 'well fed'; A.push([food ? `Feed them ${KIND[food].name.toLowerCase()}` : 'Feed them (no plants stored)', food && this.feed < 14, () => this.once(u, q, 1.6, () => { let n = 0; while (n < 3 && s[food] > 0 && this.feed < 15) { s[food]--; this.feed += FEED[food]; n++; } this.say(this.name(u) + ' fed the pigs'); })]);
