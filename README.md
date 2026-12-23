@@ -1,0 +1,28 @@
+# Tribal Island
+
+A 3D tribal simulation game for the browser, made for Mac and Windows. Lead Hero to the waterfall, light a campfire, hunt boar, knap stone tools, welcome Peng and grow a village.
+
+Play: https://jpierringer.github.io/tribalisland/
+
+## Layout
+
+- `index.html`: the built game, one self-contained file. GitHub Pages serves this. Do not edit it by hand.
+- `src/`: the game code and the page template, joined in file-name order.
+- `tools/build.py`: builds `index.html`. The `build_hero.py` and `build_boar.py` scripts make the character models.
+- `ext/`: source body meshes and motion capture used by those scripts.
+- `tests/`: scripted play-throughs using Playwright.
+
+## Build
+
+    npm install
+    npm run build
+
+The character models are already built. To rebuild them:
+
+    python3 tools/build_hero.py      # Hero
+    python3 tools/build_hero.py f    # Peng
+    python3 tools/build_boar.py      # boar, sow and piglets
+
+## Credits
+
+Body meshes from MakeHuman (see `ext/mh/LICENSE.md`). Motion capture from the CMU Graphics Lab Motion Capture Database. Rendering by three.js.

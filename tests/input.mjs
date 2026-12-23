@@ -1,0 +1,16 @@
+import {chromium} from 'playwright';import fs from 'fs';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const mk=async(o)=>{const c=await b.newContext(o),p=await c.newPage();p.setDefaultTimeout(120000);p.on('console',m=>m.type()=='error'&&!/ERR_FAILED/.test(m.text())&&console.log(m.text().slice(0,600)));p.on('pageerror',e=>console.log('PAGEERR',e.message));
+await p.route('https://**',r=>{const m=r.request().url().match(/three@[^/]+\/(.*)$/);return m?r.fulfill({contentType:'text/javascript',body:fs.readFileSync('node_modules/three/'+m[1])}):r.abort()});await p.route('http://game.test/**',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync('index.html')}));
+await p.addInitScript(()=>localStorage.setItem('tribe.quality','low'));await p.goto('http://game.test/');await p.waitForFunction('window.__game');return p};
+const p=await mk({viewport:{width:640,height:420}});const S=()=>p.evaluate(()=>{const g=__game;return JSON.stringify({pos:g.hero.pos.toArray().map(v=>+v.toFixed(1)),path:g.hero.path.length,d:+g.rts.td.toFixed(1),yaw:+g.rts.tyaw.toFixed(2),follow:g.rts.follow,run:g.hero.run})});
+await p.waitForTimeout(4000);console.log('start',await S());
+await p.mouse.click(420,150);await p.waitForTimeout(6000);console.log('left click',await S());
+await p.mouse.click(300,170,{button:'right'});await p.waitForTimeout(3000);console.log('right click',await S());
+await p.mouse.wheel(0,-300);await p.waitForTimeout(500);console.log('wheel',await S());
+await p.mouse.move(300,200);await p.mouse.down();await p.mouse.move(360,240,{steps:5});await p.mouse.up();console.log('drag',await S());
+await p.mouse.move(300,200);await p.mouse.down({button:'right'});await p.mouse.move(400,200,{steps:5});await p.mouse.up({button:'right'});console.log('rdrag',await S());
+await p.keyboard.press('Space');await p.keyboard.press('r');await p.keyboard.down('w');await p.waitForTimeout(4000);await p.keyboard.up('w');console.log('space,r,w',await S());
+await p.keyboard.press('h');await p.waitForTimeout(500);await p.setViewportSize({width:1100,height:760});await p.waitForTimeout(1500);await p.screenshot({path:'shots/help.png'});await p.click('#helpClose');
+await p.mouse.click(150,650);await p.waitForTimeout(800);console.log('map',await S());await p.close();
+const m=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await m.waitForTimeout(5000);await m.screenshot({path:'shots/phone.png'});await b.close();

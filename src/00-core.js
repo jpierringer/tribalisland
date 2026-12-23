@@ -1,0 +1,53 @@
+/* ===== Core: constants, noise, shared uniforms ===== */
+const WORLD = 480, N = 641, CELL = WORLD / (N - 1), HALF = WORLD / 2;
+const SUN = new THREE.Vector3(-.58, .74, .5).normalize();
+const SUN_COLOR = new THREE.Color('#ffe0ae'), HORIZON = new THREE.Color('#bfe0ea');
+const { clamp, lerp, smoothstep } = THREE.MathUtils;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const PERM = (() => { const r = mulberry(1337), p = Uint8Array.from({ length: 256 }, (_, i) => i); for (let i = 255; i > 0; i--) { const j = r() * (i + 1) | 0;[p[i], p[j]] = [p[j], p[i]]; } const o = new Uint8Array(512); for (let i = 0; i < 512; i++) o[i] = p[i & 255]; return o; })();
+const GX = Float32Array.from({ length: 256 }, (_, i) => Math.cos(i / 256 * Math.PI * 2)), GY = Float32Array.from({ length: 256 }, (_, i) => Math.sin(i / 256 * Math.PI * 2));
+/* gradient noise, about -1..1; `per` makes it tile */
+function perlin(x, y, per = 256, seed = 0) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, m = (a) => ((a % per) + per) % per;
+  const h = (a, b) => PERM[PERM[(m(a) + seed) & 255] + (m(b) & 255)];
+  const u = xf * xf * xf * (xf * (xf * 6 - 15) + 10), v = yf * yf * yf * (yf * (yf * 6 - 15) + 10);
+  const g = (k, a, b) => GX[k] * a + GY[k] * b;
+  const a = g(h(xi, yi), xf, yf), b = g(h(xi + 1, yi), xf - 1, yf), c = g(h(xi, yi + 1), xf, yf - 1), d = g(h(xi + 1, yi + 1), xf - 1, yf - 1);
+  return (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) * 1.5;
+}
+function fbm(x, y, oct = 4, seed = 0) { let s = 0, a = .5; for (let i = 0; i < oct; i++) { s += a * perlin(x, y, 256, seed + i * 17); x *= 2.03; y *= 2.03; a *= .5; } return s; }
+
+/* 256px tiling noise: R soft fbm, G second fbm, B cells, A fine grain */
+function makeNoiseTexture() {
+  const S = 256, d = new Uint8Array(S * S * 4), r = mulberry(5), C = 14, pts = Array.from({ length: C * C }, () => [r(), r()]);
+  const F = (x, y, f, o, s) => { let v = 0, a = .5; for (let i = 0; i < o; i++) { v += a * perlin(x * f, y * f, f, s + i * 31); f *= 2; a *= .5; } return v; };
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+    const u = i / S, v = j / S, k = (j * S + i) * 4;
+    let m1 = 9, m2 = 9; const cx = Math.floor(u * C), cy = Math.floor(v * C);
+    for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const q = pts[((cy + b + C) % C) * C + (cx + a + C) % C], e = Math.hypot(cx + a + q[0] - u * C, cy + b + q[1] - v * C); if (e < m1) { m2 = m1; m1 = e; } else if (e < m2) m2 = e; }
+    d[k] = clamp(128 + 190 * F(u, v, 4, 5, 3), 0, 255); d[k + 1] = clamp(128 + 190 * F(u, v, 6, 5, 91), 0, 255);
+    d[k + 2] = clamp((m2 - m1) * 255, 0, 255); d[k + 3] = clamp(128 + 200 * F(u, v, 32, 3, 47), 0, 255);
+  }
+  const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
+
+/* uniforms shared (by reference) with every material in the world */
+const U = {
+  uTime: { value: 0 }, uNoise: { value: null }, uHT: { value: null }, uHero: { value: new THREE.Vector4(0, -99, 0, 0) },
+  uSun: { value: SUN }, uSunC: { value: SUN_COLOR }, uHorizon: { value: HORIZON }, uFocus: { value: new THREE.Vector2() }, uCamDist: { value: 30 },
+  uLook: { value: new THREE.Vector3() }, uCamp: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uFall: { value: new THREE.Vector3() },
+};
+const GLSL_WORLD = `
+uniform float uTime,uCamDist; uniform sampler2D uNoise,uHT; uniform vec4 uHero,uCamp; uniform vec3 uLook; uniform vec2 uFocus;
+vec4 ht(vec2 p){ return texture2D(uHT,((p+${HALF.toFixed(1)})/${CELL}+.5)/${N}.); }   // height, grass, water level, sand
+float cloudShade(vec2 p){ float c=texture2D(uNoise,p*.0017+uTime*vec2(.0011,.0006)).r*.65+texture2D(uNoise,p*.0043+uTime*vec2(.0016,.0002)).g*.35; return mix(1.,.5,smoothstep(.52,.68,c)); }
+float campMask(vec2 p){ return uCamp.z<.01?0.:1.-smoothstep(uCamp.z*.55,uCamp.z,length(p-uCamp.xy)+(texture2D(uNoise,p*.17).g-.5)*.9); }
+vec3 grassColor(vec2 p){
+  float a=texture2D(uNoise,p*.0061).r, b=texture2D(uNoise,p*.027+.3).g, c=texture2D(uNoise,p*.11).r;
+  vec3 g=mix(vec3(.060,.150,.026),vec3(.155,.275,.040),smoothstep(.3,.7,a*.6+b*.4));
+  g=mix(g,vec3(.300,.330,.070),smoothstep(.56,.8,b)*.6); return g*(.78+.44*c);
+}`;
