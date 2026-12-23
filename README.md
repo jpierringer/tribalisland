@@ -6,9 +6,11 @@ Play: https://jpierringer.github.io/tribalisland/
 
 ## Layout
 
-- `index.html`: the built game, one self-contained file. GitHub Pages serves this. Do not edit it by hand.
+- `index.html`: the built game. GitHub Pages serves this. Do not edit it by hand.
+- `assets/`: the characters and animals, one compressed file each. Browsers keep them between updates.
+- `tribal-island-single-file.html`: made by the build, not stored here. The whole game in one file, for opening with a double click. It still needs the web for the 3D engine.
 - `src/`: the game code and the page template, joined in file-name order.
-- `tools/build.py`: builds `index.html`. The `build_hero.py` and `build_boar.py` scripts make the character models.
+- `tools/build.py`: builds `index.html`, `assets/` and the single-file copy. The `build_hero.py` and `build_boar.py` scripts make the character models.
 - `ext/`: source body meshes and motion capture used by those scripts.
 - `tests/`: scripted play-throughs using Playwright.
 

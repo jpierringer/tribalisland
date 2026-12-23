@@ -14,7 +14,8 @@ async function boot(saved) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(HORIZON, 240, 1300);
 
-  await step(8, 'Raising the island'); buildHeights();
+  try { await step(2, 'Fetching the islanders'); await fetchAssets(k => { $('bar').style.width = 2 + k * 20 + '%'; }); } catch (e) { console.error(e); $('loadmsg').textContent = location.protocol === 'file:' ? 'This copy needs the web. Open the game at its web address, or use the single-file copy.' : 'The islanders did not load. Check your connection, then reload the page.'; return; }
+  await step(24, 'Raising the island'); buildHeights();
   await step(28, 'Carving the creek'); U.uNoise.value = makeNoiseTexture(); U.uHT.value = makeHeightTexture();
   await step(40, 'Laying sand and stone'); const terrain = makeTerrain(); scene.add(terrain, makeSky(), makeOcean(), makeInlandWater(), makeWaterfall());
   await step(55, 'Growing palms and grass'); const flora = makeFlora(scene), grass = makeGrass(scene), gulls = makeGulls(scene);

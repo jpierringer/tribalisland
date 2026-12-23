@@ -1,0 +1,9 @@
+/* what the player sees when character files are slow, briefly unavailable, or missing; and that they stay cached */
+import {chromium} from 'playwright';import fs from 'fs';import http from 'http';
+let mode='ok',hits={};const type=f=>f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':'application/octet-stream';
+const srv=http.createServer((q,r)=>{const f=new URL(q.url,'http://x').pathname.slice(1)||'index.html';hits[f]=(hits[f]||0)+1;if(f.endsWith('.pack')&&(mode==='gone'||mode==='flaky'&&hits[f]===1)){r.writeHead(404);return r.end()}if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':type(f),'cache-control':'max-age=600'});r.end(f==='index.html'?fs.readFileSync(f,'utf8').replace(/https:\/\/[^"']*three@[^/"']+\//g,'/node_modules/three/'):fs.readFileSync(f))}).listen(8123);
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+for(const m of ['ok','flaky','gone']){mode=m;hits={};const c=await b.newContext({viewport:{width:700,height:450}}),p=await c.newPage();p.setDefaultTimeout(150000);await p.addInitScript(()=>localStorage.setItem('tribe.quality','low'));
+const go=async()=>{await p.goto('http://localhost:8123/#manual');await p.waitForFunction("document.body.classList.contains('ready')||document.getElementById('loadmsg').textContent.includes('did not')");return p.evaluate(()=>[document.body.classList.contains('ready'),document.getElementById('loadmsg').textContent])};
+console.log(m,'|',JSON.stringify(await go()),JSON.stringify(Object.fromEntries(Object.entries(hits).filter(a=>!/node_modules|favicon/.test(a[0])))));if(m==='ok'){hits={};await p.goto('about:blank');console.log('second visit |',JSON.stringify(await go()),JSON.stringify(Object.fromEntries(Object.entries(hits).filter(a=>!/node_modules|favicon/.test(a[0])))))}await c.close()}
+await b.close();srv.close();

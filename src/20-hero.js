@@ -1,10 +1,20 @@
 /* ===== Hero: rigged human (MakeHuman CC0 body, CMU motion capture) ===== */
+/* Characters and animals live in assets/*.pack: gzip of [manifest length][manifest json][arrays]. The single-file build has them inside the page instead. */
+const ASSETS = {};
+async function fetchAssets(onProgress) {
+  const list = JSON.parse(document.getElementById('assets').textContent), got = {}; let total = 0; for (const k in list) total += list[k].size;
+  await Promise.all(Object.entries(list).map(async ([id, a]) => {
+    let packed; if (a.data) { const raw = atob(a.data); packed = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) packed[i] = raw.charCodeAt(i); }
+    else for (let n = 0; !packed; n++) try {
+      const r = await fetch(a.url, n ? { cache: 'reload' } : {}); if (!r.ok) throw new Error(a.url + ' ' + r.status); const parts = [], rd = r.body.getReader(); got[id] = 0; for (let c; !(c = await rd.read()).done;) { parts.push(c.value); got[id] += c.value.length; onProgress(Math.min(1, Object.values(got).reduce((x, y) => x + y, 0) / total)); } packed = new Uint8Array(await new Blob(parts).arrayBuffer());
+    } catch (e) { packed = null; if (n >= 2) throw e; await new Promise(q => setTimeout(q, 700 * (n + 1))); }
+    if (packed[0] === 0x1f && packed[1] === 0x8b) packed = new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const n = new DataView(packed.buffer).getUint32(0, true); ASSETS[id] = { man: JSON.parse(new TextDecoder().decode(packed.subarray(4, 4 + n))), buf: packed.slice(4 + n).buffer };
+  }));
+}
 function loadAsset(id) {
-  const src = JSON.parse(document.getElementById(id).textContent);
-  const raw = atob(src.b64), bytes = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  const T = { int16: Int16Array, uint16: Uint16Array, uint8: Uint8Array, int8: Int8Array, float32: Float32Array };
-  return { man: src.man, get: ([o, n, t]) => new T[t](bytes.buffer, o, n) };
+  const { man, buf } = ASSETS[id], T = { int16: Int16Array, uint16: Uint16Array, uint8: Uint8Array, int8: Int8Array, float32: Float32Array };
+  return { man, get: ([o, n, t]) => new T[t](buf, o, n) };
 }
 
 const HERO_SHADERS = {
