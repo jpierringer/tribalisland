@@ -4,6 +4,8 @@ const KIND = {
   mud: { name: 'Mud', t: 1.7, give: 3, again: 45, col: '#6b4a33' }, grass: { name: 'Dry grass', t: 1.4, give: 4, again: 55, col: '#cdb35c' }, milk: { name: 'Milk', col: '#f3ead6', food: 1 }, meat: { name: 'Meat', col: '#a8402c', food: 1 },
   berry: { name: 'Berries', t: 1.9, give: 3, again: 120, col: '#c2304a', food: 1 }, tuber: { name: 'Tubers', t: 2.5, give: 1, again: 200, col: '#b98552', food: 1 }, seaweed: { name: 'Seaweed', t: 1.6, give: 2, again: 90, col: '#3f8a5a', food: 1 },
 };
+/* some wild food is not fit to eat; it all looks the same to Hero, only Peng can tell */
+const EDIBLE = { berry: ['Edible berries', 'Poisonous berries', .36], tuber: ['Edible tubers', 'Rotten tubers', .32], seaweed: ['Edible seaweed', 'Spoiled seaweed', .28] };
 const bagSize = b => Object.values(b).reduce((a, v) => a + v, 0);
 function flintGeo(seed) { // dark glassy nodule with a chalky rind
   const g = rockGeo(seed, 5, .62), G = new Geo(), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), rind = perlin(x * 1.6 + seed, z * 1.6 + y * 2) > .06; G.v(V3(x, y, z).multiplyScalar(.2), V3(n.getX(i), n.getY(i), n.getZ(i)), rind ? RGB(.60, .57, .50) : RGB(.045, .055, .075), 0, clamp(.65 + y * .4, .35, 1)); G.i.push(i); } return G.build();
@@ -31,30 +33,34 @@ class Nodes {
     many('flint', 5, () => { const a = r() * 6.28, d = 6 + r() * 8, x = CAMP.x + Math.cos(a) * d, z = CAMP.z + Math.sin(a) * d; return dry(x, z) ? [x, z] : null; }, 1.25); many('flint', 16, () => creek(3, 7), 1.25); many('stone', 12, () => creek(2.8, 6), 1.1);
     many('stick', 6, () => { const a = r() * 6.28, d = 13 + r() * 14, x = CAMP.x + Math.cos(a) * d, z = CAMP.z + Math.sin(a) * d; return dry(x, z) && slopeAt(x, z) < .6 ? [x, z] : null; }); many('stick', 30, () => wood(0)); many('reed', 16, pond); many('reed', 22, () => creek(2.8, 5)); many('berry', 30, () => wood(-.06), .95); many('tuber', 12, () => creek(4, 10), 1.1); many('tuber', 16, () => wood(.02), 1.1);
     many('seaweed', 34, () => { const [x, z] = any(), h = heightAt(x, z); return h > .12 && h < .62 ? [x, z] : null; }, 1.2); many('mud', 26, () => creek(2.3, 3.6), 1.15); many('mud', 10, pond, 1.15); many('grass', 8, () => { const a = r() * 6.28, d = 15 + r() * 20, x = CAMP.x + Math.cos(a) * d, z = CAMP.z + Math.sin(a) * d; return dry(x, z) && slopeAt(x, z) < .5 ? [x, z] : null; }, 1.1); many('grass', 34, () => { const [x, z] = any(); return heightAt(x, z) > 2 && slopeAt(x, z) < .5 && fbm(x * .017, z * .017, 3, 70) < .04 && dry(x, z) ? [x, z] : null; }, 1.1);
+    { const q = mulberry(41); for (const n of this.list) n.foul = !!EDIBLE[n.k] && q() < EDIBLE[n.k][2]; }
     this.s.berry.cap = this.list.filter(n => n.k === 'berry').length; Object.values(this.s).forEach(s => s.finish()); flora.all.push(...Object.values(this.s)); this.dirty = true;
   }
   take(n) { n.ready = false; n.t = KIND[n.k].again || 0; const V = this.s[n.k].v; let a = V[n.v].items; a.splice(a.indexOf(n.it), 1); if (n.bare) V[1].items.push(n.bare); this.dirty = true; }
-  back(n) { n.ready = true; const V = this.s[n.k].v; V[n.v].items.push(n.it); if (n.bare) { const a = V[1].items; a.splice(a.indexOf(n.bare), 1); } this.dirty = true; }
+  back(n) { n.ready = true; if (n.k === 'tuber' || n.k === 'seaweed') { n.foul = Math.random() < EDIBLE[n.k][2]; n.known = false; } const V = this.s[n.k].v; V[n.v].items.push(n.it); if (n.bare) { const a = V[1].items; a.splice(a.indexOf(n.bare), 1); } this.dirty = true; }
   update(dt) { for (const n of this.list) if (!n.ready && n.t > 0 && (n.t -= dt) <= 0) this.back(n); }
-  near(x, z, kinds, max = 1e9) { let b = null, bd = max; const now = performance.now(); for (const n of this.list) { if (!n.ready || (n.bad && now - n.bad < 30000) || n.busy || !kinds.includes(n.k)) continue; const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; b = n; } } return b; }
+  near(x, z, kinds, max = 1e9, skipFoul = false) { let b = null, bd = max; const now = performance.now(); for (const n of this.list) { if (!n.ready || (n.bad && now - n.bad < 30000) || n.busy || (skipFoul && n.foul) || !kinds.includes(n.k)) continue; const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; b = n; } } return b; }
 }
 
 /* one member's hands and bag: go, kneel, pick, carry home */
 class Gatherer {
-  constructor(u, name, nodes, stock, camp, say) { Object.assign(this, { u, name, nodes, stock, camp, say }); this.bag = {}; this.cap = 8; this.job = null; this.auto = null; this.dirty = true; this.room = () => 1e9; }
+  constructor(u, name, nodes, stock, camp, say) { Object.assign(this, { u, name, nodes, stock, camp, say }); this.bag = {}; this.foul = {}; this.expert = false; this.sort = null; this.cap = 8; this.job = null; this.auto = null; this.dirty = true; this.room = () => 1e9; }
   get load() { return bagSize(this.bag); }
   get atCamp() { const c = this.camp.home; return c && Math.hypot(this.u.pos.x - c[0], this.u.pos.z - c[1]) < 7; }
   cancel() { if (this.job) { if (this.job.n) this.job.n.busy = false; if (this.job.ph === 'pick') { this.u.work = 0; this.u.lock = false; } } this.job = null; this.dirty = true; }
-  pick(n) { this.cancel(); if (this.load >= this.cap) { this.say(this.name + ' can’t carry more. Take it back to camp first.'); return false; } const u = this.u, d = Math.hypot(u.pos.x - n.x, u.pos.z - n.z) || 1, r = n.k === 'berry' ? 1.05 : .72, x = n.x + (u.pos.x - n.x) / d * r, z = n.z + (u.pos.z - n.z) / d * r; walkable(x, z) ? u.goTo(x, z) : u.goTo(n.x, n.z); n.busy = true; this.job = { ph: 'go', n, t: 0 }; this.dirty = true; return true; }
+  pick(n) { this.cancel(); if (this.refuse(n)) return false; if (this.load >= this.cap) { this.say(this.name + ' can’t carry more. Take it back to camp first.'); return false; } const u = this.u, d = Math.hypot(u.pos.x - n.x, u.pos.z - n.z) || 1, r = n.k === 'berry' ? 1.05 : .72, x = n.x + (u.pos.x - n.x) / d * r, z = n.z + (u.pos.z - n.z) / d * r; walkable(x, z) ? u.goTo(x, z) : u.goTo(n.x, n.z); n.busy = true; this.job = { ph: 'go', n, t: 0 }; this.dirty = true; return true; }
+  /* Peng leaves alone what she knows is bad */
+  refuse(n) { if (!this.expert || !n.foul || !n.known) return false; this.say(EDIBLE[n.k][1] + '! ' + this.name + ' leaves them alone.'); return true; }
   home() { this.cancel(); const c = this.camp.home; for (let i = 0; i < 14; i++) { const a = Math.atan2(this.u.pos.x - c[0], this.u.pos.z - c[1]) + (i % 2 ? 1 : -1) * i * .22, x = c[0] + Math.sin(a) * 3, z = c[1] + Math.cos(a) * 3; if (walkable(x, z)) { this.u.goTo(x, z); break; } } this.job = { ph: 'home', t: 0 }; }
   update(dt) {
-    const u = this.u, j = this.job; if (this.load && this.atCamp && !u.lock && Object.keys(this.bag).some(k => this.bag[k] && (!KIND[k].food || this.room() > 0))) { const s = Object.entries(this.bag).map(([k, v]) => { const n = KIND[k].food ? Math.min(v, this.room()) : v; this.stock[k] = (this.stock[k] || 0) + n; if (n < v) this.bag[k] = v - n; else delete this.bag[k]; return n + ' ' + KIND[k].name.toLowerCase(); }).join(', '); this.dirty = true; this.onStore?.(); this.say(this.name + ' brought in ' + s); }
+    const u = this.u, j = this.job; if (this.load && this.atCamp && !u.lock && Object.keys(this.bag).some(k => this.bag[k] && (!KIND[k].food || this.room() > 0))) { const out = []; const s = Object.entries(this.bag).map(([k, v]) => { const f = Math.min(v, this.foul[k] || 0); if (f && this.sort?.(k, f)) { v -= f; out.push(f + ' ' + EDIBLE[k][1].toLowerCase()); } delete this.foul[k]; const n = KIND[k].food ? Math.min(v, this.room()) : v; this.stock[k] = (this.stock[k] || 0) + n; if (n < v) this.bag[k] = v - n; else delete this.bag[k]; return n && n + ' ' + KIND[k].name.toLowerCase(); }).filter(Boolean).join(', '); this.dirty = true; this.onStore?.(); this.say((s ? this.name + ' brought in ' + s : '') + (out.length ? (s ? '. ' : '') + 'Peng threw out ' + out.join(' and ') : '')); }
     if (j) {
       j.t += dt; if (u.poseT >= 0) { this.cancel(); return; }
+      if (j.n && j.ph === 'go' && this.refuse(j.n)) { this.cancel(); u.stop(); return; }
       if (j.ph === 'go' && !u.path.length) { const d = Math.hypot(u.pos.x - j.n.x, u.pos.z - j.n.z); if (d < 1.9 && j.n.ready) { j.ph = 'pick'; j.t = 0; u.lock = true; u.work = 1; } else { const n = j.n; this.cancel(); n.bad = performance.now();  } }
-      else if (j.ph === 'pick') { u.yaw += wrapA(Math.atan2(j.n.x - u.pos.x, j.n.z - u.pos.z) - u.yaw) * (1 - Math.exp(-dt * 7)); if (j.t > KIND[j.n.k].t + .5) { const k = j.n.k, g = Math.min(KIND[k].give, this.cap - this.load); this.bag[k] = (this.bag[k] || 0) + g; this.nodes.take(j.n); this.cancel(); this.onPick?.(k, g); } }
+      else if (j.ph === 'pick') { u.yaw += wrapA(Math.atan2(j.n.x - u.pos.x, j.n.z - u.pos.z) - u.yaw) * (1 - Math.exp(-dt * 7)); if (j.t > KIND[j.n.k].t + .5) { const k = j.n.k, g = Math.min(KIND[k].give, this.cap - this.load); this.bag[k] = (this.bag[k] || 0) + g; if (j.n.foul) this.foul[k] = (this.foul[k] || 0) + g; this.nodes.take(j.n); this.cancel(); this.onPick?.(k, g); } }
       else if (j.ph === 'home' && !u.path.length) this.cancel(); return;
     }
-    if (this.auto && !u.lock) { const want = this.auto(); if (!want.length) { if (this.load) { if (!this.atCamp) this.home(); } else { this.auto = null; this.dirty = true; this.onIdle?.(); } return; } if (this.load >= this.cap) { this.home(); return; } const n = this.nodes.near(u.pos.x, u.pos.z, want); if (n) this.pick(n); else if (this.load && !this.atCamp) this.home(); }
+    if (this.auto && !u.lock) { const want = this.auto(); if (!want.length) { if (this.load) { if (!this.atCamp) this.home(); } else { this.auto = null; this.dirty = true; this.onIdle?.(); } return; } if (this.load >= this.cap) { this.home(); return; } const n = this.nodes.near(u.pos.x, u.pos.z, want, 1e9, this.expert); if (n) this.pick(n); else if (this.load && !this.atCamp) this.home(); }
   }
 }
