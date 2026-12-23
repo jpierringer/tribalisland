@@ -2,12 +2,13 @@
 const KIND = {
   flint: { name: 'Flint', t: 1.0, give: 1, col: '#5b6b7a' }, stone: { name: 'Hammer stone', t: 1.0, give: 1, col: '#a39a8c' }, stick: { name: 'Stick', t: .9, give: 1, col: '#a5743f' }, reed: { name: 'Reeds', t: 1.5, give: 3, again: 70, col: '#a9b85a' },
   mud: { name: 'Mud', t: 1.7, give: 3, again: 45, col: '#6b4a33' }, grass: { name: 'Dry grass', t: 1.4, give: 4, again: 55, col: '#cdb35c' }, milk: { name: 'Milk', col: '#f3ead6', food: 1 }, meat: { name: 'Meat', col: '#a8402c', food: 1 },
+  grub: { name: 'Grubs', col: '#e6d3a3' }, bone: { name: 'Bones', col: '#efe8d6' }, fish: { name: 'Small fish', col: '#a9c3c4', food: 1 }, midfish: { name: 'Fish', col: '#7fa8b0', food: 1 }, bigfish: { name: 'Big fish', col: '#4d7f8c', food: 1 },
   berry: { name: 'Berries', t: 1.9, give: 3, again: 120, col: '#c2304a', food: 1 }, tuber: { name: 'Tubers', t: 2.5, give: 1, again: 200, col: '#b98552', food: 1 }, seaweed: { name: 'Seaweed', t: 1.6, give: 2, again: 90, col: '#3f8a5a', food: 1 },
 };
 /* some wild food is not fit to eat; it all looks the same to Hero, only Peng can tell */
 const EDIBLE = { berry: ['Edible berries', 'Poisonous berries', .36], tuber: ['Edible tubers', 'Rotten tubers', .32], seaweed: ['Edible seaweed', 'Spoiled seaweed', .28] };
 /* health from one bite, and what a bad one takes back later */
-const MEAL = { seaweed: [6, 24], berry: [8, 32], tuber: [14, 38], milk: [18, 0], meat: [32, 0] };
+const MEAL = { seaweed: [6, 24], berry: [8, 32], tuber: [14, 38], fish: [8, 0], milk: [18, 0], midfish: [20, 0], meat: [32, 0], bigfish: [45, 0] };
 const bagSize = b => Object.values(b).reduce((a, v) => a + v, 0);
 function flintGeo(seed) { // dark glassy nodule with a chalky rind
   const g = rockGeo(seed, 5, .62), G = new Geo(), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), rind = perlin(x * 1.6 + seed, z * 1.6 + y * 2) > .06; G.v(V3(x, y, z).multiplyScalar(.2), V3(n.getX(i), n.getY(i), n.getZ(i)), rind ? RGB(.60, .57, .50) : RGB(.045, .055, .075), 0, clamp(.65 + y * .4, .35, 1)); G.i.push(i); } return G.build();
@@ -60,7 +61,7 @@ class Gatherer {
       j.t += dt; if (u.poseT >= 0) { this.cancel(); return; }
       if (j.n && j.ph === 'go' && this.refuse(j.n)) { this.cancel(); u.stop(); return; }
       if (j.ph === 'go' && !u.path.length) { const d = Math.hypot(u.pos.x - j.n.x, u.pos.z - j.n.z); if (d < 1.9 && j.n.ready) { j.ph = 'pick'; j.t = 0; u.lock = true; u.work = 1; } else { const n = j.n; this.cancel(); n.bad = performance.now();  } }
-      else if (j.ph === 'pick') { u.yaw += wrapA(Math.atan2(j.n.x - u.pos.x, j.n.z - u.pos.z) - u.yaw) * (1 - Math.exp(-dt * 7)); if (j.t > KIND[j.n.k].t + .5) { const k = j.n.k, g = Math.min(KIND[k].give, this.cap - this.load); this.bag[k] = (this.bag[k] || 0) + g; if (j.n.foul) this.foul[k] = (this.foul[k] || 0) + g; this.nodes.take(j.n); this.cancel(); this.onPick?.(k, g); } }
+      else if (j.ph === 'pick') { u.yaw += wrapA(Math.atan2(j.n.x - u.pos.x, j.n.z - u.pos.z) - u.yaw) * (1 - Math.exp(-dt * 7)); if (j.t > KIND[j.n.k].t + .5) { const k = j.n.k, g = Math.min(KIND[k].give, this.cap - this.load); this.bag[k] = (this.bag[k] || 0) + g; if (j.n.foul) this.foul[k] = (this.foul[k] || 0) + g; if (k === 'mud' && this.grubs?.()) this.bag.grub = (this.bag.grub || 0) + 2; this.nodes.take(j.n); this.cancel(); this.onPick?.(k, g); } }
       else if (j.ph === 'home' && !u.path.length) this.cancel(); return;
     }
     if (this.auto && !u.lock) { const want = this.auto(); if (!want.length) { if (this.load) { if (!this.atCamp) this.home(); } else { this.auto = null; this.dirty = true; this.onIdle?.(); } return; } if (this.load >= this.cap) { this.home(); return; } const n = this.nodes.near(u.pos.x, u.pos.z, want, 1e9, this.expert); if (n) this.pick(n); else if (this.load && !this.atCamp) this.home(); }

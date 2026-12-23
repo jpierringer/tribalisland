@@ -1,7 +1,8 @@
 import numpy as np, json, trimesh, cv2, base64, sys
 from scipy.spatial import cKDTree
 FEM=len(sys.argv)>1 and sys.argv[1]=='f'   # second islander: same pipeline, her own body, clothes, hair and paint
-rng=np.random.default_rng(19 if FEM else 7)
+KAI=len(sys.argv)>1 and sys.argv[1]=='k'   # the fisherman: older, weathered, short grey hair
+rng=np.random.default_rng(19 if FEM else 31 if KAI else 7)
 R='ext/mh/makehuman/data/'
 # ---------- load ----------
 V=[];VT=[];F={};cur=None
@@ -18,9 +19,15 @@ def tgt(n,w):
         if l[0]=='#' or not l.strip(): continue
         p=l.split();V[int(p[0])]+=w*np.array([float(x) for x in p[1:4]])
 SX='female' if FEM else 'male'
-for e,w in(('african',.3 if FEM else 1/3),('asian',.45 if FEM else 1/3),('caucasian',.25 if FEM else 1/3)): tgt(e+f'-{SX}-young',w)
-a_=.35 if FEM else .72;tgt(f'universal-{SX}-young-maxmuscle-averageweight',a_);tgt(f'universal-{SX}-young-averagemuscle-averageweight',1-a_)
-tgt(f'proportions/{SX}-young-{"average" if FEM else "max"}muscle-averageweight-idealproportions',.6 if FEM else .75)
+if KAI:
+    for e,w in(('african',.2),('asian',.6),('caucasian',.2)): tgt(e+'-male-young',w*.42);tgt(e+'-male-old',w*.58)
+    tgt('universal-male-young-averagemuscle-averageweight',.42);tgt('universal-male-old-averagemuscle-averageweight',.58)
+if not KAI:
+  for e,w in(('african',.3 if FEM else 1/3),('asian',.45 if FEM else 1/3),('caucasian',.25 if FEM else 1/3)): tgt(e+f'-{SX}-young',w)
+a_=.35 if FEM else .72
+if not KAI:
+  tgt(f'universal-{SX}-young-maxmuscle-averageweight',a_);tgt(f'universal-{SX}-young-averagemuscle-averageweight',1-a_)
+if not KAI:tgt(f'proportions/{SX}-young-{"average" if FEM else "max"}muscle-averageweight-idealproportions',.6 if FEM else .75)
 def tris(g):
     out=[]
     for f in F[g]:
@@ -182,7 +189,7 @@ def one(b):
 # ---------- kilt ----------
 kt=tris('helper-skirt')[:,:,0];u,inv=np.unique(kt,return_inverse=True);KT=inv.reshape(-1,3);KX=V[u].copy();KA=SW[u].copy()
 knee=(jt['shinL'][1]);waist=jt['sp1'][1]+.75;print('waist',waist,'knee',knee,'skirt top',KX[:,1].max(),'root',hy)
-hem=knee+(.15 if FEM else .75)
+hem=knee+(.15 if FEM else 1.15 if KAI else .75)
 KX,KA,KT=clip(KX,KA,KT,KX[:,1]-hem);KX,KA,KT=clip(KX,KA,KT,waist-.2-KX[:,1])
 KX,KA,KT=subdiv(KX,KA,KT);KX,KA,KT=subdiv(KX,KA,KT)
 cz=.15
@@ -236,7 +243,7 @@ if FEM: # woven chest wrap, snug and high, with a patterned edge
 eyeC=V[list({x[0]-1 for f in F['helper-l-eye'] for x in f})].mean(0);eyeR=eyeC*[-1,1,1];print('eye',eyeC)
 hd=dom(['head'])>.9
 hb=lambda X:X[:,1]-(eyeC[1]+.62)+(X[:,2]-.9)*.12
-band(hd,hb,-.085,.085,.045,TEAL if FEM else RED,.8,smooth=12,thick=.05,colf=lambda Z,v,c:np.where((np.abs(((np.arctan2(Z[:,0],Z[:,2]-.45)*9)%1)-.5)*1.4+np.abs(v-.5)<.42)[:,None],BONE,np.where((np.abs(v-.5)>.36)[:,None],DARKL,c)))
+band(hd,hb,-.085,.085,.045,TEAL if FEM or KAI else RED,.8,smooth=12,thick=.05,colf=lambda Z,v,c:np.where((np.abs(((np.arctan2(Z[:,0],Z[:,2]-.45)*9)%1)-.5)*1.4+np.abs(v-.5)<.42)[:,None],BONE,np.where((np.abs(v-.5)>.36)[:,None],DARKL,c)))
 # ---------- body collision mesh ----------
 bm=trimesh.Trimesh(V,bT,process=False);ray=trimesh.ray.ray_pyembree.RayMeshIntersector(bm)
 def cast(o,d):
@@ -350,9 +357,9 @@ for _ in range(9000):
     if len(seeds)>=330:break
 print('locks',len(seeds))
 near=trimesh.proximity.ProximityQuery(bm)
-S=np.array([s[0] for s in seeds]);Nn=np.array([s[1] for s in seeds]);SEG=14 if FEM else 11
+S=np.array([s[0] for s in seeds]);Nn=np.array([s[1] for s in seeds]);SEG=14 if FEM else 8 if KAI else 11
 pos=S-Nn*.09;d=Nn*.5+np.array([0,.25,-.8]);d/=np.linalg.norm(d,axis=1,keepdims=True)
-Ln=((2.7 if FEM else 1.55)+.55*rng.random(len(S))+.35*(S[:,1]-eyeC[1]))/SEG
+Ln=((2.7 if FEM else .62 if KAI else 1.55)+.55*rng.random(len(S))+.35*(S[:,1]-eyeC[1]))/SEG
 paths=[pos.copy()];side=np.sign(S[:,0]+1e-6)[:,None]
 ph=rng.random((len(S),2))*6.28
 for i in range(SEG):
@@ -370,7 +377,7 @@ hw=one('head');nw=one('neck');s3=one('sp3')
 for k in range(len(S)):
     q=paths[:,k];t=np.linspace(0,1,len(q));r=.085*(1-.75*t**2.2)*(0.75+.5*rng.random());r[-1]=.006;r[0]*=.35;r[1]*=.85
     p,n,T=tube(q,r,5);b=rng.uniform(.75,1.3);tt=t.repeat(5)
-    c=hexc('1c100b' if FEM else '20120c')*b*(1-tt[:,None])+hexc('5e331c' if FEM else '43271a')*b*tt[:,None]
+    c=hexc('1c100b' if FEM else '6b645c' if KAI else '20120c')*b*(1-tt[:,None])+hexc('5e331c' if FEM else 'b9b0a3' if KAI else '43271a')*b*tt[:,None]
     below=np.clip((eyeC[1]-.55-p[:,1])/1.3,0,1)[:,None]
     HP.append(p);HN.append(n);HC.append(np.c_[c,np.full(len(p),.5)]);HS.append(hw*(1-below)+(nw*.55+s3*.45)*below);HT.append(T+n0);HU.append(np.c_[np.tile(np.arange(5)/5,len(q)),tt+rng.random()*10]);n0+=len(p)
 hair=dict(p=np.concatenate(HP),n=np.concatenate(HN),c=np.concatenate(HC),s=np.concatenate(HS),t=np.concatenate(HT),u=np.concatenate(HU))
@@ -425,7 +432,7 @@ def noise3(X,f,seed):
 fb=lambda f,s:noise3(X,f,s)*.5+noise3(X,f*2.1,s+1)*.3+noise3(X,f*4.3,s+2)*.2
 sm=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
 mix=lambda c,d,t:c*(1-t[:,None])+d*t[:,None]
-col=np.repeat(hexc('b27a54' if FEM else 'a86f4b')[None],len(X),0)
+col=np.repeat(hexc('b27a54' if FEM else '96603f' if KAI else 'a86f4b')[None],len(X),0)
 col=mix(col,hexc('8d5534'),sm(.35,.7,fb(1.2,1))*.55);col=mix(col,hexc('bd7f58'),sm(.5,.8,fb(2.7,9))*.4)
 col*=(1+(noise3(X,22,5)-.5)*.13)[:,None]
 ax_=np.abs(X[:,0]);ex=ax_-eyeC[0];ey=X[:,1]-eyeC[1];ez=X[:,2]-eyeC[2]
@@ -446,7 +453,7 @@ lip=gHd*(X[:,2]>1.05)*sm(-.02,.02,np.minimum(up-dy,dy-lo))*(ax_<w+.02);col=mix(c
 # stubble / short beard
 jaw=gHd*sm(.12,-.12,dy-.16-.9*np.clip(ax_-.42,0,1))*sm(-.62,-.38,ey*0+dy)*(X[:,2]>.55)*(1-lip)
 mous=gHd*np.exp(-((dy-.14)/.05)**2)*sm(.36,.2,ax_)*(X[:,2]>1.1)
-st=(0. if FEM else 1.)*np.clip(np.maximum(jaw*sm(.12,.2,np.hypot(ax_*1.0,dy-.02)),mous),0,1);col=mix(col,hexc('3a2116'),st*(.42+.35*noise3(X,30,31)))
+st=(0. if FEM else 1.)*np.clip(np.maximum(jaw*sm(.12,.2,np.hypot(ax_*1.0,dy-.02)),mous),0,1);col=mix(col,hexc('8d857b' if KAI else '3a2116'),st*((.75 if KAI else .42)+.35*noise3(X,30,31)))
 # brows
 t=(ax_-.12)/.46;by=eyeC[1]+.2+.075*np.sin(np.clip(t,0,1)*2.2)-.02*t;th_=(.05 if FEM else .068)*np.clip(1-t*.62,.15,1)
 stro=noise3(np.c_[ax_*26-X[:,1]*18,X[:,1]*7,X[:,2]*0],1,40)
@@ -465,11 +472,11 @@ e1=np.cross(dA,[0,0,1.]);e1/=np.linalg.norm(e1);e2=np.cross(dA,e1);ang=np.arctan
 tri=np.abs(((ang*7)%1)-.5)*2
 ln=lambda a,b:sm(a-.008,a+.004,tA)*sm(b+.008,b-.004,tA)
 arm=np.maximum.reduce([ln(.36,.385),ln(.60,.625),ln(.65,.665),sm(.03,-.03,np.abs((tA-.4)/.18-tri*.9)-.12)*(tA>.385)*(tA<.60)])
-paint=np.maximum(paint,arm*sm(.5,.8,gAL+0*tA)*(0 if FEM else 1));
+paint=np.maximum(paint,arm*sm(.5,.8,gAL+0*tA)*(0 if FEM or KAI else 1));
 # pectoral sun: arcs around left shoulder
 pc_=jt['armL']+[-.62,-.35,1.0];rr=np.hypot(X[:,0]-pc_[0],X[:,1]-pc_[1]);an=np.arctan2(X[:,1]-pc_[1],X[:,0]-pc_[0]);fr=gT*sm(.05,.3,Nq[:,2])
 sun=np.maximum.reduce([sm(.03,.01,np.abs(rr-.2)),sm(.03,.01,np.abs(rr-.31)),sm(.012,-.012,np.abs(((an/(2*np.pi)*14)%1)-.5)*rr*.45-.035*(1-(rr-.36)/.24))*(rr>.37)*(rr<.6),(rr<.1)*1.])
-paint=np.maximum(paint,sun*fr*(X[:,0]>0)*(0 if FEM else .9))
+paint=np.maximum(paint,sun*fr*(X[:,0]>0)*(0 if FEM or KAI else .9))
 # face: two bars on each cheek, stripe on nose bridge/chin
 fc=gHd*(X[:,2]>.75)
 u_=ex*.95+ey*.0;yl=ey+.27+ex*.28
@@ -487,7 +494,7 @@ img=np.zeros((TS,TS,3),np.float32);img[iy,ix]=col
 k=np.ones((3,3),np.uint8);mk=mask.copy()
 for _ in range(10):
     bl=cv2.blur(img*mk[...,None].astype(np.float32),(3,3));wt=cv2.blur(mk.astype(np.float32),(3,3));n_=(mk==0)&(wt>0);img[n_]=bl[n_]/wt[n_][:,None];mk[n_]=1
-img8=(np.clip(img,0,1)**(1/2.2)*255).astype(np.uint8);SK='tools/skin_f.jpg' if FEM else 'tools/skin.jpg'
+img8=(np.clip(img,0,1)**(1/2.2)*255).astype(np.uint8);SK='tools/skin_f.jpg' if FEM else 'tools/skin_k.jpg' if KAI else 'tools/skin.jpg'
 cv2.imwrite(SK,img8[:,:,::-1],[cv2.IMWRITE_JPEG_QUALITY,86])
 # ---------- anim ----------
 def bvh(path):
@@ -737,6 +744,24 @@ clips.append(posed('sit',72,6.4,sit))
 def wave(t):
     p=2*np.pi*t;w=np.sin(p*3);return dict(hip=[.2,hipY-.14,0],root=(1,0,-2),sp1=(1,0,0),sp2=(0,1,1),sp3=(-2,3,2),neck=(3,0,2),head=(-2,0,3),footL=([1.1,0,-.1],8,0),footR=([-1.2,0,.5],-16,0),handL=[2.7,8.0,1.2],handR=[-3.3+.75*w,15.6,2.6],elbowL=(.7,-.4,-.7),elbowR=(-1,-.7,.0))
 clips.append(posed('wave',48,2.4,wave))
+# ---- fishing: hold the rod, lean back on it, cast, stand with the spear raised, drive it down ----
+def rodp(t,go):
+    p=2*np.pi*t;b=np.sin(p)
+    return dict(hip=[0,hipY-.45-1.0*go,-.1-1.5*go],root=(4-9*go,-4,0),sp1=(5-9*go,-6,0),sp2=(7-7*go,-7,0),sp3=(9-5*go+b*.7,-8,0),neck=(8+4*go,6,0),head=(6+3*go,5,0),footL=([1.25,0,1.5+.9*go],10,0),footR=([-1.25,0,-1.0],-24,0),
+      handR=[-.75,8.3+.12*b+1.5*go,3.7-.9*go+.25*go*b],handL=[.55,9.1+.12*b+1.7*go,4.6-1.0*go+.25*go*b],elbowR=(-1,-.6,-.3),elbowL=(1,-.6,-.2),shaft=[.02,.55+.55*go,.86-.35*go],cock=(0,0,0))
+clips.append(posed('rod',40,3.4,lambda t:rodp(t,0)))
+clips.append(posed('haul',30,1.1,lambda t:rodp(t,1)))
+tc=[0,.30,.48,.62,.82,1.];cH=KTf(tc,[0,hipY-.45,-.1],[0,hipY-.6,-1.2],[0,hipY-.7,.3],[0,hipY-.8,1.0],[0,hipY-.6,.4],[0,hipY-.45,-.1]);cT=KTf(tc,[8,-7],[-10,-30],[8,-6],[20,8],[13,0],[8,-7]);cA=KTf(tc,[-.75,8.3,3.7],[-1.9,14.6,-.6],[-1.5,14.6,3.4],[-1.0,10.6,5.6],[-.8,9.0,4.6],[-.75,8.3,3.7]);cB=KTf(tc,[.55,9.1,4.6],[-.3,14.6,.8],[.1,13.8,4.4],[.5,10.2,6.0],[.6,9.4,5.2],[.55,9.1,4.6]);cZ=KTf(tc,[0,.55,.86],[-.05,.72,-.70],[0,1.,.2],[0,.12,1.],[0,.35,.95],[0,.55,.86])
+def cast(t):
+    c=cT(t);return dict(hip=cH(t),root=(c[0]*.3,c[1]*.5,0),sp1=(c[0]*.5,c[1]*.7,0),sp2=(c[0]*.8,c[1]*.9,0),sp3=(c[0],c[1],0),neck=(6,-c[1]*.5,0),head=(5,-c[1]*.4,0),footL=([1.25,0,1.5],10,0),footR=([-1.25,0,-1.0],-24,0),handR=cA(t),handL=cB(t),elbowR=(-1,-.4,-.4),elbowL=(1,-.5,-.2),shaft=cZ(t),cock=(0,0,0))
+clips.append(posed('cast',40,.95,cast,loop=False))
+def poise(t):
+    b=np.sin(2*np.pi*t);return dict(hip=[0,hipY-1.1,-.3],root=(6,-14,0),sp1=(9,-18,0),sp2=(13,-20,0),sp3=(16+b*.6,-20,0),neck=(16,14,0),head=(12,12,0),footL=([1.2,0,1.9],8,0),footR=([-1.3,0,-1.5],-34,0),handR=[-2.9,13.9+.1*b,.6],handL=[.7,10.4+.1*b,4.6],elbowR=(-1,.2,-.4),elbowL=(1,-.5,-.1),shaft=[.16,-.50,.85],cock=(0,0,0))
+clips.append(posed('poise',40,3.0,poise))
+tj=[0,.24,.42,.62,.82,1.];jH=KTf(tj,[0,hipY-1.1,-.3],[0,hipY-2.5,1.3],[0,hipY-2.9,1.6],[0,hipY-2.6,1.4],[0,hipY-1.6,.3],[0,hipY-1.1,-.3]);jT=KTf(tj,[16,-20],[40,10],[46,14],[42,10],[26,-8],[16,-20]);jR=KTf(tj,[-2.9,13.9,.6],[-1.3,8.6,6.6],[-1.1,7.2,7.4],[-1.3,8.0,6.6],[-2.2,11.2,3.4],[-2.9,13.9,.6]);jL=KTf(tj,[.7,10.4,4.6],[1.6,8.2,5.6],[2.0,7.6,5.0],[1.6,8.0,5.0],[1.0,9.4,4.8],[.7,10.4,4.6])
+def jab(t):
+    c=jT(t);return dict(hip=jH(t),root=(c[0]*.3,c[1]*.6,0),sp1=(c[0]*.55,c[1]*.8,0),sp2=(c[0]*.8,c[1],0),sp3=(c[0],c[1],0),neck=(c[0]*.4,-c[1]*.6,0),head=(8,-c[1]*.5,0),footL=([1.2,0,1.9],8,0),footR=([-1.3,0,-1.5],-34,float(16*np.sin(np.pi*t))),handR=jR(t),handL=jL(t),elbowR=(-1,.1,-.4),elbowL=(1,-.5,-.1),shaft=[.10,-.62,.78],cock=(0,0,0))
+clips.append(posed('jab',34,.7,jab,loop=False))
 # arms for a load across the shoulders; used as an upper-body overlay on walking
 clips.append(posed('carry',4,1.,lambda t:dict(hip=[0,hipY,0],root=(3,0,0),sp1=(9,0,0),sp2=(14,0,0),sp3=(17,0,0),neck=(24,0,0),head=(9,0,0),footL=([1,0,0],5,0),footR=([-1,0,0],-5,0),chest=1,handL=[3.35,2.0,1.75],handR=[-3.55,2.0,1.75],elbowL=(.7,-1,.35),elbowR=(-.7,-1,.35),shrugL=6,shrugR=6)))
 # ---------- export ----------
@@ -756,10 +781,10 @@ def expo(n,p,nr,s,t,uv=None,col=None,ao_=None,loc=None):
 expo('skin',body['p'],body['n'],body['s'],BT,uv=body['u'],ao_=aoB)
 expo('eyes',EP,EN,eye['s'],ET,loc=eye['l'],ao_=aoE)
 expo('gear',gear['p'],gear['n'],gear['s'],gear['t'],col=gear['c'],ao_=aoG)
-if not FEM:expo('spear',spear['p']+[0,feet,0],spear['n'],spear['s'],spear['t'],col=spear['c'],ao_=np.full(len(spear['p']),.88))
-if not FEM:man['mount']=mount
+if not FEM and not KAI:expo('spear',spear['p']+[0,feet,0],spear['n'],spear['s'],spear['t'],col=spear['c'],ao_=np.full(len(spear['p']),.88))
+if not FEM and not KAI:man['mount']=mount
 expo('hair',hair['p'],hair['n'],hair['s'],hair['t'],uv=hair['u'],col=hair['c'],ao_=aoH)
 expo('kilt',KX,KN,KA,KT,uv=KUV,ao_=aoK)
 for m,Q in clips:m['q']=put(Q);man['clips'].append(m)
 man['skin']=put(np.frombuffer(open(SK,'rb').read(),np.uint8))
-json.dump(dict(man=man,b64=base64.b64encode(bytes(buf)).decode()),open('tools/islander.json' if FEM else 'tools/hero.json','w'),separators=(',',':'));print('MB',len(buf)/1e6)
+json.dump(dict(man=man,b64=base64.b64encode(bytes(buf)).decode()),open('tools/islander.json' if FEM else 'tools/fisher.json' if KAI else 'tools/hero.json','w'),separators=(',',':'));print('MB',len(buf)/1e6)

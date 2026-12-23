@@ -3,7 +3,7 @@
 ## The tribe
 - Hero is the hunter.
 - Peng is the gatherer. Only she can tell edible plants from bad ones.
-- A fisherman comes next.
+- Kai is the fisherman. Only he sees where a fish really is under the water.
 
 ## Later: beyond the island
 - Expand the map so distant lands and islands can be explored, each with its own population.

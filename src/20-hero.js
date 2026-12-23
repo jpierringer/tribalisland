@@ -115,7 +115,7 @@ async function createHero(id = 'hero-asset', look = {}) {
   }
   
   const carryClip = man.clips.find(c => c.name === 'carry'), cq = get(carryClip.q), over = bones.map((b, i) => [b, new THREE.Quaternion(cq[i * 4], cq[i * 4 + 1], cq[i * 4 + 2], cq[i * 4 + 3]).normalize(), /^(clav|arm|fore|hand)/.test(b.name) ? 1 : /^(sp\d|neck|head)$/.test(b.name) ? .75 : 0]).filter(o => o[2]);
-  const POSE = ['build', 'throw', 'dodge', 'knock', 'stab', 'chop', 'sit', 'wave'].filter(k => actions[k]); const spd = { walk: man.clips[0].speed, run: man.clips[1].speed };
+  const SLOW = ['build', 'sit', 'wave', 'rod', 'haul', 'poise']; const POSE = ['build', 'throw', 'dodge', 'knock', 'stab', 'chop', 'sit', 'wave', 'rod', 'haul', 'cast', 'poise', 'jab'].filter(k => actions[k]); const spd = { walk: man.clips[0].speed, run: man.clips[1].speed };
 
   /* speed in m/s -> blended, phase-locked gait */
   const mix = { m: 0, r: 0, s: 0, c: 0 }, pw = Object.fromEntries(POSE.map(k => [k, 0]));
@@ -124,9 +124,9 @@ async function createHero(id = 'hero-asset', look = {}) {
     mix.m += (m - mix.m) * k; mix.r += (r - mix.r) * k; mix.s += ((sneak ? 1 : 0) - mix.s) * (1 - Math.exp(-dt * 6)); mix.c += ((carry ? 1 : 0) - mix.c) * k5;
     // one full-body pose at a time: either looping (pose) or scrubbed by the game (poseT / throwT, 0..1)
     const want = throwT >= 0 ? (throwT < .9 ? 'throw' : null) : pose || (work ? 'build' : null), once = throwT >= 0 ? throwT : poseT; let sum = 0;
-    for (const p of POSE) { const fast = p !== 'build' && p !== 'sit' && p !== 'wave'; pw[p] += ((p === want && !(fast && once > .93) ? 1 : 0) - pw[p]) * (1 - Math.exp(-dt * (fast ? 14 : 4.5))); sum += pw[p]; }
+    for (const p of POSE) { const fast = !SLOW.includes(p); pw[p] += ((p === want && !(fast && once > .93) ? 1 : 0) - pw[p]) * (1 - Math.exp(-dt * (fast ? 14 : 4.5))); sum += pw[p]; }
     const { idle, walk, run, sneak: sn, crouch } = actions, u = 1 - Math.min(1, sum), n = u * (1 - mix.s), s = u * mix.s;
-    for (const p of POSE) { const a = actions[p]; a.weight = pw[p] / Math.max(1, sum); if (p === want && once >= 0) { a.timeScale = 0; a.time = Math.min(.999, once) * a.getClip().duration; } else if (p === 'build' || p === 'sit' || p === 'wave') a.timeScale = 1; else a.timeScale = 0; }
+    for (const p of POSE) { const a = actions[p]; a.weight = pw[p] / Math.max(1, sum); if (p === want && once >= 0) { a.timeScale = 0; a.time = Math.min(.999, once) * a.getClip().duration; } else if (SLOW.includes(p)) a.timeScale = 1; else a.timeScale = 0; }
     idle.weight = (1 - mix.m) * n; walk.weight = mix.m * (1 - mix.r) * n; run.weight = mix.m * mix.r * n; sn.weight = mix.m * s; crouch.weight = (1 - mix.m) * s;
     const dw = walk.getClip().duration, dr = run.getClip().duration;
     const cad = THREE.MathUtils.lerp(Math.max(.55, speed / spd.walk) / dw, Math.max(.7, speed / spd.run) / dr, mix.r);
