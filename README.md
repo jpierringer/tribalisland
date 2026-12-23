@@ -17,6 +17,8 @@ Play: https://jpierringer.github.io/tribalisland/
     npm install
     npm run build
 
+The version shown in the bottom right corner of the game comes from `package.json`, plus the build time. Raise it for every update.
+
 The character models are already built. To rebuild them:
 
     python3 tools/build_hero.py      # Hero

@@ -47,6 +47,7 @@ button,select{font:inherit;color:inherit;border:0;cursor:pointer}
 #hud>#banner{position:absolute;left:50%;top:max(24%,205px);transform:translate(-50%,14px);text-align:center;opacity:0;transition:.6s;pointer-events:none;text-shadow:0 3px 0 #0008,0 0 26px #000a;width:min(680px,90vw)}#hud>#banner.on{opacity:1;transform:translate(-50%,0)}#banner h2{font-size:62px}#banner p{margin:4px 0 0;font-size:19px;font-weight:700}
 #where{position:absolute;left:24px;top:18px;text-shadow:0 2px 0 #0007,0 0 18px #0008}#where h1{font-size:38px}
 #tools{position:absolute;right:20px;top:20px;display:flex;gap:12px;align-items:center}#tools button,#tools select{height:44px;border-radius:12px;padding:0 14px;font-weight:700}#tools select{background:#2b1c12}
+#ver{position:absolute;right:20px;bottom:2px;font-size:12px;line-height:16px;color:#fff6e0;text-shadow:0 1px 2px #000,0 0 4px #000a;pointer-events:none;font-variant-numeric:tabular-nums}
 #tip{position:absolute;right:20px;bottom:20px;border-radius:16px;padding:16px 18px;width:290px;transition:opacity .6s,transform .6s}#tip.gone{opacity:0;transform:translateY(12px);pointer-events:none}#tip h2{font-size:23px;margin-bottom:8px}#tip p{margin:0 0 6px}#tip button{background:none;text-decoration:underline;padding:8px 0 0;color:var(--dim)}
 kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hide);border-radius:5px;padding:2px 7px;box-shadow:0 2px 0 #a98d5f}
 #toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-10px);padding:10px 20px;border-radius:24px;opacity:0;transition:.25s;font-weight:700;pointer-events:none;max-width:90vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -55,6 +56,7 @@ kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hi
 @media(max-width:560px){#where{top:76px}#goal{top:112px;width:250px}#actions .row{flex-direction:column}#banner h2{font-size:42px!important}#btnFire kbd{display:none}#gait kbd{display:none}}
 </style>
 <div id="hud">
+  <div id="ver">Version /*GAMEVER*/</div>
   <div id="where"><h1 id="place">The island</h1></div>
   <section id="goal" class="panel"><h2 id="qh">Start your tribe</h2><ol id="ql"></ol><p id="hint"></p><button id="showGoal">Show me where</button></section>
   <section id="stock" class="panel" hidden><h2>Supplies</h2><ul id="stocklist"></ul><p id="stockbag"></p></section>
