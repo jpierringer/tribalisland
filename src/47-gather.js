@@ -6,6 +6,8 @@ const KIND = {
 };
 /* some wild food is not fit to eat; it all looks the same to Hero, only Peng can tell */
 const EDIBLE = { berry: ['Edible berries', 'Poisonous berries', .36], tuber: ['Edible tubers', 'Rotten tubers', .32], seaweed: ['Edible seaweed', 'Spoiled seaweed', .28] };
+/* health from one bite, and what a bad one takes back later */
+const MEAL = { seaweed: [6, 24], berry: [8, 32], tuber: [14, 38], milk: [18, 0], meat: [32, 0] };
 const bagSize = b => Object.values(b).reduce((a, v) => a + v, 0);
 function flintGeo(seed) { // dark glassy nodule with a chalky rind
   const g = rockGeo(seed, 5, .62), G = new Geo(), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), rind = perlin(x * 1.6 + seed, z * 1.6 + y * 2) > .06; G.v(V3(x, y, z).multiplyScalar(.2), V3(n.getX(i), n.getY(i), n.getZ(i)), rind ? RGB(.60, .57, .50) : RGB(.045, .055, .075), 0, clamp(.65 + y * .4, .35, 1)); G.i.push(i); } return G.build();
