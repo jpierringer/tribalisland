@@ -49,7 +49,7 @@ class Village {
   }
   g(k) { return this.geo[k] ??= { pen: penGeo, hut: hutGeo, cellar: cellarGeo }[k](); }
   done(k) { return this.sites[k]?.p >= 1; }
-  get cap() { return this.done('cellar') ? 100 : 24; }
+  get cap() { return (this.done('cellar') ? 100 : 24) + (this.pots?.() || []).reduce((a, p) => a + p.holds, 0); }
   get stored() { return FOOD.reduce((a, k) => a + (this.stock[k] || 0), 0); }
   get room() { return Math.max(0, this.cap - this.stored); }
   has(n) { return Object.entries(n).every(([k, v]) => (this.stock[k] || 0) >= v); }

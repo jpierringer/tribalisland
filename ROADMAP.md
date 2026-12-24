@@ -3,6 +3,7 @@
 ## The tribe
 - Hero is the hunter.
 - Peng is the gatherer. Only she can tell edible plants from bad ones.
+- Peng is also the potter: clay shaped on a wheel, then fired.
 - Kai is the fisherman. Only he sees where a fish really is under the water.
 
 ## Later: beyond the island
