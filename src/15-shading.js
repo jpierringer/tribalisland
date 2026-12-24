@@ -25,7 +25,7 @@ function softLight(mat, { wrap = [0, 0, 0], rim = 0, rimColor = '#bfe2ff', vertA
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${nfrag}\n{ vec3 vd_=normalize(vViewPosition); normal=normalize(normal+vd_*max(0.,.06-dot(normal,vd_))); }`)
       .replace('#include <aomap_fragment>', `reflectedLight.directSpecular=min(reflectedLight.directSpecular*${spec.toFixed(2)},vec3(1.6)); reflectedLight.indirectSpecular*=${spec.toFixed(2)};
         ${vertAO ? 'reflectedLight.indirectDiffuse*=mix(vec3(vAO),vec3(1.),vec3(.18,.08,.05)); reflectedLight.indirectSpecular*=vAO*vAO; reflectedLight.directSpecular*=smoothstep(.1,.7,vAO); reflectedLight.directDiffuse*=mix(.72,1.,vAO);' : ''}
-        { float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.); vec3 wn=inverseTransformDirection(normal,viewMatrix);
+        { float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.); vec3 wn=inverseTransformDirection(normal,viewMatrix); reflectedLight.indirectDiffuse+=(diffuseColor.rgb+.012)*glowAt(vWP)*(.72+.28*wn.y);
           reflectedLight.indirectDiffuse+=uRimC*uAmb*uRim*fr*smoothstep(-.4,.7,wn.y)*${vertAO ? 'vAO' : '1.'}; }`);
   };
   mat.customProgramCacheKey = () => 'soft' + key;

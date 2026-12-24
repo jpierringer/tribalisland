@@ -22,3 +22,4 @@
 - One day lasts two hours of real time, so an hour is five minutes. The island is near the equator and the world has no tilt, so the sun takes the same path every day and a sundial stays true.
 - The village eats: about three meals a day per person, from the store.
 - Ideas for later: more night creatures, tame drifters as lanterns, water in fired pots, a torch, telling the hour at night by the moons.
+- Glowbells open only at night. Peng digs them up and plants them as lasting light. More things to do at night are to come.

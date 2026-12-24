@@ -46,7 +46,7 @@ function waterMaterial(inland) {
         vec3 n=normalize(vec3(-sl.x,1.,-sl.y)); float cs=cloudShade(p);
         float fr=.03+.97*pow(1.-max(dot(n,V),0.),5.); vec3 R=reflect(-V,n); R.y=abs(R.y);
         float dd=1.-exp(-depth*dens); vec3 body=mix(shallow,mid,smoothstep(0.,.65,dd)); body=mix(body,deep,smoothstep(.6,1.,dd));
-        body*=(.55+.75*cs*max(uSun.y,0.)); body+=shallow*max(0.,sl.x*uSun.x+sl.y*uSun.z)*.8*cs; body*=uAmb;
+        body*=(.55+.75*cs*max(uSun.y,0.)); body+=shallow*max(0.,sl.x*uSun.x+sl.y*uSun.z)*.8*cs; body*=uAmb; body+=(shallow*.5+.02)*glowAt(vWP);
         vec3 sky=skyCol(R); vec3 H_=normalize(uSun+V); float sn=pow(max(dot(n,H_),0.),420.)*7.+pow(max(dot(n,H_),0.),60.)*.18;
         vec3 col=mix(body,sky,fr*.8)+uSunC*sn*cs; float al=clamp(max(dd*1.15,fr*.75)+sn,0.,1.);
         al*=smoothstep(0.,.07,depth);
