@@ -77,7 +77,7 @@ class Boar {
     if (!bump) { const a = nx + HALF >> 2, b = nz + HALF >> 2; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) for (const o of SOLID.get((a + i) + ',' + (b + j)) || []) { const ex = o.x - nx, ez = o.z - nz, m = Math.hypot(ex, ez); if (m < o.r + .42) { if ((ex * s + ez * c) / m > .72) bump = true; else { this.pos.x -= ex / m * (o.r + .43 - m); this.pos.z -= ez / m * (o.r + .43 - m); } } } }
     if (bump) { const hard = this.speed > 4.5; this.speed = 0; this.go(hard ? 'stun' : 'skid', hard ? 1.9 : .6); if (hard) this.onStun?.(this); return; }
     this.pos.x = nx; this.pos.z = nz; this.vel.set(s * this.speed, 0, c * this.speed);
-    if (!this.hit && d < .95 && this.speed > 3) { if (this.onHit?.(this, s, c)) { this.hit = true; if (this.kind === 'sow') { this.go('guard', 6); this.speed *= .6; return; } this.runs = 9; } }
+    if (!this.hit && d < .95 && this.speed > 3) { if (this.onHit?.(this, s, c)) { this.hit = true; if (this.state !== 'charge') { this.speed *= .3; return; } /* cut down or stunned by a blade as it hit */ if (this.kind === 'sow') { this.go('guard', 6); this.speed *= .6; return; } this.runs = 9; } }
     if ((Math.abs(q) > 1.5 && d > 2.4) || this.tm <= 0) this.go('skid', 1.05);
   }
   move(dt, top) {

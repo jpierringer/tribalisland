@@ -14,7 +14,7 @@ await p.setViewportSize({width:1280,height:800});await open();await p.evaluate((
 /* a full store must never block the first foraging mission */
 const set=o=>p.evaluate(o=>{const s=JSON.parse(localStorage.getItem('tribe.stuff'));Object.assign(s,o);s.tools.carry='satchel';s.tools.kai=false;s.bags=o.bags;localStorage.setItem('tribe.stuff',JSON.stringify(s))},o);
 const T=()=>document.getElementById('toast').textContent;await p.evaluate(()=>{window.T=()=>document.getElementById('toast').textContent});
-const load=async()=>{await open();await p.evaluate(()=>{window.T=()=>document.getElementById('toast').textContent;__game.hunt.sow.root.visible=false});};
+const load=async()=>{await p.evaluate(()=>localStorage.setItem('tribe.inventory','open'));await open();await p.evaluate(()=>{window.T=()=>document.getElementById('toast').textContent;__game.hunt.sow.root.visible=false});};
 await set({stock:{berry:21,tuber:3},foraged:false});await load();
 await R('full, seaweed in hand',()=>{const g=__game;const b=[g.village.room];g.tribe.u.pos.set(60,g.heightAt(60,-44),-44);g.pengG.bag.seaweed=4;g.tribe.order(24,-40);const n=sim(3000,()=>!g.pengG.load);sim(5);return[b,(n/30|0)+'s',g.stock,g.pengG.bag,T(),document.getElementById('banner').innerText.slice(0,60)]});
 await set({stock:{berry:21,tuber:3},foraged:false,bags:[[{},{}],[{berry:9,seaweed:2},{}],[{},{}]]});await load();
