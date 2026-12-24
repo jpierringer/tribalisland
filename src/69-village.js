@@ -86,7 +86,7 @@ class Village {
   /* ---- piglets ---- */
   orphans() { return this.hunt.kids.filter(k => k.root.visible && !k.held && (this.hunt.sow.dead || !this.hunt.sow.root.visible)); }
   fetch(u, k) {
-    if (!this.done('pen')) { this.say('Build a pigpen first, so there is somewhere to keep it'); return; } if (this.pigs.length >= penPen) { this.say('The pen is full'); return; } if (u.lock || u.carry) return; const pen = this.sites.pen;
+    if (!this.done('pen')) { this.say('Build a pigpen first, so there is somewhere to keep it'); return; } if (this.pigs.length >= penPen) { this.say('The pen is full'); return; } if (u.pose === 'sit') this.T(u)?.rise(); if (u.lock || u.carry) return; const pen = this.sites.pen;
     this.give(u, { kind: 'pig', pig: k, at: v => { const a0 = Math.atan2(v.pos.x - k.pos.x, v.pos.z - k.pos.z); for (let i = 0; i < 12; i++) { const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .52, x = k.pos.x + Math.sin(a) * .7, z = k.pos.z + Math.cos(a) * .7; if (walkable(x, z)) return [x, z]; } return [k.pos.x, k.pos.z]; }, face: k.pos, run: (dt, j) => {
       if (j.leg !== 2) { if (j.t < 1.1) return false; k.held = u; u.carry = true; u.work = 0; u.lock = false; j.leg = 2; j.ph = 'go'; j.t = 0; j.face = pen; j.at = v => this.stand(pen, v); j.to = j.at(u); u.goTo(...j.to); return false; }
       if (j.t < .5) return false; k.held = null; k.root.visible = false; u.carry = false; this.addPig({ age: .04, f: this.pigs.filter(p => p.f).length <= this.pigs.filter(p => !p.f).length, milk: 0, preg: 0 }); this.feed = Math.max(this.feed, 2); this.keep(); this.say(this.name(u) + ' put a piglet in the pen'); if (this.pigs.length === 2) this.banner('Pigs of your own', 'Feed them and they grow. A grown pair will have piglets.'); this.dirty = true; j.next = this.orphans()[0]; return true; } });
@@ -107,7 +107,7 @@ class Village {
   trough(q, s) { const c = Math.cos(q.yaw), n = Math.sin(q.yaw), lx = (Math.random() - .5) * .9, lz = -1.55 + s * .2; return [q.x + lx * c + lz * n, q.z - lx * n + lz * c]; }
   /* ---- what each building offers ---- */
   info() {
-    const q = this.sites[this.open]; if (!q) return null; const s = this.stock, B = BUILD[q.k], u = [...this.members()].find(v => !v.lock && !v.carry && !(v === this.hero && this.hunt.blocksFire)) || this.hero, A = []; if (q.p < 1) return { h: B.name, p: `${Math.floor(q.p * 100)}% built`, a: [['Keep building', true, () => this.work(q, this.members())]] };
+    const q = this.sites[this.open]; if (!q) return null; const s = this.stock, B = BUILD[q.k], u = [...this.members()].find(v => (!v.lock || v.pose === 'sit') && !v.carry && !(v === this.hero && this.hunt.blocksFire)) || this.hero, A = []; if (q.p < 1) return { h: B.name, p: `${Math.floor(q.p * 100)}% built`, a: [['Keep building', true, () => this.work(q, this.members())]] };
     if (q.k === 'hut') return { h: 'Hut', p: 'Sleeps four, with room to spare for the next to come. With a home to return to, Peng gathers by herself: press J.', a: [] };
     if (q.k === 'cellar') return { h: 'Cellar', p: `${this.stored} of ${this.cap} food and drink. ` + (FOOD.filter(k => s[k]).map(k => `${KIND[k].name} ${s[k]}`).join(', ') || 'Nothing stored yet') + '.', a: [] };
     const big = this.pigs.filter(p => p.big), sm = this.pigs.length - big.length, milk = this.pigs.filter(p => p.milk >= 1).length, food = Object.keys(FEED).find(k => s[k] > 0), preg = this.pigs.find(p => p.preg > 0), pair = big.some(p => p.f) && big.some(p => !p.f);
