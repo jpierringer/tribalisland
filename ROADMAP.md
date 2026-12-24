@@ -34,3 +34,4 @@
 - The goals are only a guide. Crafting and building are limited by materials and buildable land, never by a count: any number of pens, huts, cellars, sundials, tents, rugs, pots and tools. Extra tools are kept as spares for newcomers and, later, trade.
 - Leather comes from large mammals and makes lashings, rope, tents, rugs and canteens.
 - Pigs follow the game clock: 115 days in the womb, grown at six months, with one island day counting as a month (PIGMONTH in 69-village.js).
+- Resources stay plentiful for now: everything gathered grows or washes back within minutes, and wild boars return soon.

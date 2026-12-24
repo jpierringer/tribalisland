@@ -65,7 +65,7 @@ kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hi
 @media(max-width:560px){#where{top:76px}#goal{top:158px;width:250px}#actions .row{flex-direction:column}#banner h2{font-size:42px!important}#btnFire kbd{display:none}#gait kbd{display:none}}
 #kaiCard img{box-shadow:0 0 0 3px #3f62b5}</style>
 <div id="hud">
-  <div id="ver">Version 0.15.0, Dec 24, 12:47 AM</div>
+  <div id="ver">Version 0.15.1, Dec 24, 12:52 AM</div>
   <div id="where"><h1 id="place">The island</h1><p><span id="skyarc" aria-hidden="true"><i id="orb" data-s="sun"></i></span><span id="when">Day 1, morning</span></p></div>
   <section id="goal" class="panel"><h2 id="qh">Start your tribe</h2><ol id="ql"></ol><p id="hint"></p><button id="showGoal">Show me where</button></section>
   <section id="stock" class="panel" hidden aria-label="Inventory"><h2>Inventory</h2><div id="carried"></div><h3>At camp<span id="stocksum"></span></h3><p id="stockdays" hidden></p><p id="packnote" hidden></p><ul id="stocklist"></ul><ul id="potlist"></ul><p id="stockempty">Nothing stored yet</p></section>
@@ -1004,7 +1004,7 @@ class SightFan {
 
 /* ===== Things to pick up: flint, hammer stones, sticks, reeds, berries, tubers, seaweed ===== */
 const KIND = {
-  flint: { name: 'Flint', t: 1.0, give: 1, col: '#5b6b7a' }, stone: { name: 'Hammer stone', t: 1.0, give: 1, col: '#a39a8c' }, stick: { name: 'Sticks', t: .9, give: 1, col: '#a5743f' }, reed: { name: 'Reeds', t: 1.5, give: 3, again: 70, col: '#a9b85a' },
+  flint: { name: 'Flint', t: 1.0, give: 1, again: 240, col: '#5b6b7a' }, stone: { name: 'Hammer stone', t: 1.0, give: 1, again: 240, col: '#a39a8c' }, stick: { name: 'Sticks', t: .9, give: 3, again: 50, col: '#a5743f' }, reed: { name: 'Reeds', t: 1.5, give: 3, again: 70, col: '#a9b85a' },
   mud: { name: 'Mud', t: 1.7, give: 3, again: 45, col: '#6b4a33' }, grass: { name: 'Dry grass', t: 1.4, give: 4, again: 55, col: '#cdb35c' }, milk: { name: 'Milk', col: '#f3ead6', food: 1 }, meat: { name: 'Meat', col: '#a8402c', food: 1 },
   clay: { name: 'Clay', t: 1.8, give: 2, again: 50, col: '#b5795a' }, grub: { name: 'Grubs', col: '#e6d3a3' }, bone: { name: 'Bones', col: '#efe8d6' }, fish: { name: 'Small fish', col: '#a9c3c4', food: 1 }, midfish: { name: 'Fish', col: '#7fa8b0', food: 1 }, bigfish: { name: 'Big fish', col: '#4d7f8c', food: 1 },
   glow: { name: 'Glowbells', col: '#7dffc9' }, leather: { name: 'Leather', col: '#7a4a2a' }, lash: { name: 'Lashings', col: '#b98a5a' }, rope: { name: 'Braided rope', col: '#8a5c34' },
@@ -1044,6 +1044,7 @@ class Nodes {
     many('stick', 6, () => { const a = r() * 6.28, d = 13 + r() * 14, x = CAMP.x + Math.cos(a) * d, z = CAMP.z + Math.sin(a) * d; return dry(x, z) && slopeAt(x, z) < .6 ? [x, z] : null; }); many('stick', 30, () => wood(0)); many('reed', 16, pond); many('reed', 22, () => creek(2.8, 5)); many('berry', 30, () => wood(-.06), .95); many('tuber', 12, () => creek(4, 10), 1.1); many('tuber', 16, () => wood(.02), 1.1);
     many('seaweed', 34, () => { const [x, z] = any(), h = heightAt(x, z); return h > .12 && h < .62 ? [x, z] : null; }, 1.2); many('mud', 26, () => creek(2.3, 3.6), 1.15); many('mud', 10, pond, 1.15); many('grass', 8, () => { const a = r() * 6.28, d = 15 + r() * 20, x = CAMP.x + Math.cos(a) * d, z = CAMP.z + Math.sin(a) * d; return dry(x, z) && slopeAt(x, z) < .5 ? [x, z] : null; }, 1.1); many('grass', 34, () => { const [x, z] = any(); return heightAt(x, z) > 2 && slopeAt(x, z) < .5 && fbm(x * .017, z * .017, 3, 70) < .04 && dry(x, z) ? [x, z] : null; }, 1.1);
     many('clay', 9, pond, 1.1); many('clay', 9, () => creek(2.6, 4.4), 1.1);
+    many('stick', 14, () => { const a = r() * 6.28, d = 10 + r() * 30, x = CAMP.x + Math.cos(a) * d, z = CAMP.z + Math.sin(a) * d; return dry(x, z) && slopeAt(x, z) < .6 ? [x, z] : null; }); many('stick', 44, () => wood(0)); // added last, so the plants already found in a saved game keep their places
     { const q = mulberry(41); for (const n of this.list) n.foul = !!EDIBLE[n.k] && q() < EDIBLE[n.k][2]; }
     this.s.berry.cap = this.list.filter(n => n.k === 'berry').length; Object.values(this.s).forEach(s => s.finish()); flora.all.push(...Object.values(this.s)); this.dirty = true;
   }
@@ -2282,7 +2283,7 @@ class Village {
   raise(k, x, z, yaw, p, id = this.free(k)) {
     const g = this.g(k).clone(), m = new THREE.Mesh(g, this.mat), r = BUILD[k].r, ys = [0, 1, 2, 3, 4, 5, 6, 7].map(i => heightAt(x + Math.cos(i * .785) * r * .8, z + Math.sin(i * .785) * r * .8)); m.position.set(x, k === 'pen' ? heightAt(x, z) : k === 'sundial' ? Math.max(...ys, heightAt(x, z)) + .05 : Math.min(...ys) + .04, z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; this.scene.add(m);
     if (k === 'pen') { const a = g.attributes.position, s = Math.sin(yaw), c = Math.cos(yaw), y0 = heightAt(x, z); for (let i = 0; i < a.count; i++) { const X = a.getX(i), Z = a.getZ(i); a.setY(i, a.getY(i) + heightAt(x + X * c + Z * s, z - X * s + Z * c) - y0); } g.computeBoundingSphere(); }     // the fence follows the ground
-    const col = { x, z, r: k === 'pen' ? 3.42 : k === 'hut' ? 2.28 : k === 'sundial' ? 2.15 : 2.2 }, q = this.sites[id] = { id, k, feed: 0, x, z, yaw, p, m, c: col, n: g.index.count }; setSolid(col, true); this.flora.clear(x, z, r + .3); this.onRaise?.(x, z, r + .3); for (const n of this.nodes.list) if (n.ready && Math.hypot(n.x - x, n.z - z) < r + .4) { this.nodes.take(n); n.t = 0; } if (k === 'sundial') { bareGround(x, z, 2.7, 1.95, true); q.dark = this.pointer(q); } this.show(q); this.dirty = true; return q;
+    const col = { x, z, r: k === 'pen' ? 3.42 : k === 'hut' ? 2.28 : k === 'sundial' ? 2.15 : 2.2 }, q = this.sites[id] = { id, k, feed: 0, x, z, yaw, p, m, c: col, n: g.index.count }; setSolid(col, true); this.flora.clear(x, z, r + .3); this.onRaise?.(x, z, r + .3); for (const n of this.nodes.list) if (Math.hypot(n.x - x, n.z - z) < r + .4) { if (n.ready) this.nodes.take(n); n.t = 0; } if (k === 'sundial') { bareGround(x, z, 2.7, 1.95, true); q.dark = this.pointer(q); } this.show(q); this.dirty = true; return q;
   }
   /* the shadow of a thin stick is finer than the shadow map can draw, so it gets one of its own, laid along the real light */
   pointer(q) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); g.setIndex([0, 2, 1, 1, 2, 3]); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#0a0705', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.frustumCulled = false; m.renderOrder = 5; q.m.add(m); return m; }

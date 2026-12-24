@@ -1,6 +1,6 @@
 /* ===== Things to pick up: flint, hammer stones, sticks, reeds, berries, tubers, seaweed ===== */
 const KIND = {
-  flint: { name: 'Flint', t: 1.0, give: 1, col: '#5b6b7a' }, stone: { name: 'Hammer stone', t: 1.0, give: 1, col: '#a39a8c' }, stick: { name: 'Sticks', t: .9, give: 1, col: '#a5743f' }, reed: { name: 'Reeds', t: 1.5, give: 3, again: 70, col: '#a9b85a' },
+  flint: { name: 'Flint', t: 1.0, give: 1, again: 240, col: '#5b6b7a' }, stone: { name: 'Hammer stone', t: 1.0, give: 1, again: 240, col: '#a39a8c' }, stick: { name: 'Sticks', t: .9, give: 3, again: 50, col: '#a5743f' }, reed: { name: 'Reeds', t: 1.5, give: 3, again: 70, col: '#a9b85a' },
   mud: { name: 'Mud', t: 1.7, give: 3, again: 45, col: '#6b4a33' }, grass: { name: 'Dry grass', t: 1.4, give: 4, again: 55, col: '#cdb35c' }, milk: { name: 'Milk', col: '#f3ead6', food: 1 }, meat: { name: 'Meat', col: '#a8402c', food: 1 },
   clay: { name: 'Clay', t: 1.8, give: 2, again: 50, col: '#b5795a' }, grub: { name: 'Grubs', col: '#e6d3a3' }, bone: { name: 'Bones', col: '#efe8d6' }, fish: { name: 'Small fish', col: '#a9c3c4', food: 1 }, midfish: { name: 'Fish', col: '#7fa8b0', food: 1 }, bigfish: { name: 'Big fish', col: '#4d7f8c', food: 1 },
   glow: { name: 'Glowbells', col: '#7dffc9' }, leather: { name: 'Leather', col: '#7a4a2a' }, lash: { name: 'Lashings', col: '#b98a5a' }, rope: { name: 'Braided rope', col: '#8a5c34' },
@@ -40,6 +40,7 @@ class Nodes {
     many('stick', 6, () => { const a = r() * 6.28, d = 13 + r() * 14, x = CAMP.x + Math.cos(a) * d, z = CAMP.z + Math.sin(a) * d; return dry(x, z) && slopeAt(x, z) < .6 ? [x, z] : null; }); many('stick', 30, () => wood(0)); many('reed', 16, pond); many('reed', 22, () => creek(2.8, 5)); many('berry', 30, () => wood(-.06), .95); many('tuber', 12, () => creek(4, 10), 1.1); many('tuber', 16, () => wood(.02), 1.1);
     many('seaweed', 34, () => { const [x, z] = any(), h = heightAt(x, z); return h > .12 && h < .62 ? [x, z] : null; }, 1.2); many('mud', 26, () => creek(2.3, 3.6), 1.15); many('mud', 10, pond, 1.15); many('grass', 8, () => { const a = r() * 6.28, d = 15 + r() * 20, x = CAMP.x + Math.cos(a) * d, z = CAMP.z + Math.sin(a) * d; return dry(x, z) && slopeAt(x, z) < .5 ? [x, z] : null; }, 1.1); many('grass', 34, () => { const [x, z] = any(); return heightAt(x, z) > 2 && slopeAt(x, z) < .5 && fbm(x * .017, z * .017, 3, 70) < .04 && dry(x, z) ? [x, z] : null; }, 1.1);
     many('clay', 9, pond, 1.1); many('clay', 9, () => creek(2.6, 4.4), 1.1);
+    many('stick', 14, () => { const a = r() * 6.28, d = 10 + r() * 30, x = CAMP.x + Math.cos(a) * d, z = CAMP.z + Math.sin(a) * d; return dry(x, z) && slopeAt(x, z) < .6 ? [x, z] : null; }); many('stick', 44, () => wood(0)); // added last, so the plants already found in a saved game keep their places
     { const q = mulberry(41); for (const n of this.list) n.foul = !!EDIBLE[n.k] && q() < EDIBLE[n.k][2]; }
     this.s.berry.cap = this.list.filter(n => n.k === 'berry').length; Object.values(this.s).forEach(s => s.finish()); flora.all.push(...Object.values(this.s)); this.dirty = true;
   }
