@@ -87,6 +87,10 @@ function makeHeightTexture() {
   for (let k = 0; k < N * N; k++) { d[k * 4] = f(H[k]); d[k * 4 + 1] = f(GRASS[k]); d[k * 4 + 2] = f(WL[k]); d[k * 4 + 3] = f(SAND[k]); }
   const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
+/* bare ground: no grass grows inside this ellipse, until it is given back */
+function bareGround(x, z, rx, rz, bare) {
+  const t = U.uHT.value, f = THREE.DataUtils.toHalfFloat; for (let j = Math.floor((z - rz + HALF) / CELL) - 1; j <= (z + rz + HALF) / CELL + 1; j++) for (let i = Math.floor((x - rx + HALF) / CELL) - 1; i <= (x + rx + HALF) / CELL + 1; i++) { const X = i * CELL - HALF, Z = j * CELL - HALF, k = j * N + i; if (((X - x) / rx) ** 2 + ((Z - z) / rz) ** 2 < 1) t.image.data[k * 4 + 1] = f(bare ? 0 : GRASS[k]); } t.needsUpdate = true;
+}
 
 function makeTerrain() {
   const mat = softLight(new THREE.MeshStandardMaterial({ roughness: .95 }), {

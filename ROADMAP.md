@@ -15,3 +15,10 @@
 - Glass, made where lightning strikes the beach sand, for goggles and decorative tiles.
 - A bow, and arrows with knapped heads.
 - No metal yet: there is no way to mine or smelt it.
+
+## The world
+
+- Similar to Earth, but not Earth: the game is free to invent creatures, plants and skies. First signs of it are the second moon and the drifters, glowing bells that rise off the pond after dark.
+- One day lasts two hours of real time, so an hour is five minutes. The island is near the equator and the world has no tilt, so the sun takes the same path every day and a sundial stays true.
+- The village eats: about three meals a day per person, from the store.
+- Ideas for later: more night creatures, tame drifters as lanterns, water in fired pots, a torch, telling the hour at night by the moons.

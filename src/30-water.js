@@ -1,5 +1,5 @@
 /* ===== Water: ocean, creek + pond, waterfall, mist ===== */
-const SKY_GLSL = `vec3 skyCol(vec3 d){ float y=max(d.y,0.); vec3 c=mix(uHorizon,vec3(.16,.42,.74),pow(smoothstep(0.,.75,y),.65)); return c+uSunC*pow(max(dot(d,uSun),0.),24.)*.35; }`;
+const SKY_GLSL = `uniform vec3 uZen; vec3 skyCol(vec3 d){ float y=max(d.y,0.); vec3 c=mix(uHorizon,uZen,pow(smoothstep(0.,.75,y),.65)); return c+uSunC*pow(max(dot(d,uSun),0.),24.)*.35; }`;
 function waterMaterial(inland) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: inland ? THREE.DoubleSide : THREE.FrontSide,
@@ -46,11 +46,11 @@ function waterMaterial(inland) {
         vec3 n=normalize(vec3(-sl.x,1.,-sl.y)); float cs=cloudShade(p);
         float fr=.03+.97*pow(1.-max(dot(n,V),0.),5.); vec3 R=reflect(-V,n); R.y=abs(R.y);
         float dd=1.-exp(-depth*dens); vec3 body=mix(shallow,mid,smoothstep(0.,.65,dd)); body=mix(body,deep,smoothstep(.6,1.,dd));
-        body*=(.55+.75*cs*max(uSun.y,0.)); body+=shallow*max(0.,sl.x*uSun.x+sl.y*uSun.z)*.8*cs;
+        body*=(.55+.75*cs*max(uSun.y,0.)); body+=shallow*max(0.,sl.x*uSun.x+sl.y*uSun.z)*.8*cs; body*=uAmb;
         vec3 sky=skyCol(R); vec3 H_=normalize(uSun+V); float sn=pow(max(dot(n,H_),0.),420.)*7.+pow(max(dot(n,H_),0.),60.)*.18;
         vec3 col=mix(body,sky,fr*.8)+uSunC*sn*cs; float al=clamp(max(dd*1.15,fr*.75)+sn,0.,1.);
         al*=smoothstep(0.,.07,depth);
-        foam=clamp(foam,0.,1.); col=mix(col,vec3(.93,.97,.96)*(.5+.62*cs),foam); al=max(al,foam*.95*smoothstep(0.,.04,depth));
+        foam=clamp(foam,0.,1.); col=mix(col,vec3(.93,.97,.96)*(.5+.62*cs)*uAmb,foam); al=max(al,foam*.95*smoothstep(0.,.04,depth));
         col=mix(col,uHorizon,smoothstep(320.,1500.,vD)*.96);
         gl_FragColor=vec4(col,al); }`,
   });
@@ -89,7 +89,7 @@ function makeWaterfall() {
           float a=texture2D(uNoise,vec2(vU.x*.55+uSeed,v*.55-t*.40)).r, b=texture2D(uNoise,vec2(vU.x*1.5+uSeed,v*.7-t*.62)).g, c=texture2D(uNoise,vec2(vU.x*4.,v*1.1-t*.9)).a;
           float s=a*.45+b*.35+c*.2; float e=1.-pow(abs(vU.x*2.-1.),3.); e*=smoothstep(.12,.5,e+(b-.5)*.9);
           float bright=smoothstep(.36,.66,s+vU.y*.12);
-          vec3 col=mix(vec3(.18,.46,.52),vec3(.93,.98,1.),bright)*(.62+.5*cloudShade(vWP.xz));
+          vec3 col=mix(vec3(.18,.46,.52),vec3(.93,.98,1.),bright)*(.62+.5*cloudShade(vWP.xz))*uAmb;
           float al=e*mix(.72,.97,bright)*smoothstep(1.,.93,vU.y+(c-.5)*.1)*smoothstep(0.,.05,vU.y);
           col=mix(col,uHorizon,smoothstep(170.,900.,vD)*.8); gl_FragColor=vec4(col,al); }`,
     })); m.renderOrder = 12 + seed; return m;
@@ -103,6 +103,6 @@ function makeWaterfall() {
     vertexShader: `attribute vec4 aS; varying vec2 vU; varying float vA; uniform float uTime; uniform vec3 uFall;
       void main(){ vU=uv; float l=fract(aS.w+uTime*(.09+.08*aS.x)); vec3 c=uFall+vec3((aS.x-.5)*5.2,.2+l*(2.+4.*aS.y),(aS.z-.1)*4.5+l*3.); vA=sin(l*3.1416)*.17;
       vec4 m=viewMatrix*vec4(c,1.); float s=1.6+3.8*l; m.xy+=(uv-.5)*s; gl_Position=projectionMatrix*m; }`,
-    fragmentShader: `varying vec2 vU; varying float vA; void main(){ float d=length(vU-.5)*2.; gl_FragColor=vec4(vec3(.92,.97,1.),vA*pow(max(0.,1.-d),1.5)); }`,
+    fragmentShader: `varying vec2 vU; varying float vA; uniform vec3 uAmb; void main(){ float d=length(vU-.5)*2.; gl_FragColor=vec4(vec3(.92,.97,1.)*uAmb,vA*pow(max(0.,1.-d),1.5)); }`,
   })); mist.frustumCulled = false; mist.renderOrder = 15; g.add(mist); return g;
 }

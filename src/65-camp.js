@@ -31,7 +31,7 @@ class Campfire {
     // smoke and sparks
     const cloud = (n, vs, fs, order, prem) => { const q = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)); q.instanceCount = n; q.setAttribute('aS', new THREE.InstancedBufferAttribute(Float32Array.from({ length: n * 4 }, () => r()), 4)); const m = new THREE.Mesh(q, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: uf, vertexShader: vs, fragmentShader: fs, ...(prem ? { blending: THREE.AdditiveBlending } : {}) })); m.frustumCulled = false; m.renderOrder = order; g.add(m); };
     cloud(26, 'attribute vec4 aS; varying vec2 vU; varying float vA,vR; uniform float uTime,uL; void main(){ vU=uv; vR=aS.x; float l=fract(aS.w+uTime*(.085+.03*aS.x)); vec3 c=(modelMatrix*vec4((aS.x-.5)*.2,.95+l*7.5,(aS.z-.5)*.2,1.)).xyz; c.xz+=vec2(.8,.5)*(l*l*3.2)+vec2(sin(uTime*.7+aS.y*6.+l*5.),cos(uTime*.6+aS.x*6.+l*4.))*.35*l; vA=smoothstep(0.,.12,l)*pow(1.-l,1.4)*.30*uL; vec4 m=viewMatrix*vec4(c,1.); float s=.35+2.5*l; m.xy+=(uv-.5)*s; gl_Position=projectionMatrix*m; }',
-      'varying vec2 vU; varying float vA,vR; uniform sampler2D uNoise; uniform float uTime; void main(){ float d=length(vU-.5)*2.; float n=texture2D(uNoise,vU*.28+vR+uTime*.02).r; gl_FragColor=vec4(vec3(.62,.62,.63),vA*smoothstep(1.,.2,d+(n-.5)*1.1)); }', 17);
+      'varying vec2 vU; varying float vA,vR; uniform sampler2D uNoise; uniform float uTime; uniform vec3 uAmb; void main(){ float d=length(vU-.5)*2.; float n=texture2D(uNoise,vU*.28+vR+uTime*.02).r; gl_FragColor=vec4(vec3(.62,.62,.63)*mix(uAmb,vec3(.55,.42,.34),.12),vA*smoothstep(1.,.2,d+(n-.5)*1.1)); }', 17);
     cloud(34, 'attribute vec4 aS; varying vec2 vU; varying float vA; uniform float uTime,uL; void main(){ vU=uv; float l=fract(aS.w+uTime*(.35+.4*aS.x)); vec3 c=(modelMatrix*vec4((aS.x-.5)*.35,.35+l*(1.4+1.6*aS.y),(aS.z-.5)*.35,1.)).xyz; c.xz+=vec2(sin(uTime*3.+aS.x*20.+l*6.),cos(uTime*2.6+aS.y*20.+l*5.))*.22*l+vec2(.8,.5)*l*l*.7; vA=(1.-l)*uL*step(aS.y,.75); vec4 m=viewMatrix*vec4(c,1.); m.xy+=(uv-.5)*(.045+.0006*-m.z); gl_Position=projectionMatrix*m; }',
       'varying vec2 vU; varying float vA; void main(){ gl_FragColor=vec4(vec3(5.,1.9,.35),vA*smoothstep(1.,.2,length(vU-.5)*2.)); }', 18, true);
     this.light = new THREE.PointLight('#ff8a3a', 0, 16, 1.7); this.light.position.set(0, 1.0, 0); scene.add(this.light);
@@ -44,7 +44,7 @@ class Campfire {
     this.g.visible = p > 0; const pop = (m, a, s, drop) => { const t = clamp((p - a) / .06, 0, 1); m.visible = t > 0; if (s) m.scale.setScalar(s); m.position.y = (m.userData.y ??= m.position.y) + drop * (1 - t) * (1 - t); };
     this.stones.forEach((m, i) => pop(m, .02 + i * .052, 0, .28)); this.sticks.forEach((m, i) => pop(m, .56 + ((i + 3) % 9) * .043, 0, .35)); U.uCamp.value.set(this.x, this.z, 2.4 * sstep(0, .4, p), 0);
   }
-  update(dt, t, on) { this.lit += ((on ? this.level ?? 1 : 0) - this.lit) * (1 - Math.exp(-dt * (on ? 1.1 : 6))); if (this.lit < .004) this.lit = 0; this.u.uL.value = this.lit; this.light.intensity = this.lit * (17 + 3.2 * Math.sin(t * 11) + 2.4 * Math.sin(t * 17.3 + 1) + 2 * Math.sin(t * 6.1)); }
+  update(dt, t, on) { this.lit += ((on ? this.level ?? 1 : 0) - this.lit) * (1 - Math.exp(-dt * (on ? 1.1 : 6))); if (this.lit < .004) this.lit = 0; this.u.uL.value = this.lit; this.light.distance = 16 + 12 * WORLDNOW.dark; this.light.intensity = this.lit * (1 + .35 * WORLDNOW.dark) * (17 + 3.2 * Math.sin(t * 11) + 2.4 * Math.sin(t * 17.3 + 1) + 2 * Math.sin(t * 6.1)); }
 }
 
 /* add or remove one solid object from the walking grid */

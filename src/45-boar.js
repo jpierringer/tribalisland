@@ -36,7 +36,7 @@ class Boar {
   /* ---- senses: eyes (wide field, blocked by cover, weak while rooting), ears (all round), nose (needs wind) ---- */
   sense(dt, h, who) {
     const dx = h.x - this.pos.x, dz = h.z - this.pos.z, d = this.d = Math.hypot(dx, dz), a = Math.abs(wrapA(Math.atan2(dx, dz) - this.yaw - this.gaze)); this.to = Math.atan2(dx, dz);
-    this.range = 27 * (who.sneak ? .52 : 1) * (who.moving ? 1 : .6) * (who.running ? 1.2 : 1) * (who.cover ? .4 : 1) * lerp(1, .5, this.k.graze);
+    this.range = 27 * (who.sneak ? .52 : 1) * (who.moving ? 1 : .6) * (who.running ? 1.2 : 1) * (who.cover ? .4 : 1) * lerp(1, .5, this.k.graze) * (1 - .4 * WORLDNOW.dark);
     if ((this.los -= dt) < 0) { this.los = .2; this.clear = d < 40 && lineClear(this.pos.x, this.pos.z, h.x, h.z, who.sneak ? .8 : 1.4); }
     this.see = this.clear ? sstep(2.1, 1.2, a) * clamp(1.12 - d / this.range, 0, 1) : 0; this.hear = clamp(1 - d / who.noise, 0, 1); this.smell = scentAt(this.pos, h, d);
     const s = this.see * 1.6 + this.hear * 1.5 + this.smell * 1.2; if (s > .01) this.why = this.see * 1.6 > this.hear * 1.5 ? 'sees you' : 'hears you'; this.aware = clamp(this.aware + (s > .01 ? s + .1 : -.15) * dt + (d < 2 ? 3 * dt : 0), 0, 1);

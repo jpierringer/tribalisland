@@ -39,10 +39,11 @@ const U = {
   uTime: { value: 0 }, uNoise: { value: null }, uHT: { value: null }, uHero: { value: new THREE.Vector4(0, -99, 0, 0) },
   uSun: { value: SUN }, uSunC: { value: SUN_COLOR }, uHorizon: { value: HORIZON }, uFocus: { value: new THREE.Vector2() }, uCamDist: { value: 30 },
   uLook: { value: new THREE.Vector3() }, uCamp: { value: new THREE.Vector4(0, 0, 0, 0) },
-  uFall: { value: new THREE.Vector3() },
+  uFall: { value: new THREE.Vector3() }, uZen: { value: new THREE.Color(.16, .42, .74) }, uAmb: { value: new THREE.Color(1, 1, 1) }, uMoon: { value: new THREE.Vector3(0, -1, 0) }, uMoon2: { value: new THREE.Vector3(0, -1, 0) }, uStar: { value: 0 },
 };
+const WORLDNOW = { dark: 0 }; // 0 by day, 1 in the middle of the night
 const GLSL_WORLD = `
-uniform float uTime,uCamDist; uniform sampler2D uNoise,uHT; uniform vec4 uHero,uCamp; uniform vec3 uLook; uniform vec2 uFocus;
+uniform float uTime,uCamDist; uniform sampler2D uNoise,uHT; uniform vec4 uHero,uCamp; uniform vec3 uLook,uAmb; uniform vec2 uFocus;
 vec4 ht(vec2 p){ return texture2D(uHT,((p+${HALF.toFixed(1)})/${CELL}+.5)/${N}.); }   // height, grass, water level, sand
 float cloudShade(vec2 p){ float c=texture2D(uNoise,p*.0017+uTime*vec2(.0011,.0006)).r*.65+texture2D(uNoise,p*.0043+uTime*vec2(.0016,.0002)).g*.35; return mix(1.,.5,smoothstep(.52,.68,c)); }
 float campMask(vec2 p){ return uCamp.z<.01?0.:1.-smoothstep(uCamp.z*.55,uCamp.z,length(p-uCamp.xy)+(texture2D(uNoise,p*.17).g-.5)*.9); }

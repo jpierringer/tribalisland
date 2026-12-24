@@ -4,13 +4,19 @@ function makeSky() {
     side: THREE.BackSide, depthWrite: false, uniforms: { ...U },
     vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.); }',
     fragmentShader: `varying vec3 vP; uniform vec3 uSun,uSunC,uHorizon; uniform sampler2D uNoise; uniform float uTime; ${SKY_GLSL}
-      void main(){ vec3 d=normalize(vP); vec3 c=skyCol(d); if(d.y>.01){ vec2 p=d.xz/(d.y+.12); float n=texture2D(uNoise,p*.05+uTime*.0012).r*.6+texture2D(uNoise,p*.13+uTime*.002).g*.3+texture2D(uNoise,p*.4).a*.1; float k=smoothstep(.50,.68,n)*smoothstep(.01,.22,d.y); c=mix(c,mix(vec3(.80,.87,.93),vec3(1.12,1.05,.96),smoothstep(.5,.75,n)),k*.85); } gl_FragColor=vec4(c,1.); }`,
+      uniform vec3 uAmb,uMoon,uMoon2; uniform float uStar;
+      float h1(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
+      vec3 moon(vec3 c,vec3 d,vec3 m,float r,vec3 col){ float a=acos(clamp(dot(d,m),-1.,1.))/r; if(m.y<-.1||a>9.) return c; float n=texture2D(uNoise,(d.xz+d.yy)*(.03/r)).r; c+=col*exp(-a*.62)*.10*uStar; return mix(c,col*(.72+.55*n)*(1.-.35*a*a),smoothstep(1.,.93,a)*clamp(uStar*1.4+.12,0.,1.)); }
+      void main(){ vec3 d=normalize(vP); vec3 c=skyCol(d);
+        if(uStar>.01&&d.y>0.){ for(int k=0;k<2;k++){ vec3 q=d*(k==0?95.:210.),id=floor(q); float r=h1(id+float(k)*7.); float s=step(k==0?.988:.985,r)*smoothstep(.42,.05,length(fract(q)-.5)); c+=mix(vec3(.6,.75,1.),vec3(1.,.85,.65),h1(id+3.))*s*(k==0?1.1:.5)*uStar*(.7+.3*sin(uTime*2.+r*900.))*smoothstep(0.,.15,d.y); } }
+        c=moon(c,d,uMoon,.062,vec3(1.25,1.18,1.0)); c=moon(c,d,uMoon2,.026,vec3(.55,1.05,1.0)); if(d.y>.01){ vec2 p=d.xz/(d.y+.12); float n=texture2D(uNoise,p*.05+uTime*.0012).r*.6+texture2D(uNoise,p*.13+uTime*.002).g*.3+texture2D(uNoise,p*.4).a*.1; float k=smoothstep(.50,.68,n)*smoothstep(.01,.22,d.y); c=mix(c,mix(vec3(.80,.87,.93),vec3(1.12,1.05,.96),smoothstep(.5,.75,n))*uAmb,k*mix(.85,.45,uStar)); } gl_FragColor=vec4(c,1.); }`,
   })); m.frustumCulled = false; m.renderOrder = -5; return m;
 }
+/* the sky as a light source: call it again whenever the sky has changed */
 function makeEnvironment(renderer) {
   const s = new THREE.Scene();
-  s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 v; void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', uniforms: { ...U }, fragmentShader: `varying vec3 v; uniform vec3 uSun,uSunC,uHorizon; ${SKY_GLSL} void main(){ vec3 d=normalize(v); vec3 c=skyCol(d); c+=uSunC*smoothstep(.95,1.,dot(d,uSun))*3.; c=mix(c,vec3(.20,.21,.11),smoothstep(.04,-.12,d.y)); gl_FragColor=vec4(c,1.); }` })));
-  const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, .02).texture; p.dispose(); return t;
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 v; void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', uniforms: { ...U }, fragmentShader: `varying vec3 v; uniform vec3 uSun,uSunC,uHorizon,uAmb; ${SKY_GLSL} void main(){ vec3 d=normalize(v); vec3 c=skyCol(d); c+=uSunC*smoothstep(.95,1.,dot(d,uSun))*3.; c=mix(c,vec3(.20,.21,.11)*uAmb,smoothstep(.04,-.12,d.y)); gl_FragColor=vec4(c,1.); }` })));
+  const p = new THREE.PMREMGenerator(renderer); let rt = null; return () => { const n = p.fromScene(s, .02); rt?.dispose(); rt = n; return n.texture; };
 }
 
 class Pipeline {
