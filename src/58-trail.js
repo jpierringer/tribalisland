@@ -15,29 +15,31 @@ function tentGeo() { // a ridge pole on two pairs of crossed sticks, hides laid 
 /* a hide with its natural outline, lying on whatever ground is under it */
 function rugGeo(x, z, yaw) {
   const G = new Geo(), n = 44, m = 7, c = Math.cos(yaw), s = Math.sin(yaw), y0 = heightAt(x, z), R = a => { const f = Math.abs(Math.cos(a)), leg = Math.exp(-(((Math.abs(Math.sin(2 * a)) - .86) / .16) ** 2)); return (.92 + .22 * f + .27 * leg) * (1 + .03 * Math.sin(a * 9)); }, V = [];
-  for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) { const a = i / n * 6.2832, r = R(a) * j / m, X = Math.cos(a) * r * 1.05, Z = Math.sin(a) * r * .74, wx = x + X * c + Z * s, wz = z - X * s + Z * c, t = j / m, spine = Math.exp(-((Z / .16) ** 2)); V.push(G.v(V3(X, heightAt(wx, wz) - y0 + (j === m ? -.01 : .045 + .012 * perlin(X * 3, Z * 3)), Z), UP, RGB(.30, .175, .095).lerp(RGB(.15, .085, .05), spine * .8).lerp(RGB(.60, .46, .31), sstep(.80, 1, t) * .8).multiplyScalar(.82 + .36 * perlin(X * 6 + 3, Z * 6)), 0, 1)); }
+  for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) { const a = i / n * 6.2832, r = R(a) * j / m, X = Math.cos(a) * r * 1.05, Z = Math.sin(a) * r * .74, wx = x + X * c + Z * s, wz = z - X * s + Z * c, t = j / m, spine = Math.exp(-((Z / .16) ** 2)); V.push(G.v(V3(X, heightAt(wx, wz) - y0 + (j === m ? -.01 : .045 + .012 * perlin(X * 3, Z * 3)), Z), UP, RGB(.20, .075, .03).lerp(RGB(.05, .022, .012), spine * .85).lerp(RGB(.66, .50, .33), sstep(.78, .97, t) * .85).multiplyScalar(.82 + .36 * perlin(X * 6 + 3, Z * 6)), 0, 1)); }
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = V[j * n + i], b = V[j * n + (i + 1) % n], d = V[(j + 1) * n + i], e = V[(j + 1) * n + (i + 1) % n]; G.i.push(a, b, d, b, e, d); } return G.build();
 }
 function canteenGeo() { const G = new Geo(), P = [[0, .0], [.045, .012], [.066, .045], [.062, .085], [.038, .12], [.017, .14], [.016, .165], [.020, .172]]; G.tube(P.map(p => V3(0, -p[1], 0)), P.map(p => p[0] + .001).reverse().map((_, i) => P[i][0] + .001), 12, i => HIDE(i > 5 ? .5 : 1.15 - .1 * (i % 2)), () => 0, () => .9); return G.build(); }
 
 class TrailCamp {
   constructor(scene, flora, mat) {
-    this.scene = scene; this.flora = flora; this.mat = mat; this.at = null; this.fire = new Campfire(scene); scene.remove(this.fire.light); this.fire.g.scale.setScalar(.78); // it lights the ground through the glow map, not with a lamp of its own
+    this.scene = scene; this.flora = flora; this.mat = mat; this.list = [];
     this.ghost = new THREE.Mesh(tentGeo(), new THREE.MeshBasicMaterial({ color: '#8dff9a', transparent: true, opacity: .4, depthWrite: false, fog: false })); this.ghost.visible = false; this.ghost.renderOrder = 21; scene.add(this.ghost); this.placing = false;
   }
   front(x, z, yaw, d = 2.55) { return [x + Math.sin(yaw) * d, z + Math.cos(yaw) * d]; }
   problem(x, z, yaw, home, sites) {
-    if (home && Math.hypot(x - home[0], z - home[1]) < 20) return 'This is home already. Take the tent further out.'; const F = this.front(x, z, yaw), y = heightAt(x, z);
+    if (home && Math.hypot(x - home[0], z - home[1]) < 5) return 'Too close to the fire'; for (const t of this.list) if (Math.hypot(t.at[0] - x, t.at[1] - z) < 3.4 || Math.hypot(t.f[0] - x, t.f[1] - z) < 2.4) return 'Too close to the other tent'; const F = this.front(x, z, yaw), y = heightAt(x, z);
     for (const [a, b, r] of [[x, z, 1.7], [...F, .7]]) { for (let i = 0; i < 8; i++) { const X = a + Math.cos(i * .785) * r, Z = b + Math.sin(i * .785) * r; if (waterDepth(X, Z) > -.12) return 'Too wet here'; if (Math.abs(heightAt(X, Z) - y) > .75) return 'The ground is too uneven'; } for (const c of COLLIDERS) if (Math.hypot(c.x - a, c.z - b) < c.r + r * .85) return 'Trees or rocks are in the way'; if (!walkable(a, b)) return 'Something is in the way'; }
     for (const k in sites) if (Math.hypot(sites[k].x - x, sites[k].z - z) < sites[k].c.r + 3) return 'Something is built here'; return '';
   }
   pitch(x, z, yaw) {
-    this.strike(); this.at = [x, z, yaw]; const g = this.ghost.geometry, m = this.m = new THREE.Mesh(g, this.mat); m.position.set(x, heightAt(x, z), z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; this.scene.add(m); const F = this.f = this.front(x, z, yaw); this.c = { x, z, r: 1.35 }; this.c2 = { x: F[0], z: F[1], r: .5 }; setSolid(this.c, true); setSolid(this.c2, true);
-    this.flora.clear(x, z, 1.9); this.flora.clear(...F, 1.5); bareGround(x, z, 1.7, 1.7, true); bareGround(...F, 1.5, 1.5, true); this.fire.at(...F); this.fire.g.visible = true;
+    const F = this.front(x, z, yaw), T = { at: [x, z, yaw], f: F, c: { x, z, r: 1.35 }, c2: { x: F[0], z: F[1], r: .5 }, fire: new Campfire(this.scene) }, m = T.m = new THREE.Mesh(this.ghost.geometry, this.mat); this.list.push(T); this.scene.remove(T.fire.light, T.fire.ghost); T.fire.g.scale.setScalar(.78); // it lights the ground through the glow map, not with a lamp of its own
+    m.position.set(x, heightAt(x, z), z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; this.scene.add(m); setSolid(T.c, true); setSolid(T.c2, true); this.bare(T, true); this.flora.clear(x, z, 1.9); this.flora.clear(...F, 1.5); T.fire.at(...F); T.fire.g.visible = true; return T;
   }
-  strike() { if (!this.at) return; this.scene.remove(this.m); setSolid(this.c2, false); setSolid(this.c, false); bareGround(this.at[0], this.at[1], 1.7, 1.7, false); bareGround(...this.f, 1.5, 1.5, false); this.fire.g.visible = false; this.fire.lit = 0; this.at = this.f = null; }
-  near(p, d = 12) { return !!this.at && Math.hypot(p.x - this.at[0], p.z - this.at[1]) < d; }
+  bare(T, on) { bareGround(T.at[0], T.at[1], 1.7, 1.7, on); bareGround(...T.f, 1.5, 1.5, on); }
+  strike(T) { const i = this.list.indexOf(T); if (i < 0) return; this.list.splice(i, 1); this.scene.remove(T.m, T.fire.g); setSolid(T.c2, false); setSolid(T.c, false); this.bare(T, false); for (const o of this.list) this.bare(o, true); }
+  clear() { [...this.list].forEach(T => this.strike(T)); }
+  near(p, d = 12) { let b = null; for (const T of this.list) { const l = Math.hypot(p.x - T.at[0], p.z - T.at[1]); if (l < d) { d = l; b = T; } } return b; }
   /* a place to sit by the small fire */
-  seat(p) { let b = null; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, x = this.f[0] + Math.cos(a) * 1.35, z = this.f[1] + Math.sin(a) * 1.35; if (!walkable(x, z) || Math.hypot(x - this.at[0], z - this.at[1]) < 2) continue; const d = Math.hypot(x - p.x, z - p.z); if (!b || d < b[0]) b = [d, x, z]; } return b ? [b[1], b[2]] : [p.x, p.z]; }
-  update(dt, t) { if (this.at) this.fire.update(dt, t, true); }
+  seat(T, p) { let b = null; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, x = T.f[0] + Math.cos(a) * 1.35, z = T.f[1] + Math.sin(a) * 1.35; if (!walkable(x, z) || Math.hypot(x - T.at[0], z - T.at[1]) < 2) continue; const d = Math.hypot(x - p.x, z - p.z); if (!b || d < b[0]) b = [d, x, z]; } return b ? [b[1], b[2]] : [p.x, p.z]; }
+  update(dt, t) { for (const T of this.list) T.fire.update(dt, t, true); }
 }

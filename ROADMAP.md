@@ -28,3 +28,9 @@
 
 - Decided: the day stays at two hours (five minutes per game hour). Long days suit trips far from camp and voyages by boat to other islands, and resting skips the night.
 - To solve before the first long trip: resting only works at the home fire, and people away from camp eat only what they carry.
+
+## Open world
+
+- The goals are only a guide. Crafting and building are limited by materials and buildable land, never by a count: any number of pens, huts, cellars, sundials, tents, rugs, pots and tools. Extra tools are kept as spares for newcomers and, later, trade.
+- Leather comes from large mammals and makes lashings, rope, tents, rugs and canteens.
+- Pigs follow the game clock: 115 days in the womb, grown at six months, with one island day counting as a month (PIGMONTH in 69-village.js).

@@ -1,5 +1,5 @@
 /* ===== Pottery: clay on a turning wheel, shaped by pressing on it, then fired ===== */
-const PN = 56, PT = .065, POTS = 8; // levels in the wall, thinnest wall, pots the camp has room for
+const PN = 56, PT = .065; // levels in the wall, thinnest wall
 /* outline of a pot as points [radius, height], from the middle of the foot, up the outside, over the rim and down inside */
 function potLine(p) {
   const { R, I, h, fy } = p, n = R.length - 1, y = j => j / n * h, L = [[0, 0], [R[0] * .6, 0], [R[0] * .97, .004]]; for (let j = 0; j <= n; j++) L.push([R[j], Math.max(.012, y(j))]);
