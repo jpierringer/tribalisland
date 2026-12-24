@@ -52,7 +52,7 @@ class Pipeline {
   }
   pass(m, t, clear = true) { this.quad.material = m; this.r.setRenderTarget(t); const a = this.r.autoClear; this.r.autoClear = clear; this.r.render(this.scene, this.cam); this.r.autoClear = a; }
   render(scene, cam, time) {
-    const r = this.r; r.setRenderTarget(this.rt); r.render(scene, cam); r.shadowMap.autoUpdate = false;
+    const r = this.r; if (this.half && cam === this.main) { r.shadowMap.autoUpdate = !(this.turn = !this.turn); } else this.turn = true; /* a phone redraws the shadows every other frame */ r.setRenderTarget(this.rt); r.render(scene, cam); r.shadowMap.autoUpdate = false;
     if (this.ao) { const u = this.mAO.uniforms, t = Math.tan(cam.fov * Math.PI / 360); u.tD.value = this.rt.depthTexture; u.uP.value.set(t * cam.aspect, t, 0, 0); u.uN.value.set(cam.near, cam.far); u.uS.value.set(1 / this.w, 1 / this.h); this.pass(this.mAO, this.rA); }
     if (this.bloom) {
       let src = this.rt.texture, w = this.w, h = this.h; this.mips.forEach((m, i) => { const u = this.mDown.uniforms; u.t.value = src; u.uS.value.set(1 / w, 1 / h); u.uT.value = i ? 0 : .95; this.pass(this.mDown, m); src = m.texture; w = m.width; h = m.height; });
