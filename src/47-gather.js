@@ -3,13 +3,14 @@ const KIND = {
   flint: { name: 'Flint', t: 1.0, give: 1, col: '#5b6b7a' }, stone: { name: 'Hammer stone', t: 1.0, give: 1, col: '#a39a8c' }, stick: { name: 'Sticks', t: .9, give: 1, col: '#a5743f' }, reed: { name: 'Reeds', t: 1.5, give: 3, again: 70, col: '#a9b85a' },
   mud: { name: 'Mud', t: 1.7, give: 3, again: 45, col: '#6b4a33' }, grass: { name: 'Dry grass', t: 1.4, give: 4, again: 55, col: '#cdb35c' }, milk: { name: 'Milk', col: '#f3ead6', food: 1 }, meat: { name: 'Meat', col: '#a8402c', food: 1 },
   clay: { name: 'Clay', t: 1.8, give: 2, again: 50, col: '#b5795a' }, grub: { name: 'Grubs', col: '#e6d3a3' }, bone: { name: 'Bones', col: '#efe8d6' }, fish: { name: 'Small fish', col: '#a9c3c4', food: 1 }, midfish: { name: 'Fish', col: '#7fa8b0', food: 1 }, bigfish: { name: 'Big fish', col: '#4d7f8c', food: 1 },
-  glow: { name: 'Glowbells', col: '#7dffc9' },
+  glow: { name: 'Glowbells', col: '#7dffc9' }, leather: { name: 'Leather', col: '#7a4a2a' }, lash: { name: 'Lashings', col: '#b98a5a' }, rope: { name: 'Braided rope', col: '#8a5c34' },
+  smoked: { name: 'Smoked meat', col: '#6e2a1a', food: 1 }, smokefish: { name: 'Smoked fish', col: '#8d7a55', food: 1 },
   berry: { name: 'Berries', t: 1.9, give: 3, again: 120, col: '#c2304a', food: 1 }, tuber: { name: 'Tubers', t: 2.5, give: 1, again: 200, col: '#b98552', food: 1 }, seaweed: { name: 'Seaweed', t: 1.6, give: 2, again: 90, col: '#3f8a5a', food: 1 },
 };
 /* some wild food is not fit to eat; it all looks the same to Hero, only Peng can tell */
 const EDIBLE = { berry: ['Edible berries', 'Poisonous berries', .36], tuber: ['Edible tubers', 'Rotten tubers', .32], seaweed: ['Edible seaweed', 'Spoiled seaweed', .28] };
 /* health from one bite, and what a bad one takes back later */
-const MEAL = { seaweed: [6, 24], berry: [8, 32], tuber: [14, 38], fish: [8, 0], milk: [18, 0], midfish: [20, 0], meat: [32, 0], bigfish: [45, 0] };
+const MEAL = { seaweed: [6, 24], berry: [8, 32], tuber: [14, 38], fish: [8, 0], milk: [18, 0], midfish: [20, 0], meat: [32, 0], bigfish: [45, 0], smoked: [50, 0], smokefish: [32, 0] };
 const bagSize = b => Object.values(b).reduce((a, v) => a + v, 0);
 function flintGeo(seed) { // dark glassy nodule with a chalky rind
   const g = rockGeo(seed, 5, .62), G = new Geo(), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), rind = perlin(x * 1.6 + seed, z * 1.6 + y * 2) > .06; G.v(V3(x, y, z).multiplyScalar(.2), V3(n.getX(i), n.getY(i), n.getZ(i)), rind ? RGB(.60, .57, .50) : RGB(.045, .055, .075), 0, clamp(.65 + y * .4, .35, 1)); G.i.push(i); } return G.build();
@@ -50,7 +51,7 @@ class Nodes {
 
 /* one member's hands and bag: go, kneel, pick, carry home */
 class Gatherer {
-  constructor(u, name, nodes, stock, camp, say) { Object.assign(this, { u, name, nodes, stock, camp, say }); this.bag = {}; this.foul = {}; this.expert = false; this.sort = null; this.cap = 8; this.job = null; this.auto = null; this.dirty = true; this.room = () => 1e9; }
+  constructor(u, name, nodes, stock, camp, say) { Object.assign(this, { u, name, nodes, stock, camp, say }); this.bag = {}; this.foul = {}; this.pack = {}; this.expert = false; this.sort = null; this.cap = 8; this.job = null; this.auto = null; this.dirty = true; this.room = () => 1e9; }
   get load() { return bagSize(this.bag); }
   get atCamp() { const c = this.camp.home; return c && Math.hypot(this.u.pos.x - c[0], this.u.pos.z - c[1]) < 7; }
   cancel() { if (this.job) { if (this.job.n) this.job.n.busy = false; if (this.job.ph === 'pick') { this.u.work = 0; this.u.lock = false; } } this.job = null; this.dirty = true; }
