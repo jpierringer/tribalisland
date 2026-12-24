@@ -27,8 +27,13 @@ function nearestOn(P, x, z) {
 
 const H = new Float32Array(N * N), WL = new Float32Array(N * N), GRASS = new Float32Array(N * N), SAND = new Float32Array(N * N), FLOW = new Float32Array(N * N * 2);
 
-function buildHeights() {
+/* The stream winds. It began as a nearly straight one, and everything on the island was laid out around that, so the island is still built on the old line first;
+   then the stream is bent and its banks move with it (48-bend.js). That way all that grows elsewhere, and every saved camp, stays where it was */
+const WINDING = path3([[FALL.x, FALL.pool, -53], [8.5, 5.32, -46], [2, 5.2, -40.5], [-7, 5.08, -40], [-15, 4.95, -35.5], [-17.5, 4.82, -27], [-11, 4.66, -20.5], [-1, 4.5, -21], [7, 4.34, -25.5], [15, 4.18, -23], [18, 4.02, -15], [12.5, 3.86, -9], [3, 3.72, -7.5], [-4.5, 3.58, -1.5], [-3.5, 3.42, 7.5], [4.5, 3.26, 11.5], [12, 3.1, 8.5], [19, 2.98, 7.5], [POND.x - 4.5, POND.level, 13.5]]);
+let BENDS = null; // how tightly the stream turns along its way: it is wider there, with a deeper pool
+function buildHeights(only) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    if (only && !only[j * N + i]) continue;
     const x = i * CELL - HALF, z = j * CELL - HALF, k = j * N + i;
     // coastline: a lumpy oval with bays
     const ang = Math.atan2(z, x), rr = Math.hypot(x * .96, z * 1.05);
@@ -56,12 +61,12 @@ function buildHeights() {
       if (t.d < 7) { wl = t.y; const q = Math.hypot(t.tx, t.tz) || 1; fx = t.tx / q * 1.3; fz = t.tz / q * 1.3; }
     }
     if (z > FALL.lipZ + 1.2) {
-      const pd = Math.hypot(x - FALL.x, (z + 53.2) * 1.12) + wob * 1.3, w = 2.1 + wob + 1.1 * sstep(.82, 1, c.t);
+      const pd = Math.hypot(x - FALL.x, (z + 53.2) * 1.12) + wob * 1.3, bend = BENDS ? BENDS[Math.min(BENDS.length - 1, Math.round(c.t * (CREEK.length - 1)))] : 0, w = 2.1 + wob + 1.1 * sstep(.82, 1, c.t) + bend * .95;
       const nd = Math.hypot(x - POND.x, (z - POND.z) * 1.15) + 2.6 * perlin(x * .07, z * .07, 256, 50) * 1.6;
       h = lerp(POND.level + .55, h, sstep(POND.r - 1, POND.r + 16, nd));
       h = lerp(6.25 + .3 * fbm(x * .07, z * .07, 2, 12), h, sstep(8, 18, Math.hypot(x - CAMP.x, z - CAMP.z)));
       if (c.d < 18) h = lerp(c.y + .6, h, sstep(3, 17, c.d) * (dN > -4 ? sstep(-5.5, -1.5, dN) : 1));
-      h = Math.min(h, lerp(c.y - .42, h, sstep(w - 1.3, w + 1.4, c.d)), lerp(FALL.pool - 1.25, h, sstep(3.2, 8.2, pd)), lerp(POND.level - 1.7, h, sstep(POND.r * .35, POND.r + 2.2, nd)));
+      h = Math.min(h, lerp(c.y - .42 - bend * .3, h, sstep(w - 1.3, w + 1.4, c.d)), lerp(FALL.pool - 1.25, h, sstep(3.2, 8.2, pd)), lerp(POND.level - 1.7, h, sstep(POND.r * .35, POND.r + 2.2, nd)));
       if (c.d < 7 || pd < 11 || nd < POND.r + 5) {
         const pondy = sstep(POND.r + 4, POND.r - 4, nd), q = Math.hypot(c.tx, c.tz) || 1, sp = (1 - pondy) * sstep(6, 1.5, c.d);
         wl = lerp(c.y, POND.level, pondy); if (pd < 10 && c.t < .08) wl = FALL.pool; fx = c.tx / q * sp; fz = c.tz / q * sp;
@@ -72,7 +77,7 @@ function buildHeights() {
   }
   // grass where it is flat, dry and not beach
   for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
-    const k = j * N + i, x = i * CELL - HALF, z = j * CELL - HALF, sl = Math.hypot(H[k + 1] - H[k - 1], H[k + N] - H[k - N]) / (2 * CELL);
+    const k = j * N + i; if (only && !only[k]) continue; const x = i * CELL - HALF, z = j * CELL - HALF, sl = Math.hypot(H[k + 1] - H[k - 1], H[k + N] - H[k - N]) / (2 * CELL);
     const dry = sstep(.08, .42, H[k] - WL[k]);
     GRASS[k] = clamp(sstep(.85, .5, sl) * (1 - sstep(.25, .6, SAND[k])) * dry * sstep(.4, 1.6, H[k]) * (.82 + .5 * fbm(x * .05, z * .05, 2, 8)), 0, 1);
   }

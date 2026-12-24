@@ -3,6 +3,7 @@ const NG = 320, GC = WORLD / NG, COST = new Float32Array(NG * NG), SOLID = new M
 const cellOf = (x, z) => [clamp((x + HALF) / GC | 0, 0, NG - 1), clamp((z + HALF) / GC | 0, 0, NG - 1)];
 const waterDepth = (x, z) => { const h = heightAt(x, z), w = waterAt(x, z); return w > .5 && w - h < 3 ? w - h : -h; };
 function buildNav() {
+  SOLID.clear();
   for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) {
     const x = (i + .5) * GC - HALF, z = (j + .5) * GC - HALF, d = waterDepth(x, z), s = slopeAt(x, z); let c = 1 + s * 1.5 + Math.max(0, d) * 3;
     if (d > .95 || s > 1.05 || (z > FALL.lipZ - 5 && z < FALL.lipZ + 6 && Math.abs(x - FALL.x) < 4)) c = 0; COST[j * NG + i] = c;

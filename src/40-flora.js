@@ -120,7 +120,7 @@ class Scatter {
   }
   finish() {
     for (const v of this.v) for (const k of ['hi', 'lo']) if (v[k]) {
-      const n = Math.max(1, v.items.length, this.cap || 0), im = new THREE.InstancedMesh(v[k], this.mat, n); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      const n = Math.max(1, v.items.length + (this.room || 0), this.cap || 0), im = new THREE.InstancedMesh(v[k], this.mat, n); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.instanceColor.setUsage(THREE.DynamicDrawUsage);
       im.frustumCulled = false; im.castShadow = this.o.shadow; im.receiveShadow = true; if (this.depth) im.customDepthMaterial = this.depth; im.count = 0; this.scene.add(im); v[k + 'M'] = im;
     }
   }
@@ -189,8 +189,8 @@ function makeFlora(scene) {
   each(17, (x, z, h) => { if (h > .5 && h < 1.7 && r() < .3 && !start(x, z)) logs.put(r() * 2 | 0, x, h, z, .8 + r() * .6, r() * 6.28, [1, 1, 1]); });
   // keep the camp shelf open (done last, so the rest of the island is unchanged)
   { const near = o => Math.hypot(o.x - CAMP.x, o.z - CAMP.z) < CAMP.r, tall = o => Math.hypot(o.x - CAMP.x, o.z - CAMP.z - 6) < 16; for (const s of [palms, trees, small, rocks]) for (const v of s.v) v.items = v.items.filter(o => !(near(o) || ((s === palms || s === trees) && tall(o))) || (s === small && Math.hypot(o.x - CAMP.x, o.z - CAMP.z) > CAMP.r * .8)); for (let i = COLLIDERS.length; i--;) if (near(COLLIDERS[i]) || (COLLIDERS[i].r < .5 && tall(COLLIDERS[i]))) COLLIDERS.splice(i, 1); }
-  const all = [palms, trees, small, wetp, logs, rocks]; all.forEach(s => s.finish());
-  return { all, mats: { leaf, depth, rockM }, hides(x, z) { return small.v.some(v => v.items.some(o => Math.abs(o.x - x) < 1.7 && Math.abs(o.z - z) < 1.7)); }, clear(x, z, d) { for (const s of [small]) for (const v of s.v) v.items = v.items.filter(o => Math.hypot(o.x - x, o.z - z) > d); }, counts: { palms: palms.v.reduce((a, v) => a + v.items.length, 0), trees: trees.v.reduce((a, v) => a + v.items.length, 0), rocks: rocks.v.reduce((a, v) => a + v.items.length, 0), small: small.v.reduce((a, v) => a + v.items.length, 0) }, update(f, c, q) { all.forEach(s => s.update(f, c, q)); }, trees: [...palms.v, ...trees.v].flatMap(v => v.items), rocks: rocks.v.flatMap(v => v.items) };
+  const all = [palms, trees, small, wetp, logs, rocks]; small.room = 60; trees.room = 12; all.forEach(s => s.finish());
+  return { all, palms, leafy: trees, small, stones: rocks, tint, mats: { leaf, depth, rockM }, hides(x, z) { return small.v.some(v => v.items.some(o => Math.abs(o.x - x) < 1.7 && Math.abs(o.z - z) < 1.7)); }, clear(x, z, d) { for (const s of [small]) for (const v of s.v) v.items = v.items.filter(o => Math.hypot(o.x - x, o.z - z) > d); }, counts: { palms: palms.v.reduce((a, v) => a + v.items.length, 0), trees: trees.v.reduce((a, v) => a + v.items.length, 0), rocks: rocks.v.reduce((a, v) => a + v.items.length, 0), small: small.v.reduce((a, v) => a + v.items.length, 0) }, update(f, c, q) { all.forEach(s => s.update(f, c, q)); }, trees: [...palms.v, ...trees.v].flatMap(v => v.items), rocks: rocks.v.flatMap(v => v.items) };
 }
 
 /* ---- grass: a patch of tufts that wraps around the camera focus, planted by the height texture ---- */

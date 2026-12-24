@@ -52,3 +52,15 @@
 - The hand never covers the work: tools reach out above the finger, and strokes and circles can be made anywhere on the bench. New crafts follow this rule.
 - Speed: people far away use simpler shapes, and only grass in view is planted (`src/50b-savings.js`). `tests/perf.mjs` counts what is drawn. Next in line: palms and their shadows, terrain.
 - Still to do: watch frame rate, heat and battery on real phones, and share a save between devices.
+
+## The stork
+
+- A tall day hunter with a horned bill. It roosts on the crag west of the falls and sleeps at night.
+- It wants piglets. A sow drives it off, unless Hero has drawn her away. Once she is dead the young have nobody, and it comes for them.
+- It lands only where nobody is within about 6 m. Run at it and it flies off, and lets go of what it holds.
+- It risks the pen only when it is starving, and it can be seen circling first. A grown sow in the pen may fight it off.
+- Ideas: throwing the spear at it, its feathers and bill as things to make from, a nest with eggs, a roof for the pen.
+
+## The stream
+
+- It winds now. The island is laid out on the old line and then bent (`src/48-bend.js`), so saved camps and plants keep their places.

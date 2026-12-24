@@ -43,7 +43,7 @@ class Boar {
   }
   think(dt, h, who) {
     this.sense(dt, h, who); const d = this.d; let top = 0; this.tm -= dt; this.calm = Math.max(0, this.calm - dt); const sow = this.kind === 'sow', face = (r) => { const q = wrapA(this.to - this.yaw); this.yaw += clamp(q * Math.min(1, dt * 8), -r * dt, r * dt); return Math.abs(q); };
-    if (sow && this.kids?.some(p => Math.hypot(p.pos.x - h.x, p.pos.z - h.z) < 5.5) && !this.angry && this.state !== 'flee') this.aware = 1;             // a piglet squeals
+    if (sow && this.kids?.some(p => p.root.visible && !p.held && Math.hypot(p.pos.x - h.x, p.pos.z - h.z) < 5.5) && !this.angry && this.state !== 'flee') this.aware = 1;             // a piglet squeals
     if (who.safe && this.angry && this.state !== 'charge') { this.go('alert'); this.aware = .3; }                                                        // will not follow him to the fire
     switch (this.state) {
       case 'graze':
@@ -68,7 +68,7 @@ class Boar {
   }
   decide(h, who) {
     this.path = []; this.runs = 0; if (who.safe) { this.flee(h); return; }
-    if (this.kind === 'sow') { if (this.calm > 0) { this.flee(h); return; } if (this.d < 26) { this.den = this.kids?.length ? [this.kids.reduce((a, p) => a + p.pos.x, 0) / this.kids.length, this.kids.reduce((a, p) => a + p.pos.z, 0) / this.kids.length] : [...this.home]; this.go('warn', 1.15); this.onWarn?.(this); } else { this.go('alert', 1); this.aware = .85; } }
+    if (this.kind === 'sow') { if (this.calm > 0) { this.flee(h); return; } if (this.d < 26) { { const K = (this.kids || []).filter(p => p.root.visible); this.den = K.length ? [K.reduce((a, p) => a + p.pos.x, 0) / K.length, K.reduce((a, p) => a + p.pos.z, 0) / K.length] : [...this.home]; } this.go('warn', 1.15); this.onWarn?.(this); } else { this.go('alert', 1); this.aware = .85; } }
     else if (this.d < 9 || (this.d < 17 && Math.random() < .4)) { this.go('warn', .95); this.onWarn?.(this); } else { this.flee(h); this.onBolt?.(this); }
   }
   /* head down and committed: it can hardly turn in the last few metres, so sidestep late */
