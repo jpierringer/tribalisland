@@ -7,7 +7,7 @@ const BUILD = {
   sundial: { name: 'Sundial', need: { stick: 1, stone: 2, flint: 1 }, r: 2.3, time: 9, note: 'A straight stick and a row of stones. Its shadow tells the hour.' },
 };
 /* Pigs keep nature's proportions: a sow carries for 115 days, nurses for about seven weeks, and a piglet is grown at six months.
-   At two hours of real time a day that would be 230 hours for a litter, so for them one day on the island counts as a month. PIGMONTH = 30 days of theirs in one of ours; 1 is true to life */
+   At one hour of real time a day that would be 115 hours for a litter, so for them one day on the island counts as a month. PIGMONTH = 30 days of theirs in one of ours; 1 is true to life */
 const PIGMONTH = 30, CARRY = 115 * 24 / PIGMONTH, NURSE = 50 * 24 / PIGMONTH, GROW = 180 * 24 / PIGMONTH, MILK = 12, EATS = 3 / 24; // all in hours on the island
 const span = h => h < 1.5 ? 'within the hour' : h < 20 ? `in about ${Math.round(h)} hours` : (d => `in about ${d === 1 ? 'a day' : d + ' days'}`)(Math.round(h / 24));
 const penPen = 8, wobble = (a, b) => .8 + .4 * Math.abs(Math.sin(a * 12.9 + b * 78.2) * 43758.5 % 1);

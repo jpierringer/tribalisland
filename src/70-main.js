@@ -341,7 +341,7 @@ async function boot(saved) {
   self.claude?.hot?.snapshot?.(() => ({ hero: [hero.pos.x, hero.pos.z], camp: quest.home }));
   self.__game = { day, meals, drift, rest, canRest, glow, plant, putDown, swap, kai, kaiG, fishing, fish, crew, eat, canEat, skilled, SIGHT, village, bench, nodes, heroG, pengG, stock, tools, needed, forage, craft, tribe, pick, family, propose, trail, tent, rolled, packUp, setRug, rugs, hunt, quest, hero, rts, frame, scene, renderer, pipe, setQuality, flora, terrain, order, heroModel, THREE, camera, resize, findPath, heightAt, sun };
   if (location.hash === '#manual') return;
-  let prev = performance.now(), fault = false; renderer.setAnimationLoop(now => { const ms = now - prev; prev = now; real = (real || 0) + Math.min(1, ms / 1000); if (bench.on) return; try { const T = Math.min(.6, ms / 1000), n = Math.max(1, Math.ceil(T / .05 - .01)); for (let i = 1; i <= n && !bench.on; i++) frame(T / n, i === n); } catch (e) { // keep the island on screen even if one system fails, and report it once
+  let prev = performance.now(), fault = false; renderer.setAnimationLoop(now => { const ms = now - prev; prev = now; real = (real || 0) + Math.min(3, ms / 1000); if (bench.on) return; try { const T = Math.min(.6, ms / 1000), n = Math.max(1, Math.ceil(T / .05 - .01)); for (let i = 1; i <= n && !bench.on; i++) frame(T / n, i === n); } catch (e) { // keep the island on screen even if one system fails, and report it once
       if (!fault) { fault = true; console.error(e); say('Something went wrong. Your camp is saved: reload to carry on.'); } renderer.setRenderTarget(null); pipe.render(scene, camera, t); } adapt(ms); });
 }
 if (self.claude?.hot?.ready) claude.hot.ready(d => boot(d && d.hero ? d : null)); else boot(null);

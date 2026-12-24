@@ -1,7 +1,7 @@
 /* ===== The turning of the day: a clock that drives the sun, two moons, the sky, all the light, and what comes out at night =====
-   One day lasts two hours of real time, so one hour lasts five minutes. The island lies near the equator and the world does
+   One day lasts one hour of real time, so an hour on the island lasts two and a half minutes (HOUR, in seconds). The island lies near the equator and the world does
    not tilt, so every day is alike: sunrise in the east (+X) at six, noon overhead, sunset at six. */
-const HOUR = 300, LAT = 14 * Math.PI / 180, WAKE = 6.25;
+const HOUR = 150, LAT = 14 * Math.PI / 180, WAKE = 6.25;
 const sunAt = h => { const a = (h - 6) / 12 * Math.PI; return V3(Math.cos(a), Math.sin(a) * Math.cos(LAT), Math.sin(a) * Math.sin(LAT)); };
 /* by height of the sun: horizon, zenith, tint for things that carry their own colour, sky fill, ground fill, fill strength, bounce, exposure */
 const SKYKEY = [
@@ -21,7 +21,7 @@ class Day {
   get words() { const h = this.hour; return h < 4 ? 'the dead of night' : h < 5.5 ? 'before dawn' : h < 7 ? 'sunrise' : h < 11 ? 'morning' : h < 13 ? 'midday' : h < 17 ? 'afternoon' : h < 18.5 ? 'sunset' : h < 21 ? 'evening' : 'night'; }
   /* what a sundial can tell: to the nearest ten minutes */
   get read() { const m = Math.round(this.hour * 6) * 10, h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; }
-  /* the clock on the screen, to the minute: one goes by every five seconds */
+  /* the clock on the screen, to the minute: one goes by every two and a half seconds */
   get clock() { const m = Math.floor(this.hour * 60 + 1e-6), h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; }
   tick(dt) { this.h += dt / HOUR; this.apply(); }
   apply(force) {

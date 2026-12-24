@@ -65,7 +65,7 @@ kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hi
 @media(max-width:560px){#where{top:76px}#goal{top:158px;width:250px}#actions .row{flex-direction:column}#banner h2{font-size:42px!important}#btnFire kbd{display:none}#gait kbd{display:none}}
 #kaiCard img{box-shadow:0 0 0 3px #3f62b5}</style>
 <div id="hud">
-  <div id="ver">Version 0.16.0, Dec 24, 1:07 AM</div>
+  <div id="ver">Version 0.16.1, Dec 24, 1:15 AM</div>
   <div id="where"><h1 id="place">The island</h1><p><span id="skyarc" aria-hidden="true"><i id="orb" data-s="sun"></i></span><span id="when">Day 1, morning</span></p></div>
   <section id="goal" class="panel"><h2 id="qh">Start your tribe</h2><ol id="ql"></ol><p id="hint"></p><button id="showGoal">Show me where</button></section>
   <section id="stock" class="panel" hidden aria-label="Inventory"><h2>Inventory</h2><div id="carried"></div><h3>At camp<span id="stocksum"></span></h3><p id="stockdays" hidden></p><p id="packnote" hidden></p><ul id="stocklist"></ul><ul id="potlist"></ul><p id="stockempty">Nothing stored yet</p></section>
@@ -132,7 +132,7 @@ kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hi
 <dt><kbd>P</kbd></dt><dd>Drop what you are carrying</dd>
 <dt><kbd>L</kbd></dt><dd>Fish, by the pond or the sea. With a line, click to cast, click again when the float goes under, then hold to pull and let go when the fish runs. With a spear or a net, hold and let go to strike.</dd>
 <dt><kbd>N</kbd></dt><dd>Eat now, from the bag or from the store. At camp everyone eats by themselves, about three times a day. It also gives Hero health back. Only Peng can tell bad food from good.</dd>
-<dt><kbd>M</kbd></dt><dd>Once it is dark, Hero rests by the fire and morning comes in a minute. Move him to get up early. A full day lasts two hours, so an hour passes in five minutes.</dd>
+<dt><kbd>M</kbd></dt><dd>Once it is dark, Hero rests by the fire and morning comes in a minute. Move him to get up early. A full day lasts one hour, so an hour on the island passes in two and a half minutes.</dd>
 <dt>Family</dt><dd>Build a second hut, then ask Peng to marry Hero. Click their hut when they are ready for a child. A baby comes after nine days, and from then on a child grows a year each day. Click a child to see how old it is.</dd>
 <dt>The trail, <kbd>O</kbd></dt><dd>Boars and pigs give leather. Sew a hide tent and pitch it with <kbd>O</kbd>, 20 meters or more from camp, to rest anywhere. In the inventory, press + to pack food: people eat it by themselves on the way. They drink at camp, the creek and the pond, or from a canteen.</dd>
 <dt>Glowbells, <kbd>Y</kbd></dt><dd>These flowers open and glow only at night. Choose Peng and click one to dig it up, then press <kbd>Y</kbd> and click where she should plant it. You can move it again on any night.</dd>
@@ -1146,9 +1146,9 @@ class Pipeline {
 }
 
 /* ===== The turning of the day: a clock that drives the sun, two moons, the sky, all the light, and what comes out at night =====
-   One day lasts two hours of real time, so one hour lasts five minutes. The island lies near the equator and the world does
+   One day lasts one hour of real time, so an hour on the island lasts two and a half minutes (HOUR, in seconds). The island lies near the equator and the world does
    not tilt, so every day is alike: sunrise in the east (+X) at six, noon overhead, sunset at six. */
-const HOUR = 300, LAT = 14 * Math.PI / 180, WAKE = 6.25;
+const HOUR = 150, LAT = 14 * Math.PI / 180, WAKE = 6.25;
 const sunAt = h => { const a = (h - 6) / 12 * Math.PI; return V3(Math.cos(a), Math.sin(a) * Math.cos(LAT), Math.sin(a) * Math.sin(LAT)); };
 /* by height of the sun: horizon, zenith, tint for things that carry their own colour, sky fill, ground fill, fill strength, bounce, exposure */
 const SKYKEY = [
@@ -1168,7 +1168,7 @@ class Day {
   get words() { const h = this.hour; return h < 4 ? 'the dead of night' : h < 5.5 ? 'before dawn' : h < 7 ? 'sunrise' : h < 11 ? 'morning' : h < 13 ? 'midday' : h < 17 ? 'afternoon' : h < 18.5 ? 'sunset' : h < 21 ? 'evening' : 'night'; }
   /* what a sundial can tell: to the nearest ten minutes */
   get read() { const m = Math.round(this.hour * 6) * 10, h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; }
-  /* the clock on the screen, to the minute: one goes by every five seconds */
+  /* the clock on the screen, to the minute: one goes by every two and a half seconds */
   get clock() { const m = Math.floor(this.hour * 60 + 1e-6), h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; }
   tick(dt) { this.h += dt / HOUR; this.apply(); }
   apply(force) {
@@ -2196,7 +2196,7 @@ const BUILD = {
   sundial: { name: 'Sundial', need: { stick: 1, stone: 2, flint: 1 }, r: 2.3, time: 9, note: 'A straight stick and a row of stones. Its shadow tells the hour.' },
 };
 /* Pigs keep nature's proportions: a sow carries for 115 days, nurses for about seven weeks, and a piglet is grown at six months.
-   At two hours of real time a day that would be 230 hours for a litter, so for them one day on the island counts as a month. PIGMONTH = 30 days of theirs in one of ours; 1 is true to life */
+   At one hour of real time a day that would be 115 hours for a litter, so for them one day on the island counts as a month. PIGMONTH = 30 days of theirs in one of ours; 1 is true to life */
 const PIGMONTH = 30, CARRY = 115 * 24 / PIGMONTH, NURSE = 50 * 24 / PIGMONTH, GROW = 180 * 24 / PIGMONTH, MILK = 12, EATS = 3 / 24; // all in hours on the island
 const span = h => h < 1.5 ? 'within the hour' : h < 20 ? `in about ${Math.round(h)} hours` : (d => `in about ${d === 1 ? 'a day' : d + ' days'}`)(Math.round(h / 24));
 const penPen = 8, wobble = (a, b) => .8 + .4 * Math.abs(Math.sin(a * 12.9 + b * 78.2) * 43758.5 % 1);
@@ -2787,7 +2787,7 @@ async function boot(saved) {
   self.claude?.hot?.snapshot?.(() => ({ hero: [hero.pos.x, hero.pos.z], camp: quest.home }));
   self.__game = { day, meals, drift, rest, canRest, glow, plant, putDown, swap, kai, kaiG, fishing, fish, crew, eat, canEat, skilled, SIGHT, village, bench, nodes, heroG, pengG, stock, tools, needed, forage, craft, tribe, pick, family, propose, trail, tent, rolled, packUp, setRug, rugs, hunt, quest, hero, rts, frame, scene, renderer, pipe, setQuality, flora, terrain, order, heroModel, THREE, camera, resize, findPath, heightAt, sun };
   if (location.hash === '#manual') return;
-  let prev = performance.now(), fault = false; renderer.setAnimationLoop(now => { const ms = now - prev; prev = now; real = (real || 0) + Math.min(1, ms / 1000); if (bench.on) return; try { const T = Math.min(.6, ms / 1000), n = Math.max(1, Math.ceil(T / .05 - .01)); for (let i = 1; i <= n && !bench.on; i++) frame(T / n, i === n); } catch (e) { // keep the island on screen even if one system fails, and report it once
+  let prev = performance.now(), fault = false; renderer.setAnimationLoop(now => { const ms = now - prev; prev = now; real = (real || 0) + Math.min(3, ms / 1000); if (bench.on) return; try { const T = Math.min(.6, ms / 1000), n = Math.max(1, Math.ceil(T / .05 - .01)); for (let i = 1; i <= n && !bench.on; i++) frame(T / n, i === n); } catch (e) { // keep the island on screen even if one system fails, and report it once
       if (!fault) { fault = true; console.error(e); say('Something went wrong. Your camp is saved: reload to carry on.'); } renderer.setRenderTarget(null); pipe.render(scene, camera, t); } adapt(ms); });
 }
 if (self.claude?.hot?.ready) claude.hot.ready(d => boot(d && d.hero ? d : null)); else boot(null);
