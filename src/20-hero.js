@@ -50,14 +50,15 @@ async function createHero(id = 'hero-asset', look = {}) {
   const root = new THREE.Group(); root.name = 'hero'; root.add(bones[0]); root.updateMatrixWorld(true);
   const skeleton = new THREE.Skeleton(bones);
 
-  const tex = await new Promise((ok, no) => {
+  /* `from`: share the skin, clothes and meshes of someone who is already on the island (their children) */
+  const tex = look.from ? null : await new Promise((ok, no) => {
     const url = URL.createObjectURL(new Blob([get(man.skin)], { type: 'image/jpeg' })), im = new Image();
     im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; URL.revokeObjectURL(url); ok(t); };
     im.onerror = no; im.src = url;
   });
 
   const M = THREE.MeshStandardMaterial, rp = 'varying vec3 vRest;', rv = 'vRest=position;';
-  const mats = {
+  const mats = look.from ? look.from.mats : {
     skin: softLight(new M({ map: tex, roughness: .56 }), {
       wrap: [.42, .2, .13], rim: .22, vertAO: true, key: 'skin', spec: .55, vpars: rp, vert: rv, pars: rp + HERO_SHADERS.noise,
       frag: 'float pore=vn(vRest*420.)*.5+vn(vRest*900.)*.5; diffuseColor.rgb*=.95+.1*pore;',
@@ -96,12 +97,12 @@ async function createHero(id = 'hero-asset', look = {}) {
   };
   const parts = {};
   for (const k in mats) {
-    const m = new THREE.SkinnedMesh(assetGeo(man.meshes[k], get), mats[k]); m.name = 'hero-' + k; m.castShadow = k !== 'eyes'; m.receiveShadow = true; m.frustumCulled = false;
+    const m = new THREE.SkinnedMesh(look.from ? look.from.parts[k].geometry : assetGeo(man.meshes[k], get), mats[k]); m.name = 'hero-' + k; m.castShadow = k !== 'eyes'; m.receiveShadow = true; m.frustumCulled = false;
     root.add(m); m.bind(skeleton, new THREE.Matrix4()); parts[k] = m;
   }
 
   // the spear is its own object: on his back, in his hand, or thrown
-  let spear = null; if (man.mount) {
+  let spear = null; if (man.mount && !look.from) {
   const sm = new THREE.Mesh(assetGeo(man.meshes.spear, get), mats.gear); sm.castShadow = sm.receiveShadow = true; sm.matrixAutoUpdate = false; sm.frustumCulled = false; sm.renderOrder = 2;
   const bone = n => bones.find(b => b.name === n), mnt = ([p, q]) => new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion(...q), new THREE.Vector3(1, 1, 1));
   spear = { mesh: sm, k: 1, from: new THREE.Matrix4(), back: { bone: bone('sp3'), m: mnt(man.mount.back) }, hand: { bone: bone('handR'), m: mnt(man.mount.hand) } };

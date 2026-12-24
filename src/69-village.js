@@ -146,7 +146,7 @@ class Village {
   /* ---- what each building offers ---- */
   info() {
     const q = this.sites[this.open]; if (!q) return null; const s = this.stock, B = BUILD[q.k], u = [...this.members()].find(v => (!v.lock || v.pose === 'sit') && !v.carry && !(v === this.hero && this.hunt.blocksFire)) || this.hero, A = []; if (q.p < 1) return { h: B.name, p: `${Math.floor(q.p * 100)}% built`, a: [['Keep building', true, () => this.work(q, this.members())]] };
-    if (q.k === 'hut') return { h: 'Hut', p: `${this.all('hut').length > 1 ? this.all('hut').length + ' huts, room for ' + this.all('hut').length * 4 : 'Sleeps four'}. ${this.members().length} in your tribe so far. With a home to return to, Peng gathers by herself: press J.`, a: [] };
+    if (q.k === 'hut') return this.family?.hutCard(q) || { h: 'Hut', p: `${this.all('hut').length > 1 ? this.all('hut').length + ' huts, room for ' + this.all('hut').length * 4 : 'Sleeps four'}. ${this.family?.people ?? this.members().length} in your tribe so far. With a home to return to, Peng gathers by herself: press J.`, a: [] };
     if (q.k === 'cellar') return { h: 'Cellar', p: `${this.stored} of ${this.cap} food and drink. ` + (FOOD.filter(k => s[k]).map(k => `${KIND[k].name} ${s[k]}`).join(', ') || 'Nothing stored yet') + '.', a: [] };
     if (q.k === 'sundial') return { h: 'Sundial', p: this.dial?.() || '', a: [] };
     const pigs = this.inPen(q), big = pigs.filter(p => p.big), sm = pigs.length - big.length, milk = pigs.filter(p => p.milk >= 1).length, food = Object.keys(FEED).find(k => s[k] > 0), preg = pigs.find(p => p.preg > 0), pair = big.some(p => p.f) && big.some(p => !p.f);

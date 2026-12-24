@@ -35,3 +35,10 @@
 - Leather comes from large mammals and makes lashings, rope, tents, rugs and canteens.
 - Pigs follow the game clock: 115 days in the womb, grown at six months, with one island day counting as a month (PIGMONTH in 69-village.js).
 - Resources stay plentiful for now: everything gathered grows or washes back within minutes, and wild boars return soon.
+
+## Family
+
+- Peng says yes only when there is a second hut, for the two of them.
+- A baby takes nine island days (one day counts as a month, as with the pigs). After birth a child grows one year a day and is grown at fourteen.
+- Every hut has room for four. Children eat, play, sleep at home, and help from the age of five.
+- Next: grown children join as full members of the tribe who take orders, with skills of their own.
