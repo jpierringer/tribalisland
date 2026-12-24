@@ -1,0 +1,28 @@
+import {chromium} from 'playwright';import fs from 'fs';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const [VW,VH]=(process.env.VP||'844x390').split('x').map(Number);const cx=await b.newContext({viewport:{width:VW,height:VH},hasTouch:true,isMobile:true,deviceScaleFactor:2});const p=await cx.newPage();p.setDefaultTimeout(120000);p.on('console',m=>m.type()=='error'&&!/ERR_FAILED/.test(m.text())&&console.log(m.text().slice(0,600)));p.on('pageerror',e=>console.log('PAGEERR',e.message));
+await p.route('https://**',r=>{const m=r.request().url().match(/three@[^/]+\/(.*)$/);return m?r.fulfill({contentType:'text/javascript',body:fs.readFileSync('node_modules/three/'+m[1])}):r.abort()});await p.route('http://game.test/**',r=>{const f=new URL(r.request().url()).pathname.slice(1)||process.env.PAGE||'index.html';fs.existsSync(f)?r.fulfill({contentType:f.endsWith('.html')?'text/html':'application/octet-stream',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})});
+await p.addInitScript(()=>localStorage.setItem('tribe.quality','low'));const open=async()=>{await p.goto('about:blank');await p.goto('http://game.test/#manual');await p.waitForFunction('document.body.classList.contains("ready")');await p.evaluate(()=>{window.sim=(n,f)=>{const g=__game,R=g.pipe.render;g.pipe.render=()=>{};let i=0;for(;i<n&&!(f&&f());i++)g.frame(1/30);g.pipe.render=R;return i};window.draw=()=>__game.frame(.001);document.getElementById('load').style.display='none';__game.rts.intro=false});};
+/* the game under real fingers, on a phone-sized touch screen */
+await p.addInitScript(()=>{if(!sessionStorage.k){sessionStorage.k=1;sessionStorage.nokai=1;localStorage.setItem('tribe.camp','23,-44');localStorage.setItem('tribe.hunt','done');localStorage.setItem('tribe.tribe','2');const P=[];for(let i=0;i<=26;i++){const x=-150+i*12;P.push([x,-20,20])};localStorage.setItem('tribe.stuff',JSON.stringify({stock:{tuber:4,berry:9,meat:6,midfish:2,stick:12},foraged:1,tools:{carry:'satchel',peng:true,kai:(sessionStorage.nokai?false:true),caught:{small:2,big:1},line:true,knife:{q:.9,p:P}}}))}});
+const R=(l,f,a)=>p.evaluate(f,a).then(v=>console.log(l,'|',typeof v=='string'?v:JSON.stringify(v)));const pic=async n=>{await p.evaluate(()=>{for(const id of['toast','banner'])document.getElementById(id).style.visibility='hidden';__game.frame(.001);__game.frame(.001)});await p.screenshot({path:'shots/'+n+'.png'})};
+await open();await p.evaluate(()=>{sim(30);__game.stock.leather=8;__game.stock.lash=4;__game.stock.rope=2;Object.assign(__game.stock,{reed:20,mud:40,grass:40,stick:40})});
+const T=await cx.newCDPSession(p),touch=(type,pts)=>T.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y],id)=>({x,y,id}))}),tap=async(x,y)=>{await touch('touchStart',[[x,y]]);await touch('touchEnd',[]);await p.waitForTimeout(260);await p.evaluate(()=>sim(3))},V=VW<VH?'p':'l',mid=[VW*.55,VH*.45];
+const slide=async(A,B,n=8)=>{await touch('touchStart',A);for(let i=1;i<=n;i++)await touch('touchMove',A.map((a,k)=>[a[0]+(B[k][0]-a[0])*i/n,a[1]+(B[k][1]-a[1])*i/n]));await touch('touchEnd',[])};
+const cam=()=>p.evaluate(()=>{const r=__game.rts;return[r.td.toFixed(1),r.tyaw.toFixed(2),r.ttilt.toFixed(2),r.tf.x.toFixed(1),r.tf.z.toFixed(1)].join(' ')});
+/* clay on a phone: stray fingers, a new lump, and quality changes that must not blank the picture */
+await p.evaluate(()=>{const g=__game;g.stock.clay=20;g.ui.run('craft');document.querySelector('[data-k=pot]').click()});await p.waitForTimeout(500);
+const W=()=>p.evaluate(()=>{const w=__game.bench.wheel;return[+w.p.fy.toFixed(2),w.touched]});
+const at2=async()=>p.evaluate(()=>{const r=document.getElementById('benchcv').getBoundingClientRect(),k=r.width/900,w=__game.bench.wheel,v=new __game.THREE.Vector3(0,w.p.h,0).project(w.cam);return[r.x+(v.x*.5+.5)*900*k,r.y+(.5-v.y*.5)*600*k+70]});
+const pressIn=async()=>{const f=await at2();await touch('touchStart',[f]);await p.waitForTimeout(1800);await touch('touchEnd',[]);await p.waitForTimeout(100);return W()};
+console.log('first lump',await pressIn());
+await p.click('#benchalt');console.log('new lump',await W(),'pressed',await pressIn());
+{const f=await at2(),t=await p.evaluate(()=>{const r=document.getElementById('benchp').getBoundingClientRect();return[r.x+40,r.y+20]});await touch('touchStart',[f]);await touch('touchStart',[f,t]);await p.waitForTimeout(100);await touch('touchEnd',[]);await p.waitForTimeout(100)}
+await p.click('#benchalt');console.log('after a stray second finger',await W(),'pressed',await pressIn());
+{const f=await at2(),t=[VW/2,VH-30];await p.click('#benchalt');await touch('touchStart',[t]);await p.waitForTimeout(100);await touch('touchStart',[t,f]);await p.waitForTimeout(1800);console.log('with a thumb resting on the bench',await W());await touch('touchEnd',[])}
+await p.evaluate(()=>__game.bench.close());
+
+/* the phone takes the clay's picture away: the pot must come back as it was */
+await p.evaluate(()=>{__game.ui.run('craft');document.querySelector('[data-k=pot]').click()});await p.waitForTimeout(400);const b4=await pressIn();await p.evaluate(()=>__game.bench.wheel.r.forceContextLoss());await p.waitForTimeout(700);console.log('picture lost',b4,'after',await W(),'pressed',await pressIn(),await p.evaluate(()=>!!__game.bench.wheel.lost));await p.screenshot({path:'shots/clay.png'});await p.evaluate(()=>__game.bench.close());
+
+await p.evaluate(()=>{const s=document.getElementById('s3'),r=s.getBoundingClientRect();return[s.hidden,getComputedStyle(s).display,r.width]}).then(v=>console.log('third place',v));
+await b.close();

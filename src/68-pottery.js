@@ -20,7 +20,7 @@ function potName(p) {
 }
 class Pottery {
   constructor() {
-    const cv = this.cv = document.createElement('canvas'); cv.width = 1350; cv.height = 900; const r = this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(1350, 900, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+    const cv = this.cv = document.createElement('canvas'); const cw = SCREEN.compact ? 900 : 1350, ch = cw / 1.5; cv.addEventListener('webglcontextlost', () => { this.lost = true; }); const r = this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: false }); r.setSize(cw, ch, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     const s = this.scene = new THREE.Scene(), c = this.cam = new THREE.PerspectiveCamera(30, 1.5, .1, 30); c.position.set(0, 2.75, 4.3); c.lookAt(0, .62, 0); c.updateMatrixWorld();
     s.add(new THREE.HemisphereLight('#ffe9cf', '#4a2f1d', 1.5)); const k = new THREE.DirectionalLight('#fff0d8', 3.1); k.position.set(-2.6, 4.2, 2.4); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 9 }); k.shadow.bias = -.0006; k.shadow.normalBias = .02; k.shadow.radius = 5; s.add(k); const w = new THREE.DirectionalLight('#ff9d52', 1.7); w.position.set(3.2, 1.3, -2.2); s.add(w); this.glow = new THREE.PointLight('#ff7a2a', 0, 6); this.glow.position.set(0, .15, 1); s.add(this.glow);
     // the wheel: a slab of palm wood, end grain up
@@ -34,7 +34,7 @@ class Pottery {
     const curl = [.13, .24, .33].flatMap((x, i) => [cap(.066 - i * .004, .15, x, .80 - i * .012 + i * .03, -.14, -.9), cap(.06 - i * .004, .12, x, .76 + i * .02, -.25, 1.0)]), thumb = [cap(.066, .20, -.06, .80, -.10, .35, -.45)], arm = cap(.112, 1.6, .135, 1.86, -.345, -.13);
     for (const m of [f1, f2, nail, palm, arm, ...curl, ...thumb, ...cuff]) { m.castShadow = true; this.finger.add(m); } s.add(this.finger); this.ang = 0; this.lump();
   }
-  dispose() { this.scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); this.r.dispose(); this.r.forceContextLoss(); }
+  dispose() { this.scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); this.r.dispose(); if (!this.lost) this.r.forceContextLoss(); }
   lump() { this.p = { R: Array.from({ length: PN + 1 }, (_, j) => { const u = j / PN; return .60 * Math.sqrt(Math.max(.05, 1 - Math.max(0, (u - .35) / .66) ** 2.6)) * (1 + .05 * Math.sin(u * 3)); }), I: new Array(PN + 1).fill(0), h: .82, fy: .82, s: Math.random() * 50 }; this.V = this.area() * this.p.h; this.touched = false; this.hold = 0; this.fire = 0; this.build(); }
   area() { const { R, I } = this.p; let a = 0; for (let j = 0; j <= PN; j++) a += R[j] ** 2 - I[j] ** 2; return a / PN; }
   at(A, y) { const u = clamp(y / this.p.h, 0, 1) * PN, i = Math.min(PN - 1, u | 0); return lerp(A[i], A[i + 1], u - i); }

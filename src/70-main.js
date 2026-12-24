@@ -39,9 +39,12 @@ async function boot(saved) {
   const touch = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
   let q = QUALITY[store.get('quality')] ? store.get('quality') : touch ? 'phone' : 'high', auto = !store.get('quality'), prScale = 1;
   let ui = null; SCREEN.touch = touch;
+  /* changing the size of the picture wipes it, so that always waits for the start of a frame, just before the next picture is drawn. Otherwise the page's blue shows through for a moment */
+  let redo = null, lost = 0; const later = f => { const g = redo; redo = g && g !== resize && f === resize ? g : f; };
+  canvas.addEventListener('webglcontextlost', () => { lost++; });
   function resize() { const w = innerWidth, h = innerHeight, Q = QUALITY[q], pr = Math.min(devicePixelRatio || 1, Q.pr) * prScale; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 52 : 38; camera.updateProjectionMatrix(); ui?.size(); pipe.samples = Q.samples; pipe.ao = Q.ao; pipe.bloom = Q.bloom; pipe.size(Math.floor(w * pr), Math.floor(h * pr)); }
   function setQuality(k, byUser) { q = k; const Q = QUALITY[k]; if (byUser) { auto = false; prScale = 1; store.set('quality', k); } sun.shadow.mapSize.set(Q.shadow, Q.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } grass.forEach(g => g.geometry.instanceCount = Math.floor(g.userData.n * Q.grass)); $('quality').value = k; resize(); }
-  addEventListener('resize', resize); $('quality').onchange = e => { setQuality(e.target.value, true); e.target.blur(); };
+  addEventListener('resize', () => { ui?.size(); later(resize); }); $('quality').onchange = e => { const k = e.target.value; later(() => setQuality(k, true)); e.target.blur(); };
 
   const halo = new GroundRing(scene, '#ffd58a', .50, .62), mark = new GroundRing(scene, '#ffd58a', .40, .58), mark2 = new GroundRing(scene, '#fff3d6', .1, .2, 24); let markT = 9, markU = hero; const markP = V3();
 
@@ -342,7 +345,7 @@ async function boot(saved) {
   }
   const snap = k => { const W = 160, h0 = day.h, f0 = rts.f.clone(), d0 = rts.d, h = V3(), y = k.u.yaw + .4, s = k.s, pc = new THREE.PerspectiveCamera(20, 1, .1, 2600); k.h.bones.head.getWorldPosition(h); h.y += .07 * s; pc.position.set(h.x + Math.sin(y) * 2.0 * s, h.y + .04 * s, h.z + Math.cos(y) * 2.0 * s); pc.lookAt(h); pc.updateMatrixWorld(); day.h = Math.floor(h0 / 24) * 24 + 9.5; day.apply(true); renderer.setPixelRatio(1); renderer.setSize(W, W, false); pipe.size(W, W); rts.f.copy(k.u.pos); rts.d = 5; shadows(); pipe.render(scene, pc, t); const u = canvas.toDataURL('image/jpeg', .9); day.h = h0; day.apply(true); rts.f.copy(f0); rts.d = d0; resize(); return u; };
   /* step quality down when the machine cannot keep up */
-  let fpsN = 0, fpsT = 0; function adapt(ms) { fpsN++; if ((fpsT += ms) > 1000) { $('fps').textContent = Math.round(fpsN * 1000 / fpsT) + ' frames a second'; fpsN = fpsT = 0; } if (!auto || document.hidden) return; acc += ms; if (++frames < 100) return; const m = acc / frames; acc = frames = 0;  if (m > 27) { if (++slow >= 2) { slow = 0; if (prScale > .75 && q !== 'high' && q !== 'phone') { prScale = .75; resize(); } else if (q === 'high') setQuality('medium'); else if (q === 'phone' && prScale > .65) { prScale = Math.max(.62, prScale * .8); resize(); } else if (q === 'medium' || q === 'phone') { prScale = 1; setQuality('low'); } } } else slow = 0; }
+  let fpsN = 0, fpsT = 0; function adapt(ms) { fpsN++; if ((fpsT += ms) > 1000) { $('fps').textContent = Math.round(fpsN * 1000 / fpsT) + ' frames a second' + (lost ? `, picture restarted ${lost}×` : ''); fpsN = fpsT = 0; } if (!auto || document.hidden) return; acc += ms; if (++frames < 100) return; const m = acc / frames; acc = frames = 0;  if (m > 27) { if (++slow >= 2) { slow = 0; if (prScale > .75 && q !== 'high' && q !== 'phone') { prScale = .75; later(resize); } else if (q === 'high') later(() => setQuality('medium')); else if (q === 'phone' && prScale > .65) { prScale = Math.max(.62, prScale * .8); later(resize); } else if (q === 'medium' || q === 'phone') { prScale = 1; later(() => setQuality('low')); } } } else slow = 0; }
 
   setRug(); wearCanteens(); equip(); await step(90, 'Letting the light in'); setQuality(q); setRun(true);
   // portrait for the hero card
@@ -354,7 +357,7 @@ async function boot(saved) {
   self.claude?.hot?.snapshot?.(() => ({ hero: [hero.pos.x, hero.pos.z], camp: quest.home }));
   self.__game = { ui, folk, states, day, meals, drift, rest, canRest, glow, plant, putDown, swap, kai, kaiG, fishing, fish, crew, eat, canEat, skilled, SIGHT, village, bench, nodes, heroG, pengG, stock, tools, needed, forage, craft, tribe, pick, family, propose, trail, tent, rolled, packUp, setRug, rugs, hunt, quest, hero, rts, frame, scene, renderer, pipe, setQuality, flora, terrain, order, heroModel, THREE, camera, resize, findPath, heightAt, sun };
   if (location.hash === '#manual') return;
-  let prev = performance.now(), fault = false; renderer.setAnimationLoop(now => { const ms = now - prev; prev = now; real = (real || 0) + Math.min(3, ms / 1000); if (bench.on) return; try { const T = Math.min(.6, ms / 1000), n = Math.max(1, Math.ceil(T / .05 - .01)); for (let i = 1; i <= n && !bench.on; i++) frame(T / n, i === n); } catch (e) { // keep the island on screen even if one system fails, and report it once
+  let prev = performance.now(), fault = false; renderer.setAnimationLoop(now => { const ms = now - prev; prev = now; real = (real || 0) + Math.min(3, ms / 1000); const f = redo; redo = null; f?.(); if (bench.on) { if (f) { renderer.setRenderTarget(null); pipe.render(scene, camera, t); } return; } try { const T = Math.min(.6, ms / 1000), n = Math.max(1, Math.ceil(T / .05 - .01)); for (let i = 1; i <= n && !bench.on; i++) frame(T / n, i === n); } catch (e) { // keep the island on screen even if one system fails, and report it once
       if (!fault) { fault = true; console.error(e); say('Something went wrong. Your camp is saved: reload to carry on.'); } renderer.setRenderTarget(null); pipe.render(scene, camera, t); } adapt(ms); });
 }
 if (self.claude?.hot?.ready) claude.hot.ready(d => boot(d && d.hero ? d : null)); else boot(null);
