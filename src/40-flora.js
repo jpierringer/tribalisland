@@ -126,14 +126,14 @@ class Scatter {
   }
   update(fr, cam, q = 1) {
     for (const v of this.v) {
-      let a = 0, b = 0; const A = v.hiM, B = v.loM;
-      for (const t of v.items) {
+      let a = 0, b = 0; const A = v.hiM, B = v.loM, ka = v.ka ??= [], kb = v.kb ??= []; let newA = false, newB = false;
+      for (let i = 0; i < v.items.length; i++) { const t = v.items[i];
         const cx = t.x, cy = t.y + t.r * .5, cz = t.z, R = t.r * 1.3 + 4; let ok = true;
         for (const p of fr.planes) if (p.normal.x * cx + p.normal.y * cy + p.normal.z * cz + p.constant < -R) { ok = false; break; }
         if (!ok) continue; const d = Math.hypot(cx - cam.x, cy - cam.y, cz - cam.z); if (d > this.o.far * q) continue;
-        if (B && d > this.o.lodAt * q) { B.instanceMatrix.array.set(t.m, b * 16); B.instanceColor.array.set(t.c, b * 3); b++; } else { A.instanceMatrix.array.set(t.m, a * 16); A.instanceColor.array.set(t.c, a * 3); a++; }
+        if (B && d > this.o.lodAt * q) { if (kb[b] !== t) { kb[b] = t; newB = true; B.instanceMatrix.array.set(t.m, b * 16); B.instanceColor.array.set(t.c, b * 3); } b++; } else { if (ka[a] !== t) { ka[a] = t; newA = true; A.instanceMatrix.array.set(t.m, a * 16); A.instanceColor.array.set(t.c, a * 3); } a++; }
       }
-      for (const [M, n] of [[A, a], [B, b]]) if (M) { M.count = n; M.visible = n > 0; for (const at of [M.instanceMatrix, M.instanceColor]) { at.clearUpdateRanges(); at.addUpdateRange(0, n * at.itemSize); at.needsUpdate = true; } }
+      for (const [M, n, fresh] of [[A, a, newA], [B, b, newB]]) if (M) { M.count = n; M.visible = n > 0; if (fresh) /* send only what changed */ for (const at of [M.instanceMatrix, M.instanceColor]) { at.needsUpdate = true; } }
     }
   }
 }
