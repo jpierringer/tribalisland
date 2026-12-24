@@ -1,7 +1,7 @@
 /* ===== Screen controls for any size: speed dial, tribe directory, slide-out actions, and fingers ===== */
 /* TOUCH turns on with the first finger. Texts written for a keyboard are reworded on the way to the screen */
 const SCREEN = { touch: false, compact: false }, KEYWORD = { K: 'Craft', J: 'Gather', N: 'Eat', M: 'Rest', Y: 'Plant', O: 'Tent', L: 'Fish', Z: 'Sneak', T: 'the button that lights up', U: 'Weapon', V: 'Dodge', P: 'Drop', I: 'the chest', G: 'Follow', B: 'Campfire', C: 'Camp', X: 'the fire button', 1: 'Hero', 2: 'Peng', 3: 'Kai' };
-const touchy = s => !SCREEN.touch || !s ? s : s.replace(/ with ([1-3])\b/g, '').replace(/\b([Pp])ress ([A-Z0-9])\b/g, (_, p, k) => (p === 'P' ? 'Tap ' : 'tap ') + (KEYWORD[k] || k)).replace(/ \([A-Z0-9]\)/g, '').replace(/\bPress\b/g, 'Tap').replace(/\bpress\b/g, 'tap').replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap').replace(/\bScroll, or drag with the right button, to turn it/g, 'Twist with two fingers to turn it').replace(/\bScroll to turn\b/g, 'Twist with two fingers to turn');
+const touchy = s => !SCREEN.touch || !s ? s : s.replace(/ with ([1-3])\b/g, '').replace(/\b([Pp])ress ([A-Z0-9])\b/g, (_, p, k) => (p === 'P' ? 'Tap ' : 'tap ') + (KEYWORD[k] || k)).replace(/ \([A-Z0-9]\)/g, '').replace(/\bPress\b/g, 'Tap').replace(/\bpress\b/g, 'tap').replace(/\bHold the button to\b/g, 'Hold to').replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap').replace(/\bScroll, or drag with the right button, to turn it/g, 'Twist with two fingers to turn it').replace(/\bScroll to turn\b/g, 'Twist with two fingers to turn');
 
 /* one finger taps and drags, two fingers pinch, twist and tilt. H says what each of them means */
 function touchInput(canvas, H) {
