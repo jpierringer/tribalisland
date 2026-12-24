@@ -23,3 +23,8 @@
 - The village eats: about three meals a day per person, from the store.
 - Ideas for later: more night creatures, tame drifters as lanterns, water in fired pots, a torch, telling the hour at night by the moons.
 - Glowbells open only at night. Peng digs them up and plants them as lasting light. More things to do at night are to come.
+
+## Expeditions
+
+- Decided: the day stays at two hours (five minutes per game hour). Long days suit trips far from camp and voyages by boat to other islands, and resting skips the night.
+- To solve before the first long trip: resting only works at the home fire, and people away from camp eat only what they carry.
