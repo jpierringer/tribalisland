@@ -49,4 +49,5 @@
 - Speed dial: Hero, Peng, and a third place for whoever is chosen from the tribe directory.
 - On touch screens each person has two favorite actions; the rest slide out. Dodge and other urgent buttons light up by themselves.
 - The goal shows one unfinished step, and opens on a tap.
+- The hand never covers the work: tools reach out above the finger, and strokes and circles can be made anywhere on the bench. New crafts follow this rule.
 - Still to do: try it on real phones (frame rate, heat, battery), and share a save between devices.
