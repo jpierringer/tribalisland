@@ -5,6 +5,9 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 # shown in the corner of the game: version from package.json, and when it was built
 now=datetime.now(ZoneInfo("America/Chicago"));gamever=f"{json.load(open('package.json'))['version']}, {now:%b} {now.day}, {now:%I:%M %p}".replace(", 0",", ")
+ICONS=('<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">','<link rel="icon" href="assets/icons/favicon-48.png" sizes="48x48" type="image/png">','<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">','<link rel="manifest" href="manifest.webmanifest">','<meta name="theme-color" content="#17515c">','<meta name="mobile-web-app-capable" content="yes">','<meta name="apple-mobile-web-app-capable" content="yes">','<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">','<meta name="apple-mobile-web-app-title" content="Tribal Island">')
+# the single file carries its own small icon and has no manifest
+ALONE='<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,'+base64.b64encode(open('assets/icons/favicon.svg','rb').read()).decode()+'">'
 ver=json.load(open('node_modules/three/package.json'))['version'];t=open('src/index.template.html').read()
 js='\n'.join(open(f).read() for f in sorted(glob.glob('src/*.js')))
 os.makedirs('assets',exist_ok=True);web={};off={}
@@ -14,6 +17,6 @@ for id_,name in(('hero-asset','hero'),('islander-asset','islander'),('fisher-ass
     if not os.path.exists(f) or open(f,'rb').read()!=z:open(f,'wb').write(z)
     # the short hash changes only when the file does, so browsers keep what they already have
     web[id_]=dict(url=f'{f}?v={hashlib.sha256(z).hexdigest()[:8]}',size=len(z));off[id_]=dict(data=base64.b64encode(z).decode(),size=len(z))
-for out,a in(('index.html',web),('tribal-island-single-file.html',off)):
-    h=t.replace('/*GAMEVER*/',gamever).replace('/*VER*/',ver).replace('/*ASSETS*/',json.dumps(a,separators=(',',':'))).replace('/*JS*/',js);open(out,'w').write(h);print(out,round(len(h)/1e6,2),'MB')
+for out,a,ic in(('index.html',web,'\n'.join(ICONS)),('tribal-island-single-file.html',off,ALONE)):
+    h=t.replace('/*GAMEVER*/',gamever).replace('/*ICONS*/',ic).replace('/*VER*/',ver).replace('/*ASSETS*/',json.dumps(a,separators=(',',':'))).replace('/*JS*/',js);open(out,'w').write(h);print(out,round(len(h)/1e6,2),'MB')
 print(gamever,'characters',round(sum(a['size'] for a in web.values())/1e6,2),'MB')

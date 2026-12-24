@@ -42,3 +42,11 @@
 - A baby takes nine island days (one day counts as a month, as with the pigs). After birth a child grows one year a day and is grown at fourteen.
 - Every hut has room for four. Children eat, play, sleep at home, and help from the age of five.
 - Next: grown children join as full members of the tribe who take orders, with skills of their own.
+
+## Screens
+
+- One game for every screen: computer, tablet and phone. The layout adapts; the game itself is never cut down for a phone.
+- Speed dial: Hero, Peng, and a third place for whoever is chosen from the tribe directory.
+- On touch screens each person has two favorite actions; the rest slide out. Dodge and other urgent buttons light up by themselves.
+- The goal shows one unfinished step, and opens on a tap.
+- Still to do: try it on real phones (frame rate, heat, battery), and share a save between devices.
