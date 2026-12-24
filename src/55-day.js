@@ -21,6 +21,8 @@ class Day {
   get words() { const h = this.hour; return h < 4 ? 'the dead of night' : h < 5.5 ? 'before dawn' : h < 7 ? 'sunrise' : h < 11 ? 'morning' : h < 13 ? 'midday' : h < 17 ? 'afternoon' : h < 18.5 ? 'sunset' : h < 21 ? 'evening' : 'night'; }
   /* what a sundial can tell: to the nearest ten minutes */
   get read() { const m = Math.round(this.hour * 6) * 10, h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; }
+  /* the clock on the screen, to the minute: one goes by every five seconds */
+  get clock() { const m = Math.floor(this.hour * 60 + 1e-6), h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; }
   tick(dt) { this.h += dt / HOUR; this.apply(); }
   apply(force) {
     // the sun moves in small steps, so the edges of shadows do not shimmer
