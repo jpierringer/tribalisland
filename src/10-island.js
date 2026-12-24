@@ -1,7 +1,11 @@
 const ROCK_GLSL = `vec3 rockCol(vec3 p,vec3 n,out float hgt){
         vec3 w=pow(abs(n),vec3(3.)); w/=w.x+w.y+w.z;
         vec4 a=texture2D(uNoise,p.zy*vec2(.055,.10))*w.x+texture2D(uNoise,p.xz*.07)*w.y+texture2D(uNoise,p.xy*vec2(.055,.10))*w.z;
+        #ifdef LIGHT
+        vec4 b=texture2D(uNoise,(w.x>w.y&&w.x>w.z?p.zy:w.y>w.z?p.xz:p.xy)*.23);  // fine grain from one side only
+        #else
         vec4 b=texture2D(uNoise,p.zy*.23)*w.x+texture2D(uNoise,p.xz*.23)*w.y+texture2D(uNoise,p.xy*.23)*w.z;
+        #endif
         float crack=smoothstep(.0,.22,a.b*.7+b.r*.3-.05); float strata=.5+.5*sin(p.y*1.9+a.r*7.);
         hgt=a.r*.5+b.g*.4+crack*.5;
         vec3 c=mix(vec3(.17,.145,.125),vec3(.42,.36,.29),smoothstep(.25,.75,a.r*.55+b.r*.45)); c=mix(c,vec3(.36,.27,.19),strata*.4); return c*(.5+.5*crack)*(.82+.36*b.g); }`;
@@ -92,21 +96,21 @@ function bareGround(x, z, rx, rz, bare) {
   const t = U.uHT.value, f = THREE.DataUtils.toHalfFloat; for (let j = Math.floor((z - rz + HALF) / CELL) - 1; j <= (z + rz + HALF) / CELL + 1; j++) for (let i = Math.floor((x - rx + HALF) / CELL) - 1; i <= (x + rx + HALF) / CELL + 1; i++) { const X = i * CELL - HALF, Z = j * CELL - HALF, k = j * N + i; if (((X - x) / rx) ** 2 + ((Z - z) / rz) ** 2 < 1) t.image.data[k * 4 + 1] = f(bare ? 0 : GRASS[k]); } t.needsUpdate = true;
 }
 
-function makeTerrain() {
-  const mat = softLight(new THREE.MeshStandardMaterial({ roughness: .95 }), {
-    key: 'terrain', wrap: [.12, .1, .06], rim: .03, spec: .3,
+function makeTerrain(light) {
+  const mat = softLight(Object.assign(new THREE.MeshStandardMaterial({ roughness: .95 }), { defines: { STANDARD: '', ...(light ? { LIGHT: 1 } : {}) } }), {
+    key: 'terrain' + (light ? 'l' : ''), wrap: [.12, .1, .06], rim: .03, spec: .3,
     pars: `vec3 tGrad; float tWet; float tRock;
 ${ROCK_GLSL}`,
     frag: `
       vec4 T=ht(vWP.xz); vec3 wn=normalize(inverseTransformDirection(normalize(vNormal),viewMatrix));
       vec2 p=vWP.xz; vec4 n1=texture2D(uNoise,p*.031),n2=texture2D(uNoise,p*.17),n3=texture2D(uNoise,p*.9);
-      float hgt; vec3 rock=rockCol(vWP,wn,hgt);
-      vec3 grass=grassColor(p); float gfar=smoothstep(26.,95.,length(vViewPosition)); grass*=mix(.62,1.05,gfar); grass*=.82+.36*n3.a;
+      float hgt=0.; bool rk=wn.y<.89; vec3 rock=vec3(0.); if(rk) rock=rockCol(vWP,wn,hgt); /* flatter ground never shows its rock */
+      vec3 grass=grassColor(p),moss=grass*.8; float gfar=smoothstep(26.,95.,length(vViewPosition)); grass*=mix(.62,1.05,gfar); grass*=.82+.36*n3.a;
       vec3 sand=mix(vec3(.62,.47,.29),vec3(.80,.66,.45),n1.r*.6+n2.g*.4)*(.93+.14*n3.a);
       vec3 dirt=mix(vec3(.17,.105,.055),vec3(.30,.20,.11),n2.r)*(.8+.4*n3.a);
       float gm=smoothstep(.22,.62,T.g+(n2.g-.5)*.55+(n1.g-.5)*.25)*(1.-campMask(p)*.92);
       vec3 c=mix(dirt,sand,smoothstep(.2,.55,T.a+(n2.r-.5)*.35)); c=mix(c,grass,gm);
-      tRock=smoothstep(.80,.66,wn.y+(n2.r-.5)*.16); vec3 moss=grassColor(p)*.8; rock=mix(rock,moss,smoothstep(.55,.85,wn.y+(n2.g-.5)*.5)*.75);
+      tRock=rk?smoothstep(.80,.66,wn.y+(n2.r-.5)*.16):0.; rock=mix(rock,moss,smoothstep(.55,.85,wn.y+(n2.g-.5)*.5)*.75);
       c=mix(c,rock,tRock);
       float d=T.b-vWP.y;                                   // depth under the local water level
       tWet=smoothstep(-.32,-.02,d+(n2.r-.5)*.12); c*=mix(1.,.55,tWet*(1.-smoothstep(.0,.5,d)*.3));
@@ -119,7 +123,7 @@ ${ROCK_GLSL}`,
       if(tRock>.01){ vec3 dx=dFdx(vWP),dy=dFdy(vWP); float hs=texture2D(uNoise,vec2(vWP.x+vWP.z,vWP.y)*.09).r+texture2D(uNoise,vec2(vWP.x-vWP.z,vWP.y)*.21).g*.5; float hx=dFdx(hs),hy=dFdy(hs); vec3 vx=dFdx(-vViewPosition),vy=dFdy(-vViewPosition); vec3 r1=cross(vy,normal),r2=cross(normal,vx); float dt=dot(vx,r1); normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*.55*tRock); }`,
     rfrag: 'roughnessFactor=mix(.95,.32,tWet);',
   });
-  const group = new THREE.Group(), Q = 64, C = (N - 1) / Q, V = Q + 1, idx = new Uint16Array(Q * Q * 6); let o = 0;
+  const group = new THREE.Group(); group.name = 'ground'; const Q = 64, C = (N - 1) / Q, V = Q + 1, idx = new Uint16Array(Q * Q * 6); let o = 0;
   for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) { const a = j * V + i; if ((i + j) & 1) { idx.set([a, a + V, a + 1, a + 1, a + V, a + V + 1], o); } else { idx.set([a, a + V, a + V + 1, a, a + V + 1, a + 1], o); } o += 6; }
   const index = new THREE.BufferAttribute(idx, 1);
   for (let cj = 0; cj < C; cj++) for (let ci = 0; ci < C; ci++) {

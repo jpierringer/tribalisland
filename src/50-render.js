@@ -47,12 +47,12 @@ class Pipeline {
   size(w, h) {
     this.w = w; this.h = h; const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     [this.rt, this.rA, ...(this.mips || [])].forEach(t => t && t.dispose()); if (this.rt?.depthTexture) this.rt.depthTexture.dispose();
-    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: this.samples, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
+    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: this.samples, ...(this.ao ? { depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) } : {}) });
     this.rA = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { ...o, type: THREE.UnsignedByteType }); this.mips = []; for (let i = 1; i < 6; i++) this.mips.push(new THREE.WebGLRenderTarget(Math.max(2, w >> i), Math.max(2, h >> i), o));
   }
   pass(m, t, clear = true) { this.quad.material = m; this.r.setRenderTarget(t); const a = this.r.autoClear; this.r.autoClear = clear; this.r.render(this.scene, this.cam); this.r.autoClear = a; }
   render(scene, cam, time) {
-    const r = this.r; if (this.half && cam === this.main) { r.shadowMap.autoUpdate = !(this.turn = !this.turn); } else this.turn = true; /* a phone redraws the shadows every other frame */ r.setRenderTarget(this.rt); r.render(scene, cam); r.shadowMap.autoUpdate = false;
+    const r = this.r; if (this.half && cam === this.main) { r.shadowMap.autoUpdate = !(this.turn = !this.turn); } else this.turn = true; /* a phone redraws the shadows every other frame */ if (this.still) r.shadowMap.autoUpdate = false; r.setRenderTarget(this.rt); r.render(scene, cam); r.shadowMap.autoUpdate = false;
     if (this.ao) { const u = this.mAO.uniforms, t = Math.tan(cam.fov * Math.PI / 360); u.tD.value = this.rt.depthTexture; u.uP.value.set(t * cam.aspect, t, 0, 0); u.uN.value.set(cam.near, cam.far); u.uS.value.set(1 / this.w, 1 / this.h); this.pass(this.mAO, this.rA); }
     if (this.bloom) {
       let src = this.rt.texture, w = this.w, h = this.h; this.mips.forEach((m, i) => { const u = this.mDown.uniforms; u.t.value = src; u.uS.value.set(1 / w, 1 / h); u.uT.value = i ? 0 : .95; this.pass(this.mDown, m); src = m.texture; w = m.width; h = m.height; });

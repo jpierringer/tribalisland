@@ -86,6 +86,7 @@ kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hi
 #tray{position:absolute;z-index:3;right:calc(16px + env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 32px));border-radius:18px;padding:12px;animation:slide .16s;max-height:calc(100dvh - 150px);overflow:auto}#tray h2{font-size:20px;margin:2px 4px 10px}#traygrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#traygrid button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:74px;padding:9px 3px 6px;border-radius:12px;background:#4a382699;font-weight:700;font-size:12.5px;line-height:1.15;text-align:center}#traygrid svg{width:27px;height:27px;flex:none}#traygrid button[aria-pressed=true]{color:var(--sun)}#traygrid .star{box-shadow:inset 0 0 0 2.5px var(--sun);background:#5a3a1c}#trayempty{margin:6px 6px 10px;color:var(--dim)}#trayedit{display:block;margin:8px 0 0 auto;min-height:40px;padding:0 10px;background:none;color:var(--sun);font-weight:700}
 #confirm{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:22px;z-index:3}#confirm button{width:66px;height:66px;border-radius:50%;padding:0;display:grid;place-items:center}#confirm svg{width:32px;height:32px}#cyes{background:linear-gradient(#a9d96a,#6d9c36);color:#17230a}.placing :is(#quick,#urgent,#dock,#site){display:none!important}
 .pocket :is(#site,#fishing){bottom:calc(92px + env(safe-area-inset-bottom));right:calc(16px + env(safe-area-inset-right))}.touch #tip{display:none}
+#speed{width:min(430px,92vw);border:0;color:var(--bone);border-radius:18px;padding:18px 20px;max-height:88dvh;overflow:auto;outline:none}#speed::backdrop{background:#0008}#speed h2{font-size:28px;margin:0 0 8px}#speedgo{width:100%;min-height:48px;border-radius:12px;background:linear-gradient(#ffd27a,#f0a53a);color:#2b1c12;font-weight:700;font-size:16px}#speed .meter{height:8px;border-radius:4px;background:#0006;overflow:hidden;margin:4px 0 12px}#speedbar{display:block;height:100%;width:0;background:#f0a53a;transition:width .2s}#speedp{margin:0 0 12px;min-height:44px}#speedout :is(p,h3){display:flex;justify-content:space-between;gap:14px;margin:0;padding:3px 0;font:500 15px/1.4 "Nunito Sans",sans-serif}#speedout h3{font-weight:700;margin-top:6px;border-bottom:1px solid #fff2}#speedout b{font-variant-numeric:tabular-nums;white-space:nowrap}#speed form{margin-top:14px}
 /* tablets */
 .touch:not(.compact) #minimap{width:150px;height:150px}.touch:not(.compact) .slot{min-width:0;width:160px;padding:7px;gap:9px}.touch:not(.compact) .pic{width:54px;height:54px}.touch:not(.compact) .slot :is(.hp,.fed,.wet){width:78px}.touch:not(.compact) .slot .sub{overflow:hidden;text-overflow:ellipsis;width:80px;font-size:13px}.touch:not(.compact) #tribe{left:200px;bottom:110px}.touch #ver{display:none}
 /* phones */
@@ -107,7 +108,7 @@ kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hi
 .slot[hidden]{display:none!important}.compact #bench{padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}.compact:not(.tall) #benchmain{flex-direction:row;gap:14px}.compact:not(.tall) #benchcv{width:min(calc((100dvh - 20px)*1.5),calc(100vw - 260px - env(safe-area-inset-left) - env(safe-area-inset-right)));border-radius:14px}.compact:not(.tall) #benchside{width:214px;padding-top:48px}.compact #benchside h2{font-size:22px;margin-bottom:6px}.compact #benchside p{font-size:14px;margin-bottom:10px}.compact #benchgo{min-height:46px;font-size:15px;margin-bottom:8px}.compact #benchalt{height:42px}.compact #benchclose{right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));height:42px;z-index:2}.tall.compact #benchcv{width:94vw}.tall.compact #benchmain{justify-content:flex-start;padding-top:62px}
 .compact #benchmenu{max-height:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));padding-bottom:20px}.compact #benchmenu h2{font-size:28px;line-height:42px}.compact #benchmenu h3{font-size:21px}.compact #benchmenu button{font-size:13px;line-height:1.3;padding:10px 12px!important}</style>
 <div id="hud">
-  <div id="ver">Version 0.17.5, Dec 24, 11:09 AM</div>
+  <div id="ver">Version 0.17.6, Dec 24, 11:59 AM</div>
   <div id="where"><h1 id="place">The island</h1><p><span id="skyarc" aria-hidden="true"><i id="orb" data-s="sun"></i></span><span id="when">Day 1, morning</span></p></div>
   <section id="goal" class="panel"><button id="goaltop" aria-expanded="false" aria-controls="goalmore"><i></i><span id="goalnow"></span><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button><div id="goalmore" hidden><h2 id="qh">Start your tribe</h2><ol id="ql"></ol><p id="hint"></p><button id="showGoal">Show me where</button></div></section>
   <section id="stock" class="panel" hidden aria-label="Inventory"><h2>Inventory</h2><div id="carried"></div><h3>At camp<span id="stocksum"></span></h3><p id="stockdays" hidden></p><p id="packnote" hidden></p><ul id="stocklist"></ul><ul id="potlist"></ul><p id="stockempty">Nothing stored yet</p></section>
@@ -121,7 +122,7 @@ kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hi
     <label for="quality" style="position:absolute;clip-path:inset(50%)">Graphics quality</label>
     <button id="btnInv" class="panel" hidden aria-label="Inventory" title="Inventory (I)" aria-expanded="false" aria-controls="stock"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linejoin="round" aria-hidden="true"><path d="M3 11V9a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2z"/><path d="M3 11h18v8.500H3z"/><path d="M10 9.500h4V14h-4z" fill="currentColor"/></svg><span id="invcount"></span><kbd>I</kbd></button>
     <button id="btnSettings" class="panel" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><g fill="currentColor"><g id="cog"><rect x="10.1" y="1.6" width="3.8" height="20.8" rx="1.2"/><rect x="10.1" y="1.6" width="3.8" height="20.800" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="20.8" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="20.8" rx="1.2" transform="rotate(135 12 12)"/></g><circle cx="12" cy="12" r="7.4"/></g><circle cx="12" cy="12" r="3.3" fill="#2b1c12"/></svg></button>
-    <div id="settings" class="panel" hidden role="group" aria-label="Settings"><label><span>Graphics</span><select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="phone">Phone</option><option value="low">Low</option></select></label><p id="ver2" style="margin:0;padding:0 14px;color:var(--dim);font-size:14px">Version 0.17.5, Dec 24, 11:09 AM</p><p id="fps" style="margin:-4px 0 6px;padding:0 14px;color:var(--dim);font-size:14px"></p><button id="btnFull"><span id="fulllabel">Full screen</span> <kbd>F</kbd></button><button id="btnHelp"><span>Controls</span> <kbd>H</kbd></button></div>
+    <div id="settings" class="panel" hidden role="group" aria-label="Settings"><label><span>Graphics</span><select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="phone">Phone</option><option value="low">Low</option></select></label><p id="ver2" style="margin:0;padding:0 14px;color:var(--dim);font-size:14px">Version 0.17.6, Dec 24, 11:59 AM</p><p id="fps" style="margin:-4px 0 6px;padding:0 14px;color:var(--dim);font-size:14px"></p><button id="btnFull"><span id="fulllabel">Full screen</span> <kbd>F</kbd></button><button id="btnSpeed"><span>Speed check</span></button><button id="btnHelp"><span>Controls</span> <kbd>H</kbd></button></div>
   </div>
   <div id="dock">
     <div id="mapbox" class="panel"><canvas id="minimap" aria-label="Island map. Click to look there, right-click to send the hero."></canvas>
@@ -163,6 +164,7 @@ kbd{font:700 13px "Nunito Sans",sans-serif;background:var(--bone);color:var(--hi
 @media(max-width:520px){#help dl{grid-template-columns:1fr;gap:2px}#help dd{margin-bottom:10px}}
 </style>
 <dialog id="naming" class="panel"><form id="nameform"><h2 id="nameh">What will you call the baby?</h2><input id="namein" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Name"><button type="submit">That is the name</button></form></dialog>
+<dialog id="speed" class="panel"><h2>Speed check</h2><div class="meter"><i id="speedbar"></i></div><p id="speedp" aria-live="polite"></p><div id="speedout"></div><form method="dialog"><button id="speedgo">Back to the island</button></form></dialog>
 <dialog id="help" class="panel"><h2>Controls</h2><dl class="fingers">
 <dt>Tap the ground</dt><dd>Send whoever is chosen there. Tap a plant, an animal, a person or a building to do something with it.</dd>
 <dt>Drag</dt><dd>Move the camera across the island</dd>
@@ -277,7 +279,11 @@ vec3 grassColor(vec2 p){
 const ROCK_GLSL = `vec3 rockCol(vec3 p,vec3 n,out float hgt){
         vec3 w=pow(abs(n),vec3(3.)); w/=w.x+w.y+w.z;
         vec4 a=texture2D(uNoise,p.zy*vec2(.055,.10))*w.x+texture2D(uNoise,p.xz*.07)*w.y+texture2D(uNoise,p.xy*vec2(.055,.10))*w.z;
+        #ifdef LIGHT
+        vec4 b=texture2D(uNoise,(w.x>w.y&&w.x>w.z?p.zy:w.y>w.z?p.xz:p.xy)*.23);  // fine grain from one side only
+        #else
         vec4 b=texture2D(uNoise,p.zy*.23)*w.x+texture2D(uNoise,p.xz*.23)*w.y+texture2D(uNoise,p.xy*.23)*w.z;
+        #endif
         float crack=smoothstep(.0,.22,a.b*.7+b.r*.3-.05); float strata=.5+.5*sin(p.y*1.9+a.r*7.);
         hgt=a.r*.5+b.g*.4+crack*.5;
         vec3 c=mix(vec3(.17,.145,.125),vec3(.42,.36,.29),smoothstep(.25,.75,a.r*.55+b.r*.45)); c=mix(c,vec3(.36,.27,.19),strata*.4); return c*(.5+.5*crack)*(.82+.36*b.g); }`;
@@ -368,21 +374,21 @@ function bareGround(x, z, rx, rz, bare) {
   const t = U.uHT.value, f = THREE.DataUtils.toHalfFloat; for (let j = Math.floor((z - rz + HALF) / CELL) - 1; j <= (z + rz + HALF) / CELL + 1; j++) for (let i = Math.floor((x - rx + HALF) / CELL) - 1; i <= (x + rx + HALF) / CELL + 1; i++) { const X = i * CELL - HALF, Z = j * CELL - HALF, k = j * N + i; if (((X - x) / rx) ** 2 + ((Z - z) / rz) ** 2 < 1) t.image.data[k * 4 + 1] = f(bare ? 0 : GRASS[k]); } t.needsUpdate = true;
 }
 
-function makeTerrain() {
-  const mat = softLight(new THREE.MeshStandardMaterial({ roughness: .95 }), {
-    key: 'terrain', wrap: [.12, .1, .06], rim: .03, spec: .3,
+function makeTerrain(light) {
+  const mat = softLight(Object.assign(new THREE.MeshStandardMaterial({ roughness: .95 }), { defines: { STANDARD: '', ...(light ? { LIGHT: 1 } : {}) } }), {
+    key: 'terrain' + (light ? 'l' : ''), wrap: [.12, .1, .06], rim: .03, spec: .3,
     pars: `vec3 tGrad; float tWet; float tRock;
 ${ROCK_GLSL}`,
     frag: `
       vec4 T=ht(vWP.xz); vec3 wn=normalize(inverseTransformDirection(normalize(vNormal),viewMatrix));
       vec2 p=vWP.xz; vec4 n1=texture2D(uNoise,p*.031),n2=texture2D(uNoise,p*.17),n3=texture2D(uNoise,p*.9);
-      float hgt; vec3 rock=rockCol(vWP,wn,hgt);
-      vec3 grass=grassColor(p); float gfar=smoothstep(26.,95.,length(vViewPosition)); grass*=mix(.62,1.05,gfar); grass*=.82+.36*n3.a;
+      float hgt=0.; bool rk=wn.y<.89; vec3 rock=vec3(0.); if(rk) rock=rockCol(vWP,wn,hgt); /* flatter ground never shows its rock */
+      vec3 grass=grassColor(p),moss=grass*.8; float gfar=smoothstep(26.,95.,length(vViewPosition)); grass*=mix(.62,1.05,gfar); grass*=.82+.36*n3.a;
       vec3 sand=mix(vec3(.62,.47,.29),vec3(.80,.66,.45),n1.r*.6+n2.g*.4)*(.93+.14*n3.a);
       vec3 dirt=mix(vec3(.17,.105,.055),vec3(.30,.20,.11),n2.r)*(.8+.4*n3.a);
       float gm=smoothstep(.22,.62,T.g+(n2.g-.5)*.55+(n1.g-.5)*.25)*(1.-campMask(p)*.92);
       vec3 c=mix(dirt,sand,smoothstep(.2,.55,T.a+(n2.r-.5)*.35)); c=mix(c,grass,gm);
-      tRock=smoothstep(.80,.66,wn.y+(n2.r-.5)*.16); vec3 moss=grassColor(p)*.8; rock=mix(rock,moss,smoothstep(.55,.85,wn.y+(n2.g-.5)*.5)*.75);
+      tRock=rk?smoothstep(.80,.66,wn.y+(n2.r-.5)*.16):0.; rock=mix(rock,moss,smoothstep(.55,.85,wn.y+(n2.g-.5)*.5)*.75);
       c=mix(c,rock,tRock);
       float d=T.b-vWP.y;                                   // depth under the local water level
       tWet=smoothstep(-.32,-.02,d+(n2.r-.5)*.12); c*=mix(1.,.55,tWet*(1.-smoothstep(.0,.5,d)*.3));
@@ -395,7 +401,7 @@ ${ROCK_GLSL}`,
       if(tRock>.01){ vec3 dx=dFdx(vWP),dy=dFdy(vWP); float hs=texture2D(uNoise,vec2(vWP.x+vWP.z,vWP.y)*.09).r+texture2D(uNoise,vec2(vWP.x-vWP.z,vWP.y)*.21).g*.5; float hx=dFdx(hs),hy=dFdy(hs); vec3 vx=dFdx(-vViewPosition),vy=dFdy(-vViewPosition); vec3 r1=cross(vy,normal),r2=cross(normal,vx); float dt=dot(vx,r1); normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*.55*tRock); }`,
     rfrag: 'roughnessFactor=mix(.95,.32,tWet);',
   });
-  const group = new THREE.Group(), Q = 64, C = (N - 1) / Q, V = Q + 1, idx = new Uint16Array(Q * Q * 6); let o = 0;
+  const group = new THREE.Group(); group.name = 'ground'; const Q = 64, C = (N - 1) / Q, V = Q + 1, idx = new Uint16Array(Q * Q * 6); let o = 0;
   for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) { const a = j * V + i; if ((i + j) & 1) { idx.set([a, a + V, a + 1, a + 1, a + V, a + V + 1], o); } else { idx.set([a, a + V, a + V + 1, a, a + V + 1, a + 1], o); } o += 6; }
   const index = new THREE.BufferAttribute(idx, 1);
   for (let cj = 0; cj < C; cj++) for (let ci = 0; ci < C; ci++) {
@@ -677,7 +683,7 @@ function makeInlandWater() {
   const m = new THREE.Mesh(g, waterMaterial(true)); m.renderOrder = 11; m.name = 'creek'; return m;
 }
 function makeWaterfall() {
-  const g = new THREE.Group(), z0 = FALL.lipZ + .5, drop = FALL.top - FALL.pool;
+  const g = new THREE.Group(); g.name = 'waterfall'; const z0 = FALL.lipZ + .5, drop = FALL.top - FALL.pool;
   U.uFall.value.set(FALL.x, FALL.pool, z0 + 5.2);
   const sheet = (w0, w1, reach, lift, seed) => {
     const P = [], Q = [], I = [], nu = 18, nv = 40;
@@ -910,7 +916,7 @@ function makeFlora(scene) {
 }
 
 /* ---- grass: a patch of tufts that wraps around the camera focus, planted by the height texture ---- */
-function makeGrass(scene) {
+function makeGrass(scene, light) {
   const layer = (S, n, blades, seg, hgt, wid, d0, d1, seed, key) => {
     const r = mulberry(seed), P = [], T = [], I = [];
     for (let b = 0; b < blades; b++) {
@@ -934,9 +940,9 @@ function makeGrass(scene) {
         transformed=q+vec3(gp.x,gT.r-.03,gp.y); if(keep<.02) transformed=vec3(0.,-999.,0.); vT=aT.x; vRn=aO.w;`,
       pars: 'varying float vT; varying float vRn;', nfrag: 'normal=normalize(vNormal); { vec3 vd=normalize(vViewPosition); normal=normalize(normal+vd*max(0.,.3-dot(normal,vd))); }',
       frag: 'vec3 gc=grassColor(vWP.xz); diffuseColor.rgb=gc*mix(.45,1.55,vT)*(.85+.3*vRn); diffuseColor.rgb+=vec3(.07,.05,.0)*vT*vT*vRn; if(fract(vRn*7.)>.93&&vT>.72){ float fp=texture2D(uNoise,vWP.xz*.021+.6).r; if(fp>.52) diffuseColor.rgb=vRn>.6?vec3(.92,.88,.80):vRn>.3?vec3(.95,.62,.08):vec3(.80,.22,.42); }',
-    })); m.frustumCulled = false; m.receiveShadow = true; m.userData.n = n; scene.add(m); return m;
+    })); m.frustumCulled = false; m.receiveShadow = true; m.userData.n = n; m.name = 'grass'; scene.add(m); return m;
   };
-  return [layer(46, 34000, 5, 3, .36, .021, 34, 56, 1, 'n'), layer(120, 42000, 6, 1, .46, .042, 90, 125, 2, 'f')];
+  return [layer(46, 34000, 5, light ? 2 : 3, .36, .021, 34, 56, 1, 'n'), layer(120, 42000, 6, 1, .46, .042, 90, 125, 2, 'f')];
 }
 
 /* ===== Wild boar: skinned model, gaits, senses and temper ===== */
@@ -1188,12 +1194,12 @@ class Pipeline {
   size(w, h) {
     this.w = w; this.h = h; const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     [this.rt, this.rA, ...(this.mips || [])].forEach(t => t && t.dispose()); if (this.rt?.depthTexture) this.rt.depthTexture.dispose();
-    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: this.samples, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
+    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: this.samples, ...(this.ao ? { depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) } : {}) });
     this.rA = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { ...o, type: THREE.UnsignedByteType }); this.mips = []; for (let i = 1; i < 6; i++) this.mips.push(new THREE.WebGLRenderTarget(Math.max(2, w >> i), Math.max(2, h >> i), o));
   }
   pass(m, t, clear = true) { this.quad.material = m; this.r.setRenderTarget(t); const a = this.r.autoClear; this.r.autoClear = clear; this.r.render(this.scene, this.cam); this.r.autoClear = a; }
   render(scene, cam, time) {
-    const r = this.r; if (this.half && cam === this.main) { r.shadowMap.autoUpdate = !(this.turn = !this.turn); } else this.turn = true; /* a phone redraws the shadows every other frame */ r.setRenderTarget(this.rt); r.render(scene, cam); r.shadowMap.autoUpdate = false;
+    const r = this.r; if (this.half && cam === this.main) { r.shadowMap.autoUpdate = !(this.turn = !this.turn); } else this.turn = true; /* a phone redraws the shadows every other frame */ if (this.still) r.shadowMap.autoUpdate = false; r.setRenderTarget(this.rt); r.render(scene, cam); r.shadowMap.autoUpdate = false;
     if (this.ao) { const u = this.mAO.uniforms, t = Math.tan(cam.fov * Math.PI / 360); u.tD.value = this.rt.depthTexture; u.uP.value.set(t * cam.aspect, t, 0, 0); u.uN.value.set(cam.near, cam.far); u.uS.value.set(1 / this.w, 1 / this.h); this.pass(this.mAO, this.rA); }
     if (this.bloom) {
       let src = this.rt.texture, w = this.w, h = this.h; this.mips.forEach((m, i) => { const u = this.mDown.uniforms; u.t.value = src; u.uS.value.set(1 / w, 1 / h); u.uT.value = i ? 0 : .95; this.pass(this.mDown, m); src = m.texture; w = m.width; h = m.height; });
@@ -2670,12 +2676,30 @@ class Screen {
   }
 }
 
+/* ===== Speed check: times each part of the picture on this very device, so that slowness is measured and not guessed ===== */
+async function speedCheck(C) {
+  const { renderer, pipe, scene, camera, view, resize, step } = C, gl = renderer.getContext(), px = new Uint8Array(4), wait = ms => new Promise(r => setTimeout(r, ms)), rows = [];
+  const pace = async () => { once(); await wait(400); return new Promise(r => { let n = -3, t0 = 0; const f = t => { if (++n === 0) t0 = t; if (n < 20 && (n < 1 || t - t0 < 4000) || t - t0 < 900) requestAnimationFrame(f); else r(Math.round(n * 1000 / (t - t0))); }; requestAnimationFrame(f); }); };
+  const once = () => { const t = performance.now(); pipe.render(scene, camera, 1); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; }; // reading one dot back waits until the picture is really finished
+  const time = async () => { await wait(30); once(); once(); let s = 0, n = 0; const t0 = performance.now(); while (n < 4 || (performance.now() - t0 < 380 && n < 60)) { s += once(); n++; } renderer.setRenderTarget(null); return s / n; };
+  const named = n => scene.children.filter(o => o.visible && o.name === n), plants = () => scene.children.filter(o => o.visible && o.isInstancedMesh), people = () => scene.children.filter(o => o.visible && o.name === 'hero');
+  const hide = L => () => { const l = L(); l.forEach(o => o.visible = false); return () => l.forEach(o => o.visible = true); };
+  const half = pipe.half; pipe.half = false; const res = { p0: 0 };
+  try {
+    step(0, 'Resting'); res.pace0 = await pace(); step(.1, 'Camp'); view(0); res.camp0 = await time(); step(.18, 'Waterfall'); view(1); res.fall = await time();
+    const parts = [['Waterfall and mist', hide(() => named('waterfall'))], ['Pond and creek', hide(() => named('creek'))], ['Grass', hide(() => named('grass'))], ['Trees and plants', hide(plants)], ['Ground and cliffs', hide(() => named('ground'))], ['People', hide(people)], ['Shadows', () => { pipe.still = true; return () => { pipe.still = false; }; }], ['Glow', () => { const b = pipe.bloom; pipe.bloom = false; return () => { pipe.bloom = b; }; }], ['Smooth edges', () => { const s = pipe.samples, w = pipe.w, h = pipe.h; pipe.samples = 0; pipe.size(w, h); return () => { pipe.samples = s; pipe.size(w, h); }; }], ['Every second dot', () => { const w = pipe.w, h = pipe.h; pipe.size(w * .707 | 0, h * .707 | 0); return () => pipe.size(w, h); }]];
+    for (let i = 0; i < parts.length; i++) { const [n, f] = parts[i]; step(.26 + i * .058, n); const back = f(); let v; try { v = await time(); } finally { back(); } rows.push([n, Math.max(0, res.fall - v)]); }
+    step(.86, 'Waterfall again'); res.fall1 = await time(); step(.9, 'Camp again'); view(0); res.camp1 = await time(); step(.95, 'Resting'); res.pace1 = await pace();
+  } finally { pipe.half = half; pipe.still = false; view(-1); resize(); }
+  return Object.assign(res, { rows: rows.sort((a, b) => b[1] - a[1]), dots: `${pipe.w} × ${pipe.h}` });
+}
+
 /* ===== Main: boot, input, HUD, loop ===== */
 const $ = id => document.getElementById(id);
 const QUALITY = {
   high: { label: 'High', pr: 1.5, grass: 1, shadow: 4096, ao: true, bloom: true, samples: 4, lod: 1.25 },
   medium: { label: 'Medium', pr: 1, grass: .55, shadow: 2048, ao: true, bloom: true, samples: 4, lod: .85 },
-  phone: { label: 'Phone', pr: 1.5, grass: .4, shadow: 1024, ao: false, bloom: true, samples: 2, lod: .6, half: true },
+  phone: { label: 'Phone', pr: 1.35, grass: .4, shadow: 1024, ao: false, bloom: true, samples: 2, lod: .6, half: true },
   low: { label: 'Low', pr: .75, grass: .22, shadow: 1024, ao: false, bloom: false, samples: 0, lod: .5 },
 };
 const store = { get(k) { try { return localStorage.getItem('tribe.' + k); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem('tribe.' + k) : localStorage.setItem('tribe.' + k, v); } catch { /* private mode */ } } };
@@ -2690,8 +2714,8 @@ async function boot(saved) {
   try { await step(2, 'Fetching the islanders'); await fetchAssets(k => { $('bar').style.width = 2 + k * 20 + '%'; }); } catch (e) { console.error(e); $('loadmsg').textContent = location.protocol === 'file:' ? 'This copy needs the web. Open the game at its web address, or use the single-file copy.' : 'The islanders did not load. Check your connection, then reload the page.'; return; }
   await step(24, 'Raising the island'); buildHeights();
   await step(28, 'Carving the creek'); U.uNoise.value = makeNoiseTexture(); U.uHT.value = makeHeightTexture();
-  await step(40, 'Laying sand and stone'); const terrain = makeTerrain(); scene.add(terrain, makeSky(), makeOcean(), makeInlandWater(), makeWaterfall());
-  await step(55, 'Growing palms and grass'); const flora = makeFlora(scene), grass = makeGrass(scene), gulls = makeGulls(scene);
+  await step(40, 'Laying sand and stone'); const lean = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches, terrain = makeTerrain(lean); scene.add(terrain, makeSky(), makeOcean(), makeInlandWater(), makeWaterfall());
+  await step(55, 'Growing palms and grass'); const flora = makeFlora(scene), grass = makeGrass(scene, lean), gulls = makeGulls(scene);
   await step(74, 'Finding safe paths'); buildNav();
   await step(82, 'Waking the hero'); const heroModel = await createHero(); scene.add(heroModel.root); await step(86, 'Calling the islanders'); const araModel = await createHero('islander-asset', { key: 'ara', a: 'vec3(.035,.17,.18)', b: 'vec3(.42,.17,.035)' }); scene.add(araModel.root); const kaiModel = await createHero('fisher-asset', { key: 'kai', a: 'vec3(.05,.10,.24)', b: 'vec3(.30,.26,.16)' }); scene.add(kaiModel.root);
   const start = saved?.hero && walkable(saved.hero[0], saved.hero[1]) ? saved.hero : [3, 34], hero = new HeroController(heroModel, start[0], start[1]);
@@ -2995,7 +3019,7 @@ async function boot(saved) {
   let place = '';
 
   // ---- frame ----
-  const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), wish = new THREE.Vector2(), idleW = new THREE.Vector2(), last = new THREE.Matrix4(); let siteT = 0, wasTh = false, t = 0, mapT = 0, slow = 0, frames = 0, acc = 0;
+  const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), wish = new THREE.Vector2(), idleW = new THREE.Vector2(), last = new THREE.Matrix4(); let prev = 0, siteT = 0, wasTh = false, t = 0, mapT = 0, slow = 0, frames = 0, acc = 0;
   function shadows() {
     const want = clamp(rts.d * .95 + 3, 7, 130), span = Math.pow(1.25, Math.ceil(Math.log(want) / Math.log(1.25))), c = sun.shadow.camera; if (span !== shadowSpan) { shadowSpan = span; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 420; c.updateProjectionMatrix(); }
     const tx = 2 * span / sun.shadow.mapSize.x; sun.shadow.normalBias = tx * 1.6; const f = rts.f.clone(), fw = V3(-Math.sin(rts.yaw), 0, -Math.cos(rts.yaw)); f.addScaledVector(fw, span * .28);
@@ -3019,8 +3043,17 @@ async function boot(saved) {
     mapT -= dt; if (mapT <= 0) { mapT = .08; drawMap(); barHud(); $('needle').style.transform = `rotate(${rts.yaw}rad)`; const n = placeAt(sel.pos); { const m = canEat(); $('btnEat').hidden = !m; if (m) { const l = 'Eat ' + KIND[m.k].name.toLowerCase(); if ($('eatlabel').textContent !== l) $('eatlabel').textContent = l; } } for (const [c, id] of [[tribe, 'peng'], [kai, 'kai']]) { const m = c.mode, u = c.u, G = GG(u), s = m === 'fish' ? 'Fishing' : u.pose === 'sit' ? 'By the fire' : m === 'follow' ? 'With you' : village.busy(u) ? (u.carry ? 'Carrying a piglet' : 'Working') : m === 'forage' ? (G.job?.ph === 'pick' ? 'Gathering' : G.load ? `Carrying ${G.load} of ${G.cap}` : 'Foraging') : u.speed > .1 ? 'Walking' : family.due && c === tribe ? 'Expecting a baby' : m === 'stay' ? 'Waiting here' : 'At camp'; states[id] = s; } $('btnFish').hidden = fishing.on || !fishing.gear().length || !quest.home || !!hunt.threat || !fishing.nearWater(sel); if (n !== place) { place = n; $('place').textContent = n; } const st = fishing.on && fishing.u === hero ? 'Fishing' : village.busy(hero) && !hunt.carry ? (hero.carry ? 'Carrying a piglet' : 'Working') : heroG.job?.ph === 'pick' ? 'Gathering' : hero.pose === 'stab' || hero.pose === 'chop' ? 'Striking' : day.asleep != null ? 'Resting by the fire' : hero.pose === 'sit' ? 'Eating' : hero.pose === 'knock' ? 'Knocked down' : quest.state === 'building' ? 'Building' : hunt.state === 'cook' ? 'Cooking' : hero.throwT >= 0 ? 'Throwing' : hero.carry ? 'Carrying the ' + hunt.what : hero.sick?.told ? 'Feeling sick' : hero.sneak ? (hunt.cover ? 'Sneaking, hidden' : 'Sneaking') : hero.depth > .15 && hero.speed > .1 ? 'Wading' : hero.speed > 2.6 ? 'Running' : hero.speed > .1 ? 'Walking' : 'Resting'; states.hero = st; }
   }
   const snap = k => { const W = 160, h0 = day.h, f0 = rts.f.clone(), d0 = rts.d, h = V3(), y = k.u.yaw + .4, s = k.s, pc = new THREE.PerspectiveCamera(20, 1, .1, 2600); k.h.bones.head.getWorldPosition(h); h.y += .07 * s; pc.position.set(h.x + Math.sin(y) * 2.0 * s, h.y + .04 * s, h.z + Math.cos(y) * 2.0 * s); pc.lookAt(h); pc.updateMatrixWorld(); day.h = Math.floor(h0 / 24) * 24 + 9.5; day.apply(true); renderer.setPixelRatio(1); renderer.setSize(W, W, false); pipe.size(W, W); rts.f.copy(k.u.pos); rts.d = 5; save.detail(0, true); shadows(); pipe.render(scene, pc, t); const u = canvas.toDataURL('image/jpeg', .9); day.h = h0; day.apply(true); rts.f.copy(f0); rts.d = d0; resize(); return u; };
+  /* the speed check borrows the camera for a few seconds, then puts everything back */
+  let probe = false; $('btnSpeed').onclick = async () => {
+    $('settings').hidden = true; $('btnSettings').setAttribute('aria-expanded', false); const D = $('speed'), O = $('speedout'), C0 = quest.home || CAMP_VIEW, K = ['d', 'td', 'yaw', 'tyaw', 'tilt', 'ttilt', 'follow', 'intro'], was = K.map(k => rts[k]), f0 = rts.f.clone(), tf0 = rts.tf.clone(); D.showModal(); $('speedgo').hidden = true; O.textContent = ''; probe = true;
+    const view = w => { if (w < 0) { K.forEach((k, i) => { rts[k] = was[i]; }); rts.f.copy(f0); rts.tf.copy(tf0); return; } const a = Math.atan2(C0[0] - U.uFall.value.x, C0[1] - U.uFall.value.z); Object.assign(rts, { d: 20, td: 20, follow: false, intro: false, yaw: w ? a : a + 2.9, tyaw: w ? a : a + 2.9, tilt: w ? -.12 : .2, ttilt: w ? -.12 : .2 }); rts.f.set(C0[0], heightAt(...C0), C0[1]); rts.tf.set(C0[0], 0, C0[1]); for (let i = 0; i < 2; i++) frame(1 / 120); };
+    try { const r = await speedCheck({ renderer, pipe, scene, camera, view, resize, step: (k, n) => { $('speedbar').style.width = k * 100 + '%'; $('speedp').textContent = `Measuring: ${n}. Leave it alone for a moment.`; } }), ms = v => v.toFixed(1) + ' ms', line = (a, b, h) => { const e = document.createElement(h ? 'h3' : 'p'), x = document.createElement('span'), y = document.createElement('b'); x.textContent = a; y.textContent = b; e.append(x, y); O.append(e); };
+      const slowPhone = r.pace0 < 50 || r.pace1 < 50, hot = r.camp1 > r.camp0 * 1.25; $('speedp').textContent = slowPhone ? 'This device is holding all apps back right now, even with nothing to draw. Low Power Mode or heat does that.' : hot ? 'It got slower during the check, which usually means heat.' : Math.max(r.camp0, r.fall) < 15 ? 'Fast enough for 60 frames a second.' : 'Drawing takes too long for 60 frames a second. The parts below are what it costs.'; $('speedbar').style.width = '100%';
+      line('Fastest this device allows', `${r.pace0}, then ${r.pace1} a second`, 1); line('Camp view, first and last', `${ms(r.camp0)}, ${ms(r.camp1)}`); line('Waterfall view, first and last', `${ms(r.fall)}, ${ms(r.fall1)}`); line('Of that', '', 1); for (const [n, v] of r.rows) line(n, ms(v)); line('Picture', r.dots); line('Version', $('ver2').textContent.replace('Version ', '').split(',')[0]);
+    } catch (e) { console.error(e); $('speedp').textContent = 'The check could not finish on this device.'; } finally { probe = false; prev = performance.now(); $('speedgo').hidden = false; }
+  }; const CAMP_VIEW = [CAMP.x, CAMP.z];
   /* step quality down when the machine cannot keep up */
-  let fpsN = 0, fpsT = 0; /* a phone first gives up some sharpness. If that does not make it faster, sharpness was not the problem (or the phone is saving battery), so it is given back */ let lite = 1, trial = 0, dull = false; function adapt(ms) { fpsN++; if ((fpsT += ms) > 1000) { $('fps').textContent = Math.round(fpsN * 1000 / fpsT) + ' frames a second' + (lost ? `, picture restarted ${lost}×` : ''); fpsN = fpsT = 0; } if (!auto || document.hidden) return; acc += ms; if (++frames < 100) return; const m = acc / frames; acc = frames = 0; if (q === 'phone') { if (trial) { const was = trial; trial = 0; if (m > was * .93) { dull = true; prScale = 1; later(resize); return; } } if (m < 21) { slow = 0; return; } if (++slow < 2) return; slow = 0; if (!dull && prScale > .7) { trial = m; prScale *= .82; later(resize); } else if (lite > .5) lite = .5; return; }  if (m > 27) { if (++slow >= 2) { slow = 0; if (prScale > .75 && q !== 'high' && q !== 'phone') { prScale = .75; later(resize); } else if (q === 'high') later(() => setQuality('medium')); else if (q === 'medium') { prScale = 1; later(() => setQuality('low')); } } } else slow = 0; }
+  let fpsN = 0, fpsT = 0; /* a phone first gives up some sharpness. If that does not make it faster, sharpness was not the problem (or the phone is saving battery), so it is given back */ let lite = 1, calm = 0, backs = 0, trial = 0, dull = false; function adapt(ms) { fpsN++; if ((fpsT += ms) > 1000) { $('fps').textContent = Math.round(fpsN * 1000 / fpsT) + ' frames a second' + (lost ? `, picture restarted ${lost}×` : ''); fpsN = fpsT = 0; } if (!auto || document.hidden) return; acc += ms; if (++frames < 100) return; const m = acc / frames; acc = frames = 0; if (q === 'phone') { if (trial) { const was = trial; trial = 0; if (m > was * .93) { dull = true; prScale = 1; later(resize); return; } } if (m < 21) { slow = 0; if (m < 18 && (lite < 1 || prScale < 1) && backs < 3 && ++calm > 15) { calm = 0; backs++; if (lite < 1) lite = 1; else { prScale = Math.min(1, prScale / .82); later(resize); } } /* once it runs easily again, the grass and the sharpness come back */ return; } calm = 0; if (++slow < 2) return; slow = 0; if (!dull && prScale > .7) { trial = m; prScale *= .82; later(resize); } else if (lite > .5) lite = .5; return; }  if (m > 27) { if (++slow >= 2) { slow = 0; if (prScale > .75 && q !== 'high' && q !== 'phone') { prScale = .75; later(resize); } else if (q === 'high') later(() => setQuality('medium')); else if (q === 'medium') { prScale = 1; later(() => setQuality('low')); } } } else slow = 0; }
 
   setRug(); wearCanteens(); equip(); await step(90, 'Letting the light in'); setQuality(q); setRun(true);
   // portrait for the hero card
@@ -3032,7 +3065,7 @@ async function boot(saved) {
   self.claude?.hot?.snapshot?.(() => ({ hero: [hero.pos.x, hero.pos.z], camp: quest.home }));
   self.__game = { ui, folk, states, day, meals, drift, rest, canRest, glow, plant, putDown, swap, kai, kaiG, fishing, fish, crew, eat, canEat, skilled, SIGHT, village, bench, nodes, heroG, pengG, stock, tools, needed, forage, craft, tribe, pick, family, propose, trail, tent, rolled, packUp, setRug, rugs, hunt, quest, hero, rts, frame, scene, renderer, pipe, setQuality, flora, terrain, order, heroModel, THREE, camera, resize, findPath, heightAt, sun };
   if (location.hash === '#manual') return;
-  let prev = performance.now(), fault = false; renderer.setAnimationLoop(now => { const ms = now - prev; prev = now; real = (real || 0) + Math.min(3, ms / 1000); const f = redo; redo = null; f?.(); if (bench.on) { if (f) { renderer.setRenderTarget(null); pipe.render(scene, camera, t); } return; } try { const T = Math.min(.6, ms / 1000), n = Math.max(1, Math.ceil(T / .05 - .01)); for (let i = 1; i <= n && !bench.on; i++) frame(T / n, i === n); } catch (e) { // keep the island on screen even if one system fails, and report it once
+  prev = performance.now(); let fault = false; renderer.setAnimationLoop(now => { const ms = now - prev; prev = now; real = (real || 0) + Math.min(3, ms / 1000); const f = redo; redo = null; f?.(); if (probe) { acc = frames = 0; return; } if (bench.on) { if (f) { renderer.setRenderTarget(null); pipe.render(scene, camera, t); } return; } try { const T = Math.min(.6, ms / 1000), n = Math.max(1, Math.ceil(T / .05 - .01)); for (let i = 1; i <= n && !bench.on; i++) frame(T / n, i === n); } catch (e) { // keep the island on screen even if one system fails, and report it once
       if (!fault) { fault = true; console.error(e); say('Something went wrong. Your camp is saved: reload to carry on.'); } renderer.setRenderTarget(null); pipe.render(scene, camera, t); } adapt(ms); });
 }
 if (self.claude?.hot?.ready) claude.hot.ready(d => boot(d && d.hero ? d : null)); else boot(null);

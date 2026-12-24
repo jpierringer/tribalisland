@@ -70,7 +70,7 @@ function makeInlandWater() {
   const m = new THREE.Mesh(g, waterMaterial(true)); m.renderOrder = 11; m.name = 'creek'; return m;
 }
 function makeWaterfall() {
-  const g = new THREE.Group(), z0 = FALL.lipZ + .5, drop = FALL.top - FALL.pool;
+  const g = new THREE.Group(); g.name = 'waterfall'; const z0 = FALL.lipZ + .5, drop = FALL.top - FALL.pool;
   U.uFall.value.set(FALL.x, FALL.pool, z0 + 5.2);
   const sheet = (w0, w1, reach, lift, seed) => {
     const P = [], Q = [], I = [], nu = 18, nv = 40;

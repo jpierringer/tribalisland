@@ -194,7 +194,7 @@ function makeFlora(scene) {
 }
 
 /* ---- grass: a patch of tufts that wraps around the camera focus, planted by the height texture ---- */
-function makeGrass(scene) {
+function makeGrass(scene, light) {
   const layer = (S, n, blades, seg, hgt, wid, d0, d1, seed, key) => {
     const r = mulberry(seed), P = [], T = [], I = [];
     for (let b = 0; b < blades; b++) {
@@ -218,7 +218,7 @@ function makeGrass(scene) {
         transformed=q+vec3(gp.x,gT.r-.03,gp.y); if(keep<.02) transformed=vec3(0.,-999.,0.); vT=aT.x; vRn=aO.w;`,
       pars: 'varying float vT; varying float vRn;', nfrag: 'normal=normalize(vNormal); { vec3 vd=normalize(vViewPosition); normal=normalize(normal+vd*max(0.,.3-dot(normal,vd))); }',
       frag: 'vec3 gc=grassColor(vWP.xz); diffuseColor.rgb=gc*mix(.45,1.55,vT)*(.85+.3*vRn); diffuseColor.rgb+=vec3(.07,.05,.0)*vT*vT*vRn; if(fract(vRn*7.)>.93&&vT>.72){ float fp=texture2D(uNoise,vWP.xz*.021+.6).r; if(fp>.52) diffuseColor.rgb=vRn>.6?vec3(.92,.88,.80):vRn>.3?vec3(.95,.62,.08):vec3(.80,.22,.42); }',
-    })); m.frustumCulled = false; m.receiveShadow = true; m.userData.n = n; scene.add(m); return m;
+    })); m.frustumCulled = false; m.receiveShadow = true; m.userData.n = n; m.name = 'grass'; scene.add(m); return m;
   };
-  return [layer(46, 34000, 5, 3, .36, .021, 34, 56, 1, 'n'), layer(120, 42000, 6, 1, .46, .042, 90, 125, 2, 'f')];
+  return [layer(46, 34000, 5, light ? 2 : 3, .36, .021, 34, 56, 1, 'n'), layer(120, 42000, 6, 1, .46, .042, 90, 125, 2, 'f')];
 }
