@@ -1,6 +1,6 @@
 /* ===== Things to pick up: flint, hammer stones, sticks, reeds, berries, tubers, seaweed ===== */
 const KIND = {
-  flint: { name: 'Flint', t: 1.0, give: 1, col: '#5b6b7a' }, stone: { name: 'Hammer stone', t: 1.0, give: 1, col: '#a39a8c' }, stick: { name: 'Stick', t: .9, give: 1, col: '#a5743f' }, reed: { name: 'Reeds', t: 1.5, give: 3, again: 70, col: '#a9b85a' },
+  flint: { name: 'Flint', t: 1.0, give: 1, col: '#5b6b7a' }, stone: { name: 'Hammer stone', t: 1.0, give: 1, col: '#a39a8c' }, stick: { name: 'Sticks', t: .9, give: 1, col: '#a5743f' }, reed: { name: 'Reeds', t: 1.5, give: 3, again: 70, col: '#a9b85a' },
   mud: { name: 'Mud', t: 1.7, give: 3, again: 45, col: '#6b4a33' }, grass: { name: 'Dry grass', t: 1.4, give: 4, again: 55, col: '#cdb35c' }, milk: { name: 'Milk', col: '#f3ead6', food: 1 }, meat: { name: 'Meat', col: '#a8402c', food: 1 },
   grub: { name: 'Grubs', col: '#e6d3a3' }, bone: { name: 'Bones', col: '#efe8d6' }, fish: { name: 'Small fish', col: '#a9c3c4', food: 1 }, midfish: { name: 'Fish', col: '#7fa8b0', food: 1 }, bigfish: { name: 'Big fish', col: '#4d7f8c', food: 1 },
   berry: { name: 'Berries', t: 1.9, give: 3, again: 120, col: '#c2304a', food: 1 }, tuber: { name: 'Tubers', t: 2.5, give: 1, again: 200, col: '#b98552', food: 1 }, seaweed: { name: 'Seaweed', t: 1.6, give: 2, again: 90, col: '#3f8a5a', food: 1 },

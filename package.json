@@ -1,6 +1,6 @@
 {
   "name": "tribalisland",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "private": true,
   "description": "Tribal Island: a 3D tribal simulation game for the browser",
   "scripts": { "build": "python3 tools/build.py" },
