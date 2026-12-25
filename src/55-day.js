@@ -1,7 +1,7 @@
 /* ===== The turning of the day: a clock that drives the sun, two moons, the sky, all the light, and what comes out at night =====
-   One day lasts one hour of real time, so an hour on the island lasts two and a half minutes (HOUR, in seconds). The island lies near the equator and the world does
+   One day lasts twelve minutes of real time, so an hour on the island lasts half a minute (HOUR, in seconds). Hunger, thirst, pig feed and the stork's appetite are set so that they keep the pace of a real minute, not of the short day. The island lies near the equator and the world does
    not tilt, so every day is alike: sunrise in the east (+X) at six, noon overhead, sunset at six. */
-const HOUR = 150, LAT = 14 * Math.PI / 180, WAKE = 6.25;
+const HOUR = 30, LAT = 14 * Math.PI / 180, WAKE = 6.25;
 const sunAt = h => { const a = (h - 6) / 12 * Math.PI; return V3(Math.cos(a), Math.sin(a) * Math.cos(LAT), Math.sin(a) * Math.sin(LAT)); };
 /* by height of the sun: horizon, zenith, tint for things that carry their own colour, sky fill, ground fill, fill strength, bounce, exposure */
 const SKYKEY = [
@@ -33,7 +33,7 @@ class Day {
     const key = day ? d : moon.clone(); key.y = Math.max(key.y, .1); SUN.copy(key.normalize()); const p = day ? sstep(0, .17, s) : sstep(.03, .26, -s);
     if (day) { this.sun.color.lerpColors(LOW_SUN, HIGH_SUN, sstep(.04, .5, s)); this.sun.intensity = 4.3 * p; SUN_COLOR.copy(this.sun.color).multiplyScalar(p); } else { this.sun.color.copy(MOONLIGHT); this.sun.intensity = 1.7 * p; SUN_COLOR.copy(MOONLIGHT).multiplyScalar(.16 * p); }
     WORLDNOW.dark = sstep(.05, -.2, s); U.uStar.value = sstep(-.03, -.26, s); this.scene.fog.color.copy(HORIZON);
-    if (force || Math.abs(q - this.envH) > (Math.abs(s) < .5 ? .1 : .4)) { this.envH = q; this.scene.environment = this.env(); }
+    /* the reflections are the costly part: never more than one in two seconds, however fast the sun runs */ const now = performance.now(); if (force || Math.abs(q - this.envH) > (Math.abs(s) < .5 ? .1 : .4) && now - (this.envT || 0) > 2000) { this.envT = now; this.envH = q; this.scene.environment = this.env(); }
   }
 }
 

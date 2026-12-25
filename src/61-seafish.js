@@ -6,6 +6,18 @@ function fishLoft(G, R, sides, col) {
   for (let i = 0; i < R.length - 1; i++) for (let k = 0; k < sides; k++) { const A = b + i * sides + k, B = b + i * sides + (k + 1) % sides; G.i.push(A, B, A + sides, B, B + sides, A + sides); }
 }
 const eyes = (G, x, y, z, r) => { for (const e of [-1, 1]) { G.add(new THREE.SphereGeometry(r, 8, 6), new THREE.Matrix4().setPosition(e * x, y, z), RGB(.75, .62, .28), 0, 1); G.add(new THREE.SphereGeometry(r * .62, 8, 6), new THREE.Matrix4().setPosition(e * (x + r * .55), y, z + r * .12), RGB(.006, .006, .006), 0, 1); } };
+/* Rocks that stand in the water, each measured where it meets the surface. Nothing swims or sails through them */
+const REEF = [];
+function findReef(stones) {
+  REEF.length = 0; const G = [1, 2, 3, 4, 5, 6].map(s => rockGeo(s * 13, 3).attributes.position), v = V3(), M = new THREE.Matrix4();
+  stones.v.forEach((q, k) => { for (const it of q.items) { const x = it.m[12], z = it.m[14]; let wet = false; for (let i = 0; i < 9 && !wet; i++) wet = waterDepth(x + (i ? Math.cos(i * .785) * 3 : 0), z + (i ? Math.sin(i * .785) * 3 : 0)) > .15; if (!wet) continue; const w = waterAt(x, z), L = w > .5 ? w : 0, P = G[k]; M.fromArray(it.m); let r = 0, top = -99, sx = 0, sz = 0, n = 0; const rim = []; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); if (v.y > top) top = v.y; if (v.y > L - .5) { rim.push(v.x, v.z); sx += v.x; sz += v.z; n++; } } if (top < L - .15 || !n) continue; const cx = sx / n, cz = sz / n; for (let i = 0; i < rim.length; i += 2) r = Math.max(r, Math.hypot(rim[i] - cx, rim[i + 1] - cz)); if (r > .25) REEF.push({ x: cx, z: cz, r, L }); } });
+}
+/* the rock that something of size m would touch here, if any */
+const rockAt = (x, z, m = 0) => { for (const c of REEF) { const dx = x - c.x, dz = z - c.z, R = c.r + m; if (dx * dx + dz * dz < R * R) return c; } return null; };
+/* moves p out of the rocks to their edge; true if it had to */
+function offRocks(p, m) { let hit = null; for (let k = 0; k < 4; k++) { const c = rockAt(p.x, p.z, m); if (!c) break; const dx = p.x - c.x, dz = p.z - c.z, l = Math.hypot(dx, dz) || .01, R = c.r + m + .01; p.x = c.x + dx / l * R; p.z = c.z + dz / l * R; hit = c; } return hit; }
+/* is the way from a to b free of rocks? */
+const openWater = (ax, az, bx, bz, m = .3) => { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || .01; for (const c of REEF) { const t = clamp(((c.x - ax) * dx + (c.z - az) * dz) / (L * L), 0, 1); if (Math.hypot(ax + dx * t - c.x, az + dz * t - c.z) < c.r + m) return false; } return true; };
 const SEAFISH = {
   grouper(part, spots = 1) {
     const G = new Geo(), r = mulberry(31), skin = (i, u) => RGB(.34, .25, .14).lerp(RGB(.46, .38, .26), sstep(.1, -.9, u)).lerp(RGB(.10, .07, .045), r() < .34 * spots ? .75 : r() * .25);

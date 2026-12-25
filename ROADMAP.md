@@ -19,14 +19,14 @@
 ## The world
 
 - Similar to Earth, but not Earth: the game is free to invent creatures, plants and skies. First signs of it are the second moon and the drifters, glowing bells that rise off the pond after dark.
-- One day lasts one hour of real time, so an hour on the island is two and a half minutes (HOUR in 55-day.js; it was two hours before 0.16.1, and may be made longer again for long voyages). The island is near the equator and the world has no tilt, so the sun takes the same path every day and a sundial stays true.
-- The village eats: about three meals a day per person, from the store.
+- One day lasts twelve minutes of real time, so an hour on the island is half a minute (HOUR in 55-day.js, and resting skips a night in five seconds; it was an hour a day before 0.21.0). Hunger, thirst, pig feed and the stork's appetite keep the pace of real minutes, so a short day does not mean more chores. The island is near the equator and the world has no tilt, so the sun takes the same path every day and a sundial stays true.
+- The village eats: about one good meal a day per person, from the store.
 - Ideas for later: more night creatures, tame drifters as lanterns, water in fired pots, a torch, telling the hour at night by the moons.
 - Glowbells open only at night. Peng digs them up and plants them as lasting light. More things to do at night are to come.
 
 ## Expeditions
 
-- The day is one hour for now, which makes testing easier. Long days suit trips far from camp and voyages by boat to other islands, and resting skips the night.
+- The day is twelve minutes. Long days suit trips far from camp and voyages by boat to other islands, and resting skips the night.
 - To solve before the first long trip: resting only works at the home fire, and people away from camp eat only what they carry.
 
 ## Open world
@@ -67,6 +67,8 @@
 - Hero builds a raft on the beach (`src/63-raft.js`). Kai paddles it anywhere around the island and fishes from it with a line, a spear or a net.
 - Tuna travel in one school that leaps and moves along the coast. Groupers live off the raft in any deep water. The goliath grouper takes only a whole catfish on a bone hook.
 - A shark comes for what fights on the line. Hauling holds the fish still for it; letting go lets the fish dodge. It takes pieces out of the giant rather than all of it.
+- A heavy fish pulls the raft: the bow swings to the line and the giant drags it tens of meters. Towing tires the fish.
+- Rocks standing in water are measured where they meet the surface (`findReef` in `src/61-seafish.js`). Fish, sharks, the school and the raft all go round them.
 - The catch stays on deck until somebody carries it home.
 - Ideas: passengers, a sail, weather and waves, a dugout canoe made with the axe, other islands beyond the edge.
 

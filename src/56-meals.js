@@ -1,5 +1,5 @@
-/* ===== Everyone eats: about three meals a day, from the store when they are at camp ===== */
-const HUNGER = 6, MEALTIME = 65, HUNGRY = 35, SIPS = 4, PACK = 8; // points of 100 lost each hour, when they sit down to eat, and when it starts to hurt
+/* ===== Everyone eats: about one good meal a day, from the store when they are at camp ===== */
+const HUNGER = 1.2, THIRST = 2, MEALTIME = 65, HUNGRY = 35, SIPS = 4, PACK = 8; // points of 100 lost each hour, when they sit down to eat, and when it starts to hurt
 class Meals {
   constructor(o) { Object.assign(this, o); this.warn = new Map(); this.dry = new Map(); }
   get need() { return (this.members().length + (this.kids?.() || 0)) * HUNGER * 24; }
@@ -16,7 +16,7 @@ class Meals {
   fresh(p) { return Math.hypot(p.x - POND.x, p.z - POND.z) < POND.r + 3.5 || nearestOn(CREEK, p.x, p.z).d < 5; }
   /* thirst: water is free at camp, the creek and the pond. A canteen carries four drinks */
   drink(u, i, near, dt, slow) {
-    u.wet = Math.max(0, (u.wet ?? 100) - dt / HOUR * 10 * slow); const has = i < (this.tools.canteen || 0), w = this.dry.get(u) || 0; if (!has) u.sip = 0;
+    u.wet = Math.max(0, (u.wet ?? 100) - dt / HOUR * THIRST * slow); const has = i < (this.tools.canteen || 0), w = this.dry.get(u) || 0; if (!has) u.sip = 0;
     if ((near || this.fresh(u.pos)) && (u.wet < 92 || has && u.sip < SIPS)) { u.wet = 100; if (has) u.sip = SIPS; this.dry.delete(u); return; }
     if (u.wet <= 45 && u.sip > 0) { u.sip--; u.wet = Math.min(100, u.wet + 50); this.say(`${this.name(u)} drinks from the canteen. ${u.sip ? u.sip + (u.sip > 1 ? ' drinks' : ' drink') + ' left.' : 'It is empty now.'}`); return; }
     const lv = u.wet <= 0 ? 2 : u.wet <= 25 ? 1 : 0; if (lv > w) { this.dry.set(u, lv); this.say(this.name(u) + (lv > 1 ? ' can’t run any more without water' : ' is thirsty. Find the creek or the pond.')); } else if (!lv && w) this.dry.delete(u);
