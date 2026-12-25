@@ -23,7 +23,7 @@ class LostChild {
   carried() { const H = this.hero; if (H.deck != null) return null; if (this.lit > 0) return [H.pos.x, H.pos.z, TORCH.r * (this.lit < TORCH.low ? .55 + .45 * this.lit / TORCH.low : 1)]; return this.shining ? [H.pos.x, H.pos.z, CHARM] : null; }
   /* the charm shines by itself at night. Whoever sneaks covers it with a hand */
   get shining() { return !!this.tools.charm && this.lit <= 0 && !this.hero.sneak && this.dark && this.hero.hp > 0; }
-  get fire() { return this.camp.within(this.hero.pos, 4.6) || this.tents().some(f => Math.hypot(f[0] - this.hero.pos.x, f[1] - this.hero.pos.z) < 4.6); }
+  get fire() { return !this.camp.cold && this.camp.within(this.hero.pos, 4.6) || this.tents().some(f => Math.hypot(f[0] - this.hero.pos.x, f[1] - this.hero.pos.z) < 4.6); }
   get canLight() { return !!this.tools.torch && this.lit <= 0 && this.dark && this.fire && !this.hero.carry && this.hero.deck == null; }
   light() { if (this.lit > 0) { this.lit = 0; this.say('Hero puts the torch out'); this.dirty(); return; } if (!this.tools.torch) return; if (!this.fire) { this.say('A torch has to be lit at a fire'); return; } this.lit = TORCH.burn; this.warned = false; this.sound(.4); this.say('The torch is burning. It lasts for a while, and any fire makes it new again.'); this.dirty(); }
   label() { return this.on && this.canLight ? 'Light the torch' : ''; }
@@ -57,7 +57,7 @@ class LostChild {
   update(dt, t) {
     this.t = t; this.flame(dt, t); if (dt <= 0) return; const D = this.day, H = this.hero, S = this.on; if (!this.booted) { this.booted = true; this.load(); }
     if (!S) { if (this.leaves != null && D.h > this.leaves) { this.leaves = null; this.gu.root.visible = false; if (this.child?.S.k === 'keeper') this.child = null; this.say('A canoe came at dawn. The Keepers have taken Niko home.'); } if (this.after(dt)) return; if (this.ready() && this.dusk && D.n >= this.s.next && D.asleep == null && !D.bed && H.deck == null && tileAt(H.pos.x, H.pos.z) === HOME && !this.hunt.threat && !this.hunt.blocksFire && !this.hunt.duel.on && (this.try = (this.try || 0) - dt) < 0) { this.try = 3; this.begin(); } return; }
-    this.fetchChild(); const C = this.child, u = C.u, hour = D.hour; if (H.hp <= 0 && !this.lose) { this.lose = 1.2; } if (this.lose > 0 && (this.lose -= dt) <= 0) { this.lose = 0; this.fail(S.found ? `${S.name} ran for help, and the tribe brought you both home.` : `The tribe went out with torches and found you, and ${S.name} too.`); return; }
+    this.fetchChild(); const C = this.child, u = C.u, hour = D.hour; if (H.hp <= 0 && !this.lose) { this.lose = 1.2; } if (this.lose > 0 && (this.lose -= dt) <= 0) { this.lose = 0; if (this.grim?.()) { this.fail(`${S.name} ran home alone through the dark.`); return; } this.fail(S.found ? `${S.name} ran for help, and the tribe brought you both home.` : `The tribe went out with torches and found you, and ${S.name} too.`); return; }
     if (hour > 5.6 && hour < 18) { this.fail(`At first light ${S.name} walked home alone, cold and frightened. The next one may need you more.`); return; }
     const Q = this.marks, d = u ? Math.hypot(u.pos.x - H.pos.x, u.pos.z - H.pos.z) : 1e9; this.shimmer(dt, t);
     if (!S.found) {

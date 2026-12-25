@@ -5,7 +5,9 @@ class Tribe {
     Object.assign(this, { name, news, hello, thanks, others, from });
     Object.assign(this, { hero, camp, hunt, rts, say, banner }); this.u = new HeroController(model, 0, 0); this.u.main = false; this.u.run = false; model.root.visible = false; this.state = 'none'; this.mode = 'camp'; this.tm = 0; this.re = 0; this.dirty = true; this.ring = new GroundRing(scene, '#ffc861', .62, .74, 40);
   }
-  get here() { return this.state !== 'none'; }
+  get here() { return this.state !== 'none' && this.state !== 'dead'; }
+  /* in survival nobody comes back */
+  perish() { this.state = 'dead'; this.mode = 'camp'; this.u.stop(); this.u.h.root.visible = false; this.ring.m.visible = false; this.dirty = true; }
   get joined() { return this.state === 'joined'; }
   get visiting() { return ['coming', 'waiting', 'meet', 'walk', 'eat'].includes(this.state); }
   get dist() { return Math.hypot(this.u.pos.x - this.hero.pos.x, this.u.pos.z - this.hero.pos.z); }

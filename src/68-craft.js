@@ -65,7 +65,7 @@ class Bench {
     /* the only limits are what lies in the store and, for buildings, the land. Work begun on a blade has to be finished first, and clay needs Peng's hands */
     const P = this.tools.pending, T = this.tools, S = this.stock, V = this.village, own = k => (T.spare?.[k] || 0) + (RECIPE[k].gear || k === 'knife' || k === 'axe' ? T[RECIPE[k].gear || k] ? 1 : 0 : T.carry === k ? 1 : 0);
     for (const k of ['knife', 'axe']) { const r = RECIPE[k], pend = P?.kind === k; card(k, r.name, r.note, pend ? r.bind : r.need, own(k), pend ? !this.has(r.bind) : !!P || !this.has(r.need), pend ? 'The blade is ready to be bound to its handle' : P ? 'Finish the other blade first' : ''); }
-    for (const k in BUILD) { const r = BUILD[k], n = V.all(k).length, w = Object.values(V.sites).some(q => q.k === k && q.p < 1); card(k, r.name, r.note, r.need, n, !this.has(r.need), w ? 'One is being built' : ''); }
+    for (const k in BUILD) { if (k === 'grave') continue; const r = BUILD[k], n = V.all(k).length, w = Object.values(V.sites).some(q => q.k === k && q.p < 1); card(k, r.name, r.note, r.need, n, !this.has(r.need), w ? 'One is being built' : ''); }
     if (T.peng) card('pot', RECIPE.pot.name, RECIPE.pot.note, RECIPE.pot.need, (T.pots || []).length, !this.has(RECIPE.pot.need));
     { const r = RECIPE.sling; card('sling', r.name, r.note, r.need, own('sling'), !this.has(r.need)); }
     for (const k of ['line', 'hook', 'fspear', 'net']) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, k === 'hook' ? T.hooks : own(k), !this.has(r.need)); }

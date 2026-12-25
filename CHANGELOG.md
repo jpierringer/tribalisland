@@ -1,5 +1,15 @@
 # What's new
 
+## 0.36.0 | Dec 25 | Survival
+- Every quest now earns hero points, also for what you have already done. 100 points open a harder way to play: Settings, Survival mode.
+- In survival anyone can die, and nobody comes back. Hunger, thirst, bad food, boars and the Night Stalker all kill. Children are always spared.
+- The dead are laid by the fire. Build a grave, and the whole tribe comes to say goodbye. Until then grief slows the work.
+- What Peng, Kai or Nalu know dies with them, unless somebody learned it from them in time.
+- If Hero dies, you choose who leads the tribe from then on.
+- The fires burn wood. When the sticks run out, the dark comes closer.
+- Strangers ask to join you. Those who go hungry or feel forgotten may steal from you and leave in the night.
+- There are no lessons in survival, only what happens. Your story is kept, and you can go back and forth.
+
 ## 0.35.0 | Dec 25 | The Lost Child
 - One evening a child does not come home. Follow the shining footprints into the dark and bring them back.
 - Make a torch and light it at a fire. It keeps the Night Stalker away until it burns down.

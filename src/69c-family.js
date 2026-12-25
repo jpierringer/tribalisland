@@ -25,7 +25,7 @@ class Family {
   load(d) { if (!d) return; this.wed = d.wed || 0; this.homeId = d.home; this.hope = d.hope || 0; this.due = d.due || 0; this.pause = d.pause || 0; this.old = !d.term; for (const [name, g, born, fed, of] of d.kids || []) this.add({ name, girl: !!g, born, fed, of }); }
   reset() { for (const k of this.kids) k.h && this.scene.remove(k.h.root); this.kids = []; this.wed = this.hope = this.due = this.pause = 0; this.show(0); this.homeId = this.open = this.scene2 = null; this.baby.visible = false; this.tribe.line = ''; }
   /* ---- the question ---- */
-  get canAsk() { return this.tribe.joined && !this.wed && !this.scene2 && this.village.done('hut') && !this.hero.lock && !this.hero.carry && !this.tribe.u.carry && !this.hunt.threat && !this.hunt.blocksFire && this.tribe.dist < 25 && !this.busy(); }
+  get canAsk() { return !this.over?.() && this.tribe.joined && !this.wed && !this.scene2 && this.village.done('hut') && !this.hero.lock && !this.hero.carry && !this.tribe.u.carry && !this.hunt.threat && !this.hunt.blocksFire && this.tribe.dist < 25 && !this.busy(); }
   ask() { if (!this.canAsk) return; const u = this.tribe.u, h = this.hero, d = this.tribe.dist || 1; this.tribe.rise(); this.village.stop(u); this.village.stop(h); u.stop(); this.free(); this.tribe.mode = 'stay'; h.sneak = false; if (d > 1.7) h.goTo(u.pos.x + (h.pos.x - u.pos.x) / d * 1.35, u.pos.z + (h.pos.z - u.pos.z) / d * 1.35); this.scene2 = { ph: 'walk', t: 0 }; this.rts.follow = true; this.rts.td = Math.min(this.rts.td, 7); this.dirty(); }
   play(dt) {
     const S = this.scene2, h = this.hero, u = this.tribe.u; if (!S) return; S.t += dt; const end = () => { h.work = 0; h.lock = u.lock = false; h.pose = u.pose = null; this.tribe.line = ''; this.tribe.mode = 'camp'; this.tribe.tm = 0; this.scene2 = null; this.dirty(); };
@@ -39,7 +39,7 @@ class Family {
   /* ---- children ---- */
   get own() { return this.kids.filter(k => !k.of); }
   /* the first comes soon after the wedding, the next when the youngest is three. After the third, only if they ask for one */
-  get hoping() { if (this.pause || this.due || !this.wed) return false; if (this.hope) return true; const L = this.own; return L.length < BROOD && L.every(k => this.age(k) >= 3); }
+  get hoping() { if (this.over?.() || this.pause || this.due || !this.wed) return false; if (this.hope) return true; const L = this.own; return L.length < BROOD && L.every(k => this.age(k) >= 3); }
   get ripe() { return this.hoping && (this.hope ? this.day.h > this.hope : this.own.length > 0 || this.day.h - this.wed > FIRST); }
   /* her belly grows a little every few hours */
   show(k) { k = Math.round(k * 24) / 24; if (k === this.big) return; this.big = k; expect(this.tribe.u.h, k); }

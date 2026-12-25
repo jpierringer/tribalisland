@@ -54,7 +54,7 @@ class Stalker extends Walker {
   get night() { const h = this.day.hour; return h > 20.2 || h < 5.3; }
   get s() { return this.tools.night ??= { next: this.day.n + 1, kills: 0, met: 0 }; }
   /* ---- the light ---- */
-  light(x, z) { const T = this.carried?.(); if (T && Math.hypot(T[0] - x, T[1] - z) < T[2]) return T; for (const f of this.camp.hearths) { const d = Math.hypot(f.at[0] - x, f.at[1] - z); if (d < 16) return [f.at[0], f.at[1], 16]; } for (const f of this.tents()) if (Math.hypot(f[0] - x, f[1] - z) < 10) return [f[0], f[1], 10]; if (this.glow.open) { const n = this.glow.at(x, z, 6); if (n) return [n.x, n.z, 6]; } if (this.night) for (const o of this.drift.L) if (o.up > .4 && Math.hypot(o.x - x, o.z - z) < 5) return [o.x, o.z, 5]; return null; }
+  light(x, z) { const T = this.carried?.(); if (T && Math.hypot(T[0] - x, T[1] - z) < T[2]) return T; for (const f of this.camp.cold ? [] : this.camp.hearths) { const d = Math.hypot(f.at[0] - x, f.at[1] - z); if (d < 16) return [f.at[0], f.at[1], 16]; } for (const f of this.tents()) if (Math.hypot(f[0] - x, f[1] - z) < 10) return [f[0], f[1], 10]; if (this.glow.open) { const n = this.glow.at(x, z, 6); if (n) return [n.x, n.z, 6]; } if (this.night) for (const o of this.drift.L) if (o.up > .4 && Math.hypot(o.x - x, o.z - z) < 5) return [o.x, o.z, 5]; return null; }
   lit(p) { return !!this.light(p.x, p.z); }
   /* ---- coming and going ---- */
   place(x, z) { this.build(); this.pos.set(x, heightAt(x, z), z); this.den = [x, z]; this.hp = this.full; this.fall = 0; this.path = []; this.speed = 0; this.go(this.night ? 'prowl' : 'sleep'); this.root.visible = true; this.broke = false; this.vic = null; this.calm = 0; this.stunned = 0; this.hurtOnce = false; this.plan = null; }
