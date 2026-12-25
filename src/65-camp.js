@@ -71,6 +71,11 @@ class CampQuest {
     if (saved && !isNaN(saved[0]) && !fireProblem(saved[0], saved[1])) { this.found(saved[0], saved[1]); this.fire.lit = 1; }
   }
   get busy() { return this.state === 'placing'; }
+  /* every fire that burns: the first one, and those built later (`more`). `near` gives the one closest to somebody */
+  get hearths() { return this.home ? [{ id: '', at: this.home, fire: this.fire }, ...(this.more?.() || [])] : []; }
+  close(p) { let b = null; for (const f of this.hearths) { const d = Math.hypot(p.x - f.at[0], p.z - f.at[1]); if (!b || d < b.d) b = { ...f, d }; } return b; }
+  near(p) { return this.close(p)?.at || this.home; }
+  within(p, r) { const f = this.close(p); return !!f && f.d < r; }
   found(x, z) { this.home = [x, z]; this.fire.at(x, z); this.fire.progress(1); this.solid = { x, z, r: .72 }; setSolid(this.solid, true); this.flora.clear(x, z, 2.4); this.state = 'done'; this.p = 1; this.dirty = true; }
   reset() { if (this.solid) setSolid(this.solid, false); this.solid = null; this.home = null; this.p = 0; this.fire.lit = 0; this.fire.g.visible = false; this.fire.ghost.visible = false; U.uCamp.value.z = 0; this.state = 'seek'; this.dirty = true; }
   begin() {
@@ -81,7 +86,7 @@ class CampQuest {
   cancel() {
     if (this.state === 'placing') this.state = this.back; else if (this.state === 'walking' || this.state === 'building') { this.hero.stop(); this.hero.work = 0; if (this.solid) { setSolid(this.solid, false); this.solid = null; } this.p = 0; this.fire.g.visible = false; U.uCamp.value.z = 0; this.state = 'ready'; if (this.home) { this.found(...this.home); } this.say('Stopped building'); } this.fire.ghost.visible = false; this.dirty = true;
   }
-  aim(g) { this.cur = g && { x: g.x, z: g.z, why: fireProblem(g.x, g.z) }; }
+  aim(g) { this.cur = g && { x: g.x, z: g.z, why: fireProblem(g.x, g.z) || (this.hearths.slice(1).some(f => Math.hypot(f.at[0] - g.x, f.at[1] - g.z) < 16) ? 'Too close to the other fire' : '') }; }
   place(g) {
     this.aim(g); if (!this.cur) return; const { x, z, why } = this.cur; if (why) { this.say(why); return; }
     // stand on the near side so the hero faces the fire with the falls behind it

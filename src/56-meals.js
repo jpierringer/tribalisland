@@ -22,9 +22,9 @@ class Meals {
     const lv = u.wet <= 0 ? 2 : u.wet <= 25 ? 1 : 0; if (lv > w) { this.dry.set(u, lv); this.say(this.name(u) + (lv > 1 ? ' can’t run any more without water' : ' is thirsty. Find the creek or the pond.')); } else if (!lv && w) this.dry.delete(u);
   }
   update(dt, slow = 1) {
-    if (!this.on()) return; const c = this.camp.home, who = [], sum = {};
+    if (!this.on()) return; const who = [], sum = {};
     this.members().forEach((u, i) => {
-      const w = this.warn.get(u) || 0, near = Math.hypot(u.pos.x - c[0], u.pos.z - c[1]) < 14; u.fed ??= 75; u.fed = Math.max(0, u.fed - dt / HOUR * HUNGER * slow * (slow < 1 && near && this.tools.rug ? .4 : 1)); this.drink(u, i, near, dt, slow); u.noRun = u.fed <= 0 || u.wet <= 0 || this.tools.carry === 'basket' && this.gather(u).expert;
+      const w = this.warn.get(u) || 0, near = this.camp.within(u.pos, 14); u.fed ??= 75; u.fed = Math.max(0, u.fed - dt / HOUR * HUNGER * slow * (slow < 1 && near && this.tools.rug ? .4 : 1)); this.drink(u, i, near, dt, slow); u.noRun = u.fed <= 0 || u.wet <= 0 || this.tools.carry === 'basket' && this.gather(u).expert;
       if (u.fed <= (near ? MEALTIME : 55) && !this.busy(u)) { const a = near && this.serve(u) || this.trail(u); if (a) { who.push(this.name(u)); for (const k in a) sum[k] = (sum[k] || 0) + a[k]; this.warn.delete(u); return; } }
       const lv = u.fed <= 0 ? 2 : u.fed <= HUNGRY ? 1 : 0; if (lv > w) { this.warn.set(u, lv); this.say(this.name(u) + (lv > 1 ? ' is starving and can’t run any more' : near ? ' is hungry, and the store is empty' : ' is hungry, with nothing packed to eat')); } else if (!lv && w) this.warn.delete(u);
     });

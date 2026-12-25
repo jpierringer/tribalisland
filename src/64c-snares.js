@@ -21,7 +21,7 @@ class Snares {
   /* how good a place is: 1 on a path, nothing six steps away */
   quality(x, z) { let b = 1e9; for (const R of this.runs) if (Math.hypot(R.c[0] - x, R.c[1] - z) < 40) for (const p of R.L) b = Math.min(b, (p[0] - x) ** 2 + (p[1] - z) ** 2); return sstep(5, .7, Math.sqrt(b)); }
   run(q) { return this.runs.map((R, i) => [Math.hypot(R.c[0] - q.x, R.c[1] - q.z), i]).sort((a, b) => a[0] - b[0])[0]?.[1] ?? 0; }
-  problem(x, z) { if (tileAt(x, z) !== HOME || waterDepth(x, z) > -.1) return 'Too wet here'; if (!walkable(x, z)) return 'Something is in the way'; if (Math.hypot(x - this.camp.home[0], z - this.camp.home[1]) < 12) return 'Nothing wild comes this close to the fire'; if (this.list.some(q => Math.hypot(q.x - x, q.z - z) < 1.6)) return 'Too close to the other snare'; return ''; }
+  problem(x, z) { if (tileAt(x, z) !== HOME || waterDepth(x, z) > -.1) return 'Too wet here'; if (!walkable(x, z)) return 'Something is in the way'; if (this.camp.within({ x, z }, 12)) return 'Nothing wild comes this close to the fire'; if (this.list.some(q => Math.hypot(q.x - x, q.z - z) < 1.6)) return 'Too close to the other snare'; return ''; }
   get lack() { return Object.keys(SNARE).filter(k => this.have(k) < SNARE[k]); }
   start() { if (this.placing) { this.stop(); return; } if (this.lack.length) { this.say(`A snare takes ${SNARE.stick} sticks and ${SNARE.reed} reeds`); return; } this.placing = true; this.say('Hang it over fresh tracks. The greener the ring, the better the spot.'); this.dirty(); }
   stop() { this.placing = false; this.ghost.visible = false; this.spotRing.m.visible = false; this.dirty(); }

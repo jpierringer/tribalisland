@@ -60,7 +60,7 @@ class Family {
     this.show(this.due ? sstep(.08, 1, 1 - (this.due - now) / TERM) : 0); if (this.due && !this.late && this.due - now < 24) { this.late = true; this.say('Peng’s baby will be here within a day'); }
     if (this.due && now >= this.due && this.day.asleep == null && !this.hunt.threat) this.born();
     const small = this.kids.find(k => this.age(k) < 1 && !k.of); this.baby.visible = !!small; if (small) { const f = this.tools.carry === 'basket'; this.baby.position.set(0, .02, f ? .19 : -.185); this.baby.rotation.set(f ? .12 : -.12, f ? Math.PI : 0, 0); }
-    const night = H >= 19.3 || H < 6.2, c = this.camp.home;
+    const night = H >= 19.3 || H < 6.2, c = this.home ? this.camp.near(this.home) : this.camp.home;
     for (const k of this.kids) {
       const a = this.age(k); k.fed = Math.max(0, k.fed - hours * HUNGER * (this.day.asleep != null ? .3 : 1) * (.25 + .75 * Math.min(1, a / GROWN))); if (k.fed <= MEALTIME && a >= 1) { if (this.meals.serve(k)) { k.told = false; this.dirty(); } else if (k.fed < HUNGRY && !k.told) { k.told = true; this.say(k.name + ' is hungry, and the store is empty'); } } if (a < 1) { k.fed = 80; continue; }
       if (!k.h) { if (!k.making) { this.body(k); if (now - k.born < YEAR * 1.5) this.say(`${k.name} is one year old and takes the first steps`); } continue; }
@@ -76,8 +76,8 @@ class Family {
     k.wait -= dt; if (k.chase) { k.ct -= dt; const o = k.chase.u; if (!o || k.ct < 0 || k.chase.in) { k.chase = null; u.stop(); } else if ((k.re = (k.re || 0) - dt) < 0) { k.re = .6; u.goTo(o.pos.x, o.pos.z); if (Math.hypot(o.pos.x - u.pos.x, o.pos.z - u.pos.z) < 1) { const r = k.chase; k.chase = null; k.wait = 2; if (Math.random() < .7) { r.chase = k; r.ct = 7; r.wait = 9; } } } return; }
     if (u.path.length) return; if (k.sit) { this.tribe.face(u, { x: c[0], z: c[1] }, dt); if (Math.hypot(u.pos.x - c[0], u.pos.z - c[1]) < 3.4) { u.pose = 'sit'; u.lock = true; } if (k.wait > 0) return; k.sit = false; u.pose = null; u.lock = false; k.wait = .5; return; } if (k.wait > 0) return; u.pose = null;
     const r = Math.random(), mate = this.kids.filter(o => o !== k && o.u && !o.in && !o.sit && !o.chase); k.wait = 2 + Math.random() * 5; u.run = a > 2.5 && Math.random() < .6;
-    if (mate.length && r < .3) { k.chase = mate[Math.random() * mate.length | 0]; k.ct = 9; u.run = true; } else if (r < .48) { k.sit = true; k.wait = 12 + Math.random() * 12; u.goTo(...this.tribe.spotNear(1.8, 2.6, u.pos)); }
-    else { const p = r < .68 ? [this.tribe.u, this.hero].find(v => Math.hypot(v.pos.x - c[0], v.pos.z - c[1]) < 16) : null; if (p) { u.goTo(p.pos.x + Math.random() * 2 - 1, p.pos.z + Math.random() * 2 - 1); if (Math.hypot(p.pos.x - u.pos.x, p.pos.z - u.pos.z) < 3) { u.pose = 'wave'; k.wait = 1.8; } } else u.goTo(...this.tribe.spotNear(3, 11)); }
+    if (mate.length && r < .3) { k.chase = mate[Math.random() * mate.length | 0]; k.ct = 9; u.run = true; } else if (r < .48) { k.sit = true; k.wait = 12 + Math.random() * 12; u.goTo(...this.tribe.spotNear(1.8, 2.6, u.pos, c)); }
+    else { const p = r < .68 ? [this.tribe.u, this.hero].find(v => Math.hypot(v.pos.x - c[0], v.pos.z - c[1]) < 16) : null; if (p) { u.goTo(p.pos.x + Math.random() * 2 - 1, p.pos.z + Math.random() * 2 - 1); if (Math.hypot(p.pos.x - u.pos.x, p.pos.z - u.pos.z) < 3) { u.pose = 'wave'; k.wait = 1.8; } } else u.goTo(...this.tribe.spotNear(3, 11, null, c)); }
   }
   hit(o, d) { for (const k of this.kids) if (k.u && !k.in) { const v = k.u.pos.clone().add(V3(0, .5 * k.s, 0)).sub(o); if (v.sub(d.clone().multiplyScalar(v.dot(d))).length() < .5 + this.rts.d * .006) return k; } return null; }
   /* ---- the cards ---- */

@@ -1,5 +1,11 @@
 # What's new
 
+## 0.33.0 | Dec 25 | More than one camp
+- Build another campfire anywhere on the island. It is in the crafting menu, and there is no limit.
+- Cook, rest, craft, heal, eat and pack food at any fire. All of them share one store.
+- Families live by the fire nearest to their hut. Tap a new fire to ask Peng, Kai or Nalu to live there.
+- Every fire is on the map. The camp button moves from one to the next.
+
 ## 0.32.1 | Dec 25 | Quicker pigpen
 - Feeding, milking and taking a pig for meat happen the moment you press, and the button shows what you got.
 - If the store is full, the milk and meat buttons say so.

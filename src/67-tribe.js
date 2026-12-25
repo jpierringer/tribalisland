@@ -10,7 +10,9 @@ class Tribe {
   get visiting() { return ['coming', 'waiting', 'meet', 'walk', 'eat'].includes(this.state); }
   get dist() { return Math.hypot(this.u.pos.x - this.hero.pos.x, this.u.pos.z - this.hero.pos.z); }
   put(x, z) { const u = this.u; u.pos.set(x, heightAt(x, z), z); u.h.root.position.copy(u.pos); u.stop(); u.h.root.visible = true; }
-  spotNear(r0, r1, from) { const c = this.camp.home; let best = null; for (let i = 0; i < 60; i++) { const a = Math.random() * 6.28, d = r0 + Math.random() * (r1 - r0), x = c[0] + Math.cos(a) * d, z = c[1] + Math.sin(a) * d; if (!walkable(x, z) || waterDepth(x, z) > -.05 || slopeAt(x, z) > .4) continue; const s = from ? Math.hypot(x - from.x, z - from.z) : Math.random(); if (!best || s < best[0]) best = [s, x, z]; } return best ? [best[1], best[2]] : [c[0] + 3, c[1] + 2]; }
+  /* the fire this one lives by */
+  get hearth() { return this.joined && this.lives?.() || this.camp.home; }
+  spotNear(r0, r1, from, c = this.hearth) { let best = null; for (let i = 0; i < 60; i++) { const a = Math.random() * 6.28, d = r0 + Math.random() * (r1 - r0), x = c[0] + Math.cos(a) * d, z = c[1] + Math.sin(a) * d; if (!walkable(x, z) || waterDepth(x, z) > -.05 || slopeAt(x, z) > .4) continue; const s = from ? Math.hypot(x - from.x, z - from.z) : Math.random(); if (!best || s < best[0]) best = [s, x, z]; } return best ? [best[1], best[2]] : [c[0] + 3, c[1] + 2]; }
   /* someone comes out of the trees */
   arrive() {
     const c = this.camp.home; let best = this.from ? this.comes() : null; for (let i = 0; i < 200 && !this.from; i++) { const a = Math.random() * 6.28, d = 34 + Math.random() * 14, x = c[0] + Math.cos(a) * d, z = c[1] + Math.sin(a) * d; if (!walkable(x, z) || waterDepth(x, z) > -.1 || heightAt(x, z) > 13) continue; const p = findPath(x, z, c[0] + 3, c[1] + 3); if (!p?.length || p.length > 14) continue; const e = p[p.length - 1]; if (Math.hypot(e[0] - c[0], e[1] - c[1]) > 6) continue; const s = fbm(x * .017, z * .017, 3, 70) + Math.random() * .1; if (!best || s > best[0]) best = [s, x, z]; }
@@ -27,7 +29,7 @@ class Tribe {
   setFollow(v) { if (!this.joined) return; this.rise(); this.mode = v ? 'follow' : 'camp'; this.tm = 0; this.u.stop(); this.dirty = true; this.say(v ? this.name + ' is coming with you' : this.name + ' heads back to camp'); }
   face(a, b, dt) { a.yaw += wrapA(Math.atan2(b.x - a.pos.x, b.z - a.pos.z) - a.yaw) * (1 - Math.exp(-dt * 6)); }
   update(dt, t) {
-    this.stateWas = this.state; if (!this.here) return; const u = this.u, h = this.hero, c = this.camp.home, fire = c && { x: c[0], z: c[1] }; let ring = false; this.tm += dt;
+    this.stateWas = this.state; if (!this.here) return; const u = this.u, h = this.hero, c = this.hearth, fire = c && { x: c[0], z: c[1] }; let ring = false; this.tm += dt;
     if (this.state === 'coming') { if (!u.path.length) { this.state = 'waiting'; this.dirty = true; } u.sneak = Math.hypot(u.pos.x - this.wait[0], u.pos.z - this.wait[1]) < 5; }
     if (this.state === 'waiting') { u.sneak = false; this.face(u, this.dist < 14 ? h.pos : fire, dt); if (this.greeting && !h.path.length) { if (this.dist < 3.2) { this.greeting = false; this.state = 'meet'; this.tm = 0; h.lock = u.lock = true; this.dirty = true; } else this.greeting = false; } }
     if (this.label) { this.ring.set(u.pos.x, u.pos.z, 1, .7 + .25 * Math.sin(t * 4)); ring = true; }
