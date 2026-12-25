@@ -8,8 +8,8 @@ const BUILD = {
   raft: { name: 'Raft', need: { stick: 16, reed: 10, rope: 2 }, r: 2, time: 22, note: 'Hero ties it together on the beach. Kai takes it out to sea for tuna and grouper.' },
 };
 /* Pigs keep nature's proportions: a sow carries for 115 days, nurses for about seven weeks, and a piglet is grown at six months.
-   Even at twelve minutes of real time a day that would be 23 hours for a litter, so for them one day on the island counts as a month. PIGMONTH = 30 days of theirs in one of ours; 1 is true to life */
-const PIGMONTH = 30, CARRY = 115 * 24 / PIGMONTH, NURSE = 50 * 24 / PIGMONTH, GROW = 180 * 24 / PIGMONTH, MILK = 12, EATS = .6 / 24; // all in hours on the island
+   Even at twelve minutes of real time a day that would be 23 hours for a litter, so for them one day on the island counts as three months. PIGMONTH = 90 days of theirs in one of ours; 1 is true to life */
+const PIGMONTH = 90, CARRY = 115 * 24 / PIGMONTH, NURSE = 50 * 24 / PIGMONTH, GROW = 180 * 24 / PIGMONTH, MILK = 12, EATS = .6 / 24; // all in hours on the island
 const span = h => h < 1.5 ? 'within the hour' : h < 20 ? `in about ${Math.round(h)} hours` : (d => `in about ${d === 1 ? 'a day' : d + ' days'}`)(Math.round(h / 24));
 const penPen = 8, wobble = (a, b) => .8 + .4 * Math.abs(Math.sin(a * 12.9 + b * 78.2) * 43758.5 % 1);
 function penGeo() {
