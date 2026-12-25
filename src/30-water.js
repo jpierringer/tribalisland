@@ -47,7 +47,7 @@ function waterMaterial(inland) {
         float fr=.03+.97*pow(1.-max(dot(n,V),0.),5.); vec3 R=reflect(-V,n); R.y=abs(R.y);
         float dd=1.-exp(-depth*dens); vec3 body=mix(shallow,mid,smoothstep(0.,.65,dd)); body=mix(body,deep,smoothstep(.6,1.,dd));
         body*=(.55+.75*cs*max(uSun.y,0.)); body+=shallow*max(0.,sl.x*uSun.x+sl.y*uSun.z)*.8*cs; body*=uAmb; body+=(shallow*.5+.02)*glowAt(vWP);
-        vec3 sky=skyCol(R); vec3 H_=normalize(uSun+V); float sn=pow(max(dot(n,H_),0.),420.)*7.+pow(max(dot(n,H_),0.),60.)*.18;
+        /* the sun only glitters on the water: a wide white glare hid the fish and hurt the eyes */ vec3 sky=mix(uHorizon,uZen,pow(smoothstep(0.,.75,R.y),.65))+uSunC*pow(max(dot(R,uSun),0.),24.)*.03; vec3 H_=normalize(uSun+V); float sn=pow(max(dot(n,H_),0.),420.)*.5+pow(max(dot(n,H_),0.),60.)*.010; sn=.16*(1.-exp(-sn*6.));
         vec3 col=mix(body,sky,fr*.8)+uSunC*sn*cs; float al=clamp(max(dd*1.15,fr*.75)+sn,0.,1.);
         al*=smoothstep(0.,.07,depth);
         foam=clamp(foam,0.,1.); col=mix(col,vec3(.93,.97,.96)*(.5+.62*cs)*uAmb,foam); al=max(al,foam*.95*smoothstep(0.,.04,depth));
