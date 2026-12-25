@@ -53,7 +53,7 @@ async function createHero(id = 'hero-asset', look = {}) {
   /* `from`: share the skin, clothes and meshes of someone who is already on the island (their children) */
   const tex = look.from ? null : await new Promise((ok, no) => {
     const url = URL.createObjectURL(new Blob([get(man.skin)], { type: 'image/jpeg' })), im = new Image();
-    im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; URL.revokeObjectURL(url); ok(t); };
+    im.onload = () => { if (look.paint) { const t = paintSkin(im, look.paint); URL.revokeObjectURL(url); ok(t); return; } const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; URL.revokeObjectURL(url); ok(t); };
     im.onerror = no; im.src = url;
   });
 
@@ -95,9 +95,10 @@ async function createHero(id = 'hero-asset', look = {}) {
         diffuseColor.rgb=c*weave*(.8+.35*w); if(!gl_FrontFacing) diffuseColor.rgb*=.35;`,
     }),
   };
-  const parts = {};
+  if (look.skin) mats.skin.color.set(look.skin); if (look.gear) mats.gear.color.set(look.gear);
+  const parts = {}, form = k => { const g = assetGeo(man.meshes[k], get); if (k === 'hair') look.hair?.(g); if (look.shape && k !== 'eyes') reshape(g, look.shape); return g; };
   for (const k in mats) {
-    const m = new THREE.SkinnedMesh(look.from ? look.from.parts[k].geometry : assetGeo(man.meshes[k], get), mats[k]); m.name = 'hero-' + k; m.castShadow = k !== 'eyes'; m.receiveShadow = true; m.frustumCulled = false;
+    const m = new THREE.SkinnedMesh(look.from ? look.from.parts[k].geometry : form(k), mats[k]); m.name = 'hero-' + k; m.castShadow = k !== 'eyes'; m.receiveShadow = true; m.frustumCulled = false;
     root.add(m); m.bind(skeleton, new THREE.Matrix4()); parts[k] = m;
   }
 
@@ -145,5 +146,5 @@ async function createHero(id = 'hero-asset', look = {}) {
     run.time = (walk.time / dw * dr) % dr;
     mixer.update(dt); if (mix.c > .002) for (const [b, q, w] of over) b.quaternion.slerp(q, mix.c * w);
   }
-  return { root, spear, mount: man.mount, bones: Object.fromEntries(bones.map(b => [b.name, b])), parts, mats, actions, mixer, animate, spd };
+  const made = { root, spear, mount: man.mount, bones: Object.fromEntries(bones.map(b => [b.name, b])), parts, mats, actions, mixer, animate, spd }; look.dress?.(made); return made;
 }
