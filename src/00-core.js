@@ -47,7 +47,7 @@ const U = {
   uTime: { value: 0 }, uNoise: { value: null }, uHT: { value: null }, uHero: { value: new THREE.Vector4(0, -99, 0, 0) },
   uSun: { value: SUN }, uSunC: { value: SUN_COLOR }, uHorizon: { value: HORIZON }, uFocus: { value: new THREE.Vector2() }, uCamDist: { value: 30 },
   uLook: { value: new THREE.Vector3() }, uCamp: { value: new THREE.Vector4(0, 0, 0, 0) },
-  uFall: { value: new THREE.Vector3() }, uZen: { value: new THREE.Color(.16, .42, .74) }, uAmb: { value: new THREE.Color(1, 1, 1) }, uMoon: { value: new THREE.Vector3(0, -1, 0) }, uMoon2: { value: new THREE.Vector3(0, -1, 0) }, uStar: { value: 0 }, uGlowT: { value: null }, uFar: { value: new THREE.Vector4(0, 0, 0, 11) }, uBloom: { value: 0 },
+  uFall: { value: new THREE.Vector3() }, uZen: { value: new THREE.Color(.16, .42, .74) }, uAmb: { value: new THREE.Color(1, 1, 1) }, uMoon: { value: new THREE.Vector3(0, -1, 0) }, uMoon2: { value: new THREE.Vector3(0, -1, 0) }, uStar: { value: 0 }, uGlowT: { value: null }, uFar: { value: new THREE.Vector4(0, 0, 0, 11) }, uTorch: { value: new THREE.Vector4(0, 0, 0, 10) }, uTorchC: { value: new THREE.Color(1.1, .5, .16) }, uBloom: { value: 0 },
 };
 const WORLDNOW = { dark: 0 }; // 0 by day, 1 in the middle of the night
 const GLSL_WORLD = `
@@ -55,7 +55,7 @@ uniform float uTime,uCamDist,uBloom; uniform sampler2D uNoise,uHT,uGlowT; unifor
 vec4 ht(vec2 p){ vec2 a=abs(p); if(max(a.x,a.y)<=${HALF.toFixed(1)}) return texture2D(uHT,((p+${HALF.toFixed(1)})/${CELL}+.5)/vec2(${HTW}.,${HTH}.));
   ${ISLES.map(q => `a=p-vec2(${q.x.toFixed(1)},${q.z.toFixed(1)}); if(max(abs(a.x),abs(a.y))<120.) return texture2D(uHT,((a+120.)/${CELL}+.5+vec2(${q.ax}.,${q.az}.))/vec2(${HTW}.,${HTH}.));`).join(' ')} return vec4(-9.,0.,0.,0.); }   // height, grass, water level, sand
 float cloudShade(vec2 p){ float c=texture2D(uNoise,p*.0017+uTime*vec2(.0011,.0006)).r*.65+texture2D(uNoise,p*.0043+uTime*vec2(.0016,.0002)).g*.35; return mix(1.,.5,smoothstep(.52,.68,c)); }
-uniform vec4 uFar; vec3 glowAt(vec3 w){ if(uBloom<.01) return vec3(0.); if(max(abs(w.x),abs(w.z))>240.){ float k=max(0.,1.-distance(w.xz,uFar.xy)/uFar.w); return vec3(1.05,.46,.15)*uFar.z*uBloom*k*k*(.4+1.5*k*k); } vec4 g=texture2D(uGlowT,(w.xz+240.)/480.); return g.rgb*uBloom*exp(-max(0.,abs(w.y-g.a)-.9)*.5); }   // light of the glowbells
+uniform vec4 uFar,uTorch; uniform vec3 uTorchC; vec3 glowAt(vec3 w){ if(uBloom<.01) return vec3(0.); vec3 hand=vec3(0.); if(uTorch.z>.01){ float q=min(.70,1.-length(vec3(w.xz-uTorch.xy,(w.y-uHero.y-1.2)*.8))/uTorch.w); q=max(0.,q); hand=uTorchC*uTorch.z*uBloom*q*q*(.5+1.6*q); } if(max(abs(w.x),abs(w.z))>240.){ float k=max(0.,1.-distance(w.xz,uFar.xy)/uFar.w); return hand+vec3(1.05,.46,.15)*uFar.z*uBloom*k*k*(.4+1.5*k*k); } vec4 g=texture2D(uGlowT,(w.xz+240.)/480.); return hand+g.rgb*uBloom*exp(-max(0.,abs(w.y-g.a)-.9)*.5); }   // light of the glowbells
 float campMask(vec2 p){ return uCamp.z<.01?0.:1.-smoothstep(uCamp.z*.55,uCamp.z,length(p-uCamp.xy)+(texture2D(uNoise,p*.17).g-.5)*.9); }
 vec3 grassColor(vec2 p){
   float a=texture2D(uNoise,p*.0061).r, b=texture2D(uNoise,p*.027+.3).g, c=texture2D(uNoise,p*.11).r;

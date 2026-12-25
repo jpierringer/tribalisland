@@ -1,5 +1,12 @@
 # What's new
 
+## 0.35.0 | Dec 25 | The Lost Child
+- One evening a child does not come home. Follow the shining footprints into the dark and bring them back.
+- Make a torch and light it at a fire. It keeps the Night Stalker away until it burns down.
+- A dog that comes along smells the way. Drifters gather where the child is.
+- Hand in hand you cannot run or fight, so stay in the light.
+- Whoever gets the child home earns the drifter's charm, which shines at night and keeps you safe.
+
 ## 0.34.0 | Dec 25 | The Night Stalker
 - A rare beast with red eyes, as heavy as a bear and as clever as a wolf. It sleeps by day and hunts at night: boars, and people.
 - It will not enter the light of a fire, glowbells or drifters.

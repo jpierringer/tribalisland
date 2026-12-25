@@ -62,7 +62,7 @@ class Family {
     const small = this.kids.find(k => this.age(k) < 1 && !k.of); this.baby.visible = !!small; if (small) { const f = this.tools.carry === 'basket'; this.baby.position.set(0, .02, f ? .19 : -.185); this.baby.rotation.set(f ? .12 : -.12, f ? Math.PI : 0, 0); }
     const night = H >= 19.3 || H < 6.2, c = this.home ? this.camp.near(this.home) : this.camp.home;
     for (const k of this.kids) {
-      const a = this.age(k); k.fed = Math.max(0, k.fed - hours * HUNGER * (this.day.asleep != null ? .3 : 1) * (.25 + .75 * Math.min(1, a / GROWN))); if (k.fed <= MEALTIME && a >= 1) { if (this.meals.serve(k)) { k.told = false; this.dirty(); } else if (k.fed < HUNGRY && !k.told) { k.told = true; this.say(k.name + ' is hungry, and the store is empty'); } } if (a < 1) { k.fed = 80; continue; }
+      if (k.lost && k.u) { k.fed = Math.max(k.fed, 40); continue; } const a = this.age(k); k.fed = Math.max(0, k.fed - hours * HUNGER * (this.day.asleep != null ? .3 : 1) * (.25 + .75 * Math.min(1, a / GROWN))); if (k.fed <= MEALTIME && a >= 1) { if (this.meals.serve(k)) { k.told = false; this.dirty(); } else if (k.fed < HUNGRY && !k.told) { k.told = true; this.say(k.name + ' is hungry, and the store is empty'); } } if (a < 1) { k.fed = 80; continue; }
       if (!k.h) { if (!k.making) { this.body(k); if (now - k.born < YEAR * 1.5) this.say(`${k.name} is one year old and takes the first steps`); } continue; }
       const u = k.u, yr = Math.floor(a); if (yr !== k.yr) { if (k.yr != null && yr === 5) this.say(`${k.name} is five and wants to help`); if (k.yr != null && yr === GROWN) this.banner(k.name + ' has grown up', 'Tall and strong, and still at home by the fire.'); k.yr = yr; } this.grow(k);
       // bedtime: they run home and sleep inside

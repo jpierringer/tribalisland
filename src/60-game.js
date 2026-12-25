@@ -46,10 +46,10 @@ class HeroController {
       if (this.poseT >= 1) { this.poseT = -1; this.pose = null; this.lock = false; }
     }
     if (this.lock) { this.path = []; wish.set(0, 0); }
-    let dx = 0, dz = 0, want = 0; const fast = (runKey ? !this.run : this.run) && !this.noRun;
+    let dx = 0, dz = 0, want = 0; const fast = (runKey ? !this.run : this.run) && !this.noRun && !this.led;
     if (wish.lengthSq() > .01) { this.path = []; dx = wish.x; dz = wish.y; want = 1; }
     else if (this.path.length) { let [tx, tz] = this.path[0]; dx = tx - this.pos.x; dz = tz - this.pos.z; let l = Math.hypot(dx, dz); if (l < (this.path.length > 1 ? .7 : .14)) { this.path.shift(); if (!this.path.length) this.arrived = true; } want = this.path.length > 1 ? 1 : clamp(l / .8, .35, 1); }
-    let top = this.sneak ? (runKey ? 1.5 : 1.12) : fast ? 4.7 : 1.75; if (this.carry) top = Math.min(top, 2.1); const wd = Math.max(0, this.depth); top *= 1 - .62 * sstep(.12, .8, wd); const L = Math.hypot(dx, dz);
+    let top = this.sneak ? (runKey ? 1.5 : 1.12) : fast ? 4.7 : this.led ? 1.5 : 1.75; if (this.carry) top = Math.min(top, 2.1); const wd = Math.max(0, this.depth); top *= 1 - .62 * sstep(.12, .8, wd); const L = Math.hypot(dx, dz);
     if (want && L > 1e-4) {
       dx /= L; dz /= L; const ty = Math.atan2(dx, dz); let d = ((ty - this.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; const tr = (fast ? 7.5 : 6) * dt; this.lean = clamp(d, -1, 1); this.yaw += clamp(d * Math.min(1, dt * 11), -tr, tr); want *= Math.max(.25, Math.cos(clamp(d, -1.5, 1.5)));
     } else { want = 0; this.lean = 0; }
