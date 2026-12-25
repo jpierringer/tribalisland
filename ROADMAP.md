@@ -59,7 +59,8 @@
 - It wants piglets. A sow drives it off, unless Hero has drawn her away. Once she is dead the young have nobody, and it comes for them.
 - It lands only where nobody is within about 6 m. Run at it and it flies off, and lets go of what it holds.
 - It risks the pen only when it is starving, and it can be seen circling first. A grown sow in the pen may fight it off.
-- Ideas: throwing the spear at it, its feathers and bill as things to make from, a nest with eggs, a roof for the pen.
+- Two stones from the sling bring it down; another takes over the crag after about 25 minutes. Hero or Kai can stand guard at a pen (`src/67b-guard.js`).
+- Ideas: its feathers for arrows and its bill as things to make from, a nest with eggs, a roof for the pen.
 
 ## The sea
 
