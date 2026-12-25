@@ -1,5 +1,9 @@
 # What's new
 
+## 0.32.1 | Dec 25 | Quicker pigpen
+- Feeding, milking and taking a pig for meat happen the moment you press, and the button shows what you got.
+- If the store is full, the milk and meat buttons say so.
+
 ## 0.32.0 | Dec 25 | A child on the way
 - After the wedding, Peng becomes pregnant without being asked, usually within a few days. Hero and Peng need a free bed for the baby.
 - Her belly grows, and the baby comes after three days instead of nine.
