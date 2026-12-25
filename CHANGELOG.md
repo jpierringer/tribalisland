@@ -1,5 +1,10 @@
 # What's new
 
+## 0.36.1 | Dec 25 | A higher view
+- The camera now looks down from much higher, so rocks and trees hide less.
+- Tilt it with two fingers, or by dragging with the right mouse button. The game remembers your angle. Tap the compass to go back to the usual view.
+- The view stays wider after cooking, fishing and choosing a person.
+
 ## 0.36.0 | Dec 25 | Survival
 - Every quest now earns hero points, also for what you have already done. 100 points open a harder way to play: Settings, Survival mode.
 - In survival anyone can die, and nobody comes back. Hunger, thirst, bad food, boars and the Night Stalker all kill. Children are always spared.

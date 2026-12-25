@@ -80,7 +80,7 @@ class CampQuest {
   reset() { if (this.solid) setSolid(this.solid, false); this.solid = null; this.home = null; this.p = 0; this.fire.lit = 0; this.fire.g.visible = false; this.fire.ghost.visible = false; U.uCamp.value.z = 0; this.state = 'seek'; this.dirty = true; }
   begin() {
     if (this.state === 'placing') return this.cancel(); if (this.state === 'seek') { this.say('Hike to the base of the waterfall first'); return; } if (this.state !== 'ready' && this.state !== 'done') return; if (this.blocked?.()) { this.say('Finish with the boar first'); return; }
-    this.back = this.state; this.state = 'placing'; this.hero.stop(); this.dirty = true; this.rts.td = clamp(this.rts.td, 13, 26); this.cur = null;
+    this.back = this.state; this.state = 'placing'; this.hero.stop(); this.dirty = true; this.rts.td = clamp(this.rts.td, 18, 34); this.cur = null;
     if (Math.hypot(this.hero.pos.x - CAMP.x, this.hero.pos.z - CAMP.z) > 30) { this.rts.follow = false; this.rts.tf.set(CAMP.x, 0, CAMP.z); }
   }
   cancel() {
@@ -101,7 +101,7 @@ class CampQuest {
     if (this.state === 'placing') { f.ghost.visible = !!this.cur; if (this.cur) { f.ghost.position.set(this.cur.x, heightAt(this.cur.x, this.cur.z), this.cur.z); this.ghostOk(!this.cur.why); this.ring.set(this.cur.x, this.cur.z, 1, .9); ring = 1; } }
     if (this.state === 'walking') {
       f.ghost.visible = true; this.ring.set(this.spot[0], this.spot[1], 1, .6 + .3 * Math.sin(t * 5)); ring = 1;
-      if (!h.path.length) { const d = Math.hypot(h.pos.x - this.stand[0], h.pos.z - this.stand[1]); if (d < 1) { this.state = 'building'; this.p = 0; f.ghost.visible = false; this.flora.clear(...this.spot, 2.4); this.solid = { x: this.spot[0], z: this.spot[1], r: .72 }; setSolid(this.solid, true); this.dirty = true; this.rts.td = Math.min(this.rts.td, 9); } else this.cancel(); }
+      if (!h.path.length) { const d = Math.hypot(h.pos.x - this.stand[0], h.pos.z - this.stand[1]); if (d < 1) { this.state = 'building'; this.p = 0; f.ghost.visible = false; this.flora.clear(...this.spot, 2.4); this.solid = { x: this.spot[0], z: this.spot[1], r: .72 }; setSolid(this.solid, true); this.dirty = true; this.rts.td = Math.min(this.rts.td, 18); } else this.cancel(); }
     }
     if (this.state === 'building') {
       const ty = Math.atan2(this.spot[0] - h.pos.x, this.spot[1] - h.pos.z), d = Math.atan2(Math.sin(ty - h.yaw), Math.cos(ty - h.yaw)); h.yaw += d * (1 - Math.exp(-dt * 7)); h.work = 1; this.p += dt / 9; f.progress(clamp(this.p, .001, 1));

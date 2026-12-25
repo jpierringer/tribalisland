@@ -73,8 +73,9 @@ class HeroController {
 }
 
 /* ===== RTS camera ===== */
+const HIGH = .32; // the usual view looks down from high up, about fifty degrees, so trees and rocks hide little
 class RTSCamera {
-  constructor(cam) { this.cam = cam; this.f = V3(); this.tf = V3(); this.yaw = 0; this.tyaw = 0; this.d = 120; this.td = 17; this.tilt = 0; this.ttilt = 0; this.follow = true; this.min = 3; this.max = 120; }
+  constructor(cam) { this.cam = cam; this.f = V3(); this.tf = V3(); this.yaw = 0; this.tyaw = 0; this.d = 120; this.td = 17; this.home = HIGH; this.tilt = this.ttilt = HIGH; this.follow = true; this.min = 3; this.max = 120; }
   pitch(d) { return lerp(.30, 1.0, Math.pow(sstep(2, 85, d), .55)); }
   pan(dx, dz) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw); this.tf.x += c * dx + s * dz; this.tf.z += -s * dx + c * dz; const B = this.base || { x: 0, z: 0, m: 215 }, X = this.tf.x - B.x, Z = this.tf.z - B.z, l = Math.hypot(X, Z), m = B.m; if (l > m) { this.tf.x = B.x + X * m / l; this.tf.z = B.z + Z * m / l; } this.follow = false; }
   zoom(k) { this.td = clamp(this.td * Math.exp(k), this.min, this.max); }
