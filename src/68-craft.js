@@ -18,6 +18,7 @@ const RECIPE = {
   smokefish: { name: 'Smoked fish', give: ['smokefish', 2], smoke: 1, weave: 3, braid: 1, need: { midfish: 2, stick: 1 }, note: 'Two fish, dried over the fire. They keep for a long trip.', act: 'Turn the fish in the smoke', made: 'Open the inventory (I) and pack it for whoever is going.' },
   smokesea: { name: 'Smoked ocean fish', give: ['smokefish', 4], smoke: 1, weave: 3, braid: 1, need: { tuna: 1, stick: 1 }, note: 'One big fish from the open sea feeds the whole camp. The smell carries far over the water.', act: 'Turn the fish in the smoke', made: 'Four good meals. The wind takes the smell out to sea.' },
   bigsail: { name: 'Great sail', gear: 'bigsail', weave: 5, braid: 1, need: { cloth: 3, rope: 1 }, note: 'Barkcloth, printed by the Keepers. Nalu’s boat runs a good third faster with it.', act: 'Lace the panels together', made: 'Nalu bends it to the poles. The next crossing will be shorter.' },
+  cloak: { name: 'Night Stalker cloak', gear: 'cloak', sew: 1, weave: 6, braid: 1, need: { stalkhide: 1, lash: 2 }, note: 'Whoever wears it has killed the terror of the night. On other islands that means respect.', act: 'Stitch the great hide', made: 'Hero wears it from now on. Other tribes will see it before they see him.' },
   glass: { name: 'Black glass spear', gear: 'glass', weave: 3, braid: 1, need: { obsid: 2, lash: 1 }, note: 'A new point for the hunting spear. It bites twice as deep.', act: 'Bind the glass point to the shaft', made: 'His spear hits twice as hard from now on.' },
   pot: { name: 'Clay pot', wheel: 1, need: { clay: 4 }, note: 'Peng shapes it on the wheel, then the fire makes it hard. It keeps more food at camp.' },
 };
@@ -70,6 +71,7 @@ class Bench {
     for (const k of ['satchel', 'basket']) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, own(k), !this.has(r.need)); }
     for (const k of ['lash', 'rope', 'tent', 'canteen', 'rug']) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, r.give ? S[r.give[0]] : T[k], !this.has(r.need)); }
     RECIPE.smokesea.need = S.tuna > 0 || !(S.grouper > 0) ? { tuna: 1, stick: 1 } : { grouper: 1, stick: 1 }; if (!T.bigsail && (S.cloth || T.keepers?.met)) { const r = RECIPE.bigsail; card('bigsail', r.name, r.note, r.need, 0, !this.has(r.need)); } if (!T.glass && S.obsid) { const r = RECIPE.glass; card('glass', r.name, r.note, r.need, 0, !this.has(r.need)); }
+    if (S.stalkhide || T.night?.kills && !T.cloak) { const r = RECIPE.cloak; card('cloak', r.name, r.note, r.need, own('cloak'), !this.has(r.need)); }
     for (const k of ['smoked', 'smokefish', ...(T.sailed ? ['smokesea'] : [])]) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, S[k], !this.has(r.need)); }
     card('arrow', 'Arrowheads', 'Small points, knapped the same way.', {}, 0, true, 'It needs a bow first');
     M.append(...[...M.querySelectorAll('button')].sort((a, b) => (b.dataset.can === 'true') - (a.dataset.can === 'true'))); // what can be made now comes first

@@ -41,7 +41,7 @@ const KEEPF = { key: 'keepf', a: 'vec3(.045,.042,.045)', b: 'vec3(.50,.29,.07)',
 const TAPA = 'float a=abs(fract(r.y*13.+r.x*0.)-.5)*2.,b=abs(fract(atan(r.x,-r.z-.02)*2.6)-.5)*2.; c=mix(vec3(.60,.51,.36),vec3(.055,.038,.03),step(a+b,.82)); c=mix(c,vec3(.42,.20,.06),step(abs(a+b-.95),.10));';
 
 /* ---- what things are worth to them. What grows at their own door is worth nothing ---- */
-const WORTH = { obsid: 5, leather: 6, rope: 6, tuna: 6, grouper: 6, bigfish: 6, smoked: 6, smokefish: 5, meat: 4, midfish: 3, egg: 2.5, coco: 2, lash: 2, flint: 2, milk: 2, tuber: 1.5, fish: 1, bone: 1, berry: 1, clay: 1, seaweed: .5, cloth: 8, herb: 5, banana: 2, hen: 4, feather: 1.5 }, THEIRS = { cloth: 2, herb: 2, banana: 9 }, STONEROPE = 2;
+const WORTH = { stalkhide: 60, obsid: 5, leather: 6, rope: 6, tuna: 6, grouper: 6, bigfish: 6, smoked: 6, smokefish: 5, meat: 4, midfish: 3, egg: 2.5, coco: 2, lash: 2, flint: 2, milk: 2, tuber: 1.5, fish: 1, bone: 1, berry: 1, clay: 1, seaweed: .5, cloth: 8, herb: 5, banana: 2, hen: 4, feather: 1.5 }, THEIRS = { cloth: 2, herb: 2, banana: 9 }, STONEROPE = 2;
 const FIERCE = ['vei', 'olo', 'boro', 'raro'];
 const LORE = ['“Our mothers’ mothers carved them. One for each family that came over the sea.”', '“They sleep so that we do not have to be afraid of the night.”', '“When a family forgets a stone, it falls. The eighth one lies in the grass, in the middle of the ring.”', '“You came by boat. So did we, once. Perhaps from your own island.”'];
 
@@ -58,7 +58,7 @@ class Keepers {
   get here() { return tileAt(this.hero.pos.x, this.hero.pos.z) === this.T && this.hero.deck == null; }
   get hostile() { return this.s.met && this.s.trust <= -25; }
   get mood() { const s = this.s; return s.ally ? 'Allies' : this.hostile ? 'Angry' : s.trust < 0 ? 'Offended' : s.trust < 20 ? 'Wary' : s.trust < 45 ? 'Friendly' : 'They trust you'; }
-  bend(n) { const s = this.s, was = this.hostile; s.trust = clamp(s.trust + n, s.ally ? 40 : -60, 100); if (!was && this.hostile) { this.open = null; this.bar?.shut(); this.line('vei', '“Off our land!”', 4); this.banner('The Keepers are angry', 'Run for the boat. A good gift could make peace again.'); } this.keep(); this.dirty(); }
+  bend(n) { if (n < 0 && this.tools.cloak) n /= 2; const s = this.s, was = this.hostile; s.trust = clamp(s.trust + n, s.ally ? 40 : -60, 100); if (!was && this.hostile) { this.open = null; this.bar?.shut(); this.line('vei', '“Off our land!”', 4); this.banner('The Keepers are angry', 'Run for the boat. A good gift could make peace again.'); } this.keep(); this.dirty(); }
   /* the figures are only made once somebody sails this way */
   async prepare() {
     if (this.making) return; this.making = true; await this.kin.bases(); const H = this.houses;
@@ -95,7 +95,9 @@ class Keepers {
   have(k) { return this.bags().reduce((a, b) => a + (b[k] || 0), 0); }
   pay(k, n) { for (const b of this.bags()) while (n > 0 && b[k] > 0) { if (!--b[k]) delete b[k]; n--; } }
   /* prices are friendlier among friends */
-  get rate() { const s = this.s; return s.ally ? .7 : s.trust >= 40 ? .85 : s.trust < 0 ? 1.4 : 1.1; }
+  get rate() { const s = this.s; return (s.ally ? .7 : s.trust >= 40 ? .85 : s.trust < 0 ? 1.4 : 1.1) * (this.tools.cloak ? .8 : 1); }
+  /* a man in the skin of a Night Stalker is not somebody to quarrel with */
+  awe() { const s = this.s; if (!this.tools.cloak || s.awe || !s.met || !this.ready || !this.here || this.state === 'challenge' || this.raising) return; const w = this.who.find(w => !w.in && this.d(w) < 14); if (!w) return; s.awe = 1; s.trust = clamp(Math.max(0, s.trust) + 25, 0, 100); this.home(); this.line(w.id, '“He wears the night on his shoulders. Make room for him!”', 6); for (const o of this.who) if (!o.in && this.d(o) < 16) { o.u.pose = 'wave'; o.pt = 2.4; } this.banner('Feared and respected', 'The Keepers have never seen a Night Stalker cloak on a living man. They trust you more, and trade for less.'); this.keep(); this.dirty(); }
   deal(theirs, mine) {
     const sum = o => Object.entries(o).reduce((a, [k, n]) => a + WORTH[k] * n, 0), a = sum(theirs) * this.rate, b = sum(mine), s = this.s; for (const k in mine) this.pay(k, mine[k]); for (const k in theirs) { s.stock[k] -= theirs[k]; this.voyage.hold[k] = (this.voyage.hold[k] || 0) + theirs[k]; } if (s.gday !== this.day.n) { s.gday = this.day.n; s.gifts = 0; } const wasH = this.hostile, extra = Math.min(30 - s.gifts, (b - a) * (a ? 1 : 1.5)); s.gifts += Math.max(0, extra); if (wasH) { if (b >= 8) { s.trust = 0; this.home(); this.banner('Peace', 'They lower their spears.'); } else { this.line('vei', '“Is that all?”'); } this.keep(); this.dirty(); return; } this.bend(Math.max(0, extra) + (a ? 3 : 0)); this.line(a ? 'olo' : 'maru', a ? extra > 2 ? '“You are generous.”' : '“A fair trade.”' : s.trust >= 40 ? '“You are always welcome here.”' : '“This is kind. We will remember it.”'); for (const w of this.who) if (this.d(w) < 7 && !w.sit) { w.u.pose = 'wave'; w.pt = 1.8; }
   }

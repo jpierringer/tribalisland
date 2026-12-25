@@ -38,7 +38,7 @@ class Sling {
   }
   get armed() { return this.hunt.armed === 'sling'; }
   get can() { const h = this.hero; return this.armed && !!this.camp.home && !h.carry && !h.lock && h.poseT < 0 && h.throwT < 0 && this.ready(); }
-  prey() { const H = this.hunt, S = this.stork; return [H.boar, H.sow, S].filter(b => b.root.visible && !b.dead); }
+  prey() { const H = this.hunt, S = this.stork; return [...H.beasts, S].filter(b => b.root.visible && !b.dead); }
   hold() { if (this.on || !this.can) return false; const h = this.hero; h.stop(); h.sneak = false; this.hunt.approach = false; if (this.hunt.where === 'hand') this.hunt.spear('back'); this.on = true; this.t = 0; this.a = h.yaw - .6; h.lock = true; h.pose = 'wave'; this.rts.follow = true; { /* see everything the beam can reach, from higher up; the old view comes back after the throw */ const r = this.rts, A = r.cam.aspect; this.view ??= [r.td, r.ttilt]; this.home = -1; r.td = Math.max(r.td, A < .8 ? 40 : A < 1.3 || innerHeight < 520 ? 31 : 23); r.ttilt = Math.max(r.ttilt, A < 1.3 ? .42 : .3); } document.body.classList.add('spin'); this.hunt.dirty = true; return true; }
   cancel() { if (!this.on) return; this.on = false; const h = this.hero; if (h.pose === 'wave') { h.pose = null; h.lock = false; } this.hide(); this.hunt.dirty = true; }
   hide() { document.body.classList.remove('spin'); this.home = 1.6; this.arrow.visible = false; this.ring.m.visible = false; }
@@ -59,7 +59,7 @@ class Sling {
     if (stop) { p = null; end.set(a.x + dx / L * stop, 0, a.z + dz / L * stop); } const g = new THREE.Mesh(this.rock.geometry, this.rock.material); g.castShadow = true; g.scale.setScalar(1.5); this.scene.add(g); this.stones.push({ g, a, b: end, p, n, t: 0, T: Math.max(.12, Math.hypot(end.x - a.x, end.z - a.z) / SLING.speed), stop: !!stop, mine }); sound.splash(.25);
   }
   land(s) {
-    const x = s.b.x, z = s.b.z; if (s.p) { const p = s.p; if (p.dead || !p.root.visible) return; sound.hit(1, 'crack'); if (p === this.stork) p.stoned(s.n, s.mine); else { if (s.n > 1) this.say('Right on the head!'); this.hunt.wound(p, s.n); } return; }
+    const x = s.b.x, z = s.b.z; if (s.p) { const p = s.p; if (p.dead || !p.root.visible) return; sound.hit(1, 'crack'); if (p === this.stork) p.stoned(s.n, s.mine); else { if (s.n > 1) this.say('Right on the head!'); this.hunt.wound(p, s.n, 'stone'); } return; }
     if (s.stop) { sound.hit(.7); if (s.mine) this.say('The stone hit something on the way'); } else { sound.hit(.35); if (s.mine) this.say('Missed. Let go just as the beam reaches it.'); }
     if (s.mine) for (const b of [this.hunt.boar, this.hunt.sow]) if (b.root.visible && !b.dead && !b.angry && Math.hypot(b.pos.x - x, b.pos.z - z) < 9) { b.aware = Math.min(.99, b.aware + .35); if (b.kind === 'lone' && b.aware > .85 && b.state !== 'flee') b.flee(this.hero.pos); }
   }

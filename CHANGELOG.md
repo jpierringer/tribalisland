@@ -1,5 +1,12 @@
 # What's new
 
+## 0.34.0 | Dec 25 | The Night Stalker
+- A rare beast with red eyes, as heavy as a bear and as clever as a wolf. It sleeps by day and hunts at night: boars, and people.
+- It will not enter the light of a fire, glowbells or drifters.
+- Stun it with the sling, wound it with the spear, then fight it with a knife or an axe. A health bar shows once it is hurt.
+- Before you set sail, choose goods from the store to take along and trade.
+- Its hide is worth a fortune in trade. Sewn into a cloak, it earns respect and better prices on other islands.
+
 ## 0.33.0 | Dec 25 | More than one camp
 - Build another campfire anywhere on the island. It is in the crafting menu, and there is no limit.
 - Cook, rest, craft, heal, eat and pack food at any fire. All of them share one store.
