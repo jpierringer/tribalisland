@@ -1,5 +1,13 @@
 /* ===== Core: constants, noise, shared uniforms ===== */
 const WORLD = 480, N = 641, CELL = WORLD / (N - 1), HALF = WORLD / 2;
+/* the other islands. Each has a square of ground of its own, 240 m wide, far out in the same sea. ax, az: its place in the one picture that holds all heights */
+const ISLES = [
+  { id: 'ring', name: 'The Pearl Ring', x: 240, z: 540, hint: 'Where the sea turns pale', rumor: 'South, where the sea turns as pale as milk. I saw palms standing in the water.', seen: 'A ring of white sand, with a quiet lagoon inside. Coconuts lie under the palms.' },
+  { id: 'fire', name: 'Ember Mountain', x: 510, z: -210, hint: 'Where the smoke rises', rumor: 'East. Smoke by day, and a red light by night. I never dared to land.', seen: 'A mountain that breathes smoke. Its black glass is sharper than any flint.' },
+  { id: 'face', name: 'The Isle of Faces', x: -540, z: 150, hint: 'Where someone lived before', rumor: 'West. From far off I saw people standing among the trees. They never moved.', seen: 'Great stone faces, green with moss. Who made them, and where did they go?' },
+  { id: 'bird', name: 'Wing Rock', x: -210, z: -540, hint: 'Where the birds go home', rumor: 'North. Every evening the sea birds fly that way, more than I can count.', seen: 'High cliffs, white with birds. There are eggs in the grass.' },
+]; ISLES.forEach((q, i) => Object.assign(q, { half: 120, n: 321, ax: 641 + 321 * (i % 2), az: 321 * (i >> 1) }));
+const HTW = 1283, HTH = 642;
 const SUN = new THREE.Vector3(-.58, .74, .5).normalize();
 const SUN_COLOR = new THREE.Color('#ffe0ae'), HORIZON = new THREE.Color('#bfe0ea');
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
@@ -39,14 +47,15 @@ const U = {
   uTime: { value: 0 }, uNoise: { value: null }, uHT: { value: null }, uHero: { value: new THREE.Vector4(0, -99, 0, 0) },
   uSun: { value: SUN }, uSunC: { value: SUN_COLOR }, uHorizon: { value: HORIZON }, uFocus: { value: new THREE.Vector2() }, uCamDist: { value: 30 },
   uLook: { value: new THREE.Vector3() }, uCamp: { value: new THREE.Vector4(0, 0, 0, 0) },
-  uFall: { value: new THREE.Vector3() }, uZen: { value: new THREE.Color(.16, .42, .74) }, uAmb: { value: new THREE.Color(1, 1, 1) }, uMoon: { value: new THREE.Vector3(0, -1, 0) }, uMoon2: { value: new THREE.Vector3(0, -1, 0) }, uStar: { value: 0 }, uGlowT: { value: null }, uBloom: { value: 0 },
+  uFall: { value: new THREE.Vector3() }, uZen: { value: new THREE.Color(.16, .42, .74) }, uAmb: { value: new THREE.Color(1, 1, 1) }, uMoon: { value: new THREE.Vector3(0, -1, 0) }, uMoon2: { value: new THREE.Vector3(0, -1, 0) }, uStar: { value: 0 }, uGlowT: { value: null }, uFar: { value: new THREE.Vector4(0, 0, 0, 11) }, uBloom: { value: 0 },
 };
 const WORLDNOW = { dark: 0 }; // 0 by day, 1 in the middle of the night
 const GLSL_WORLD = `
 uniform float uTime,uCamDist,uBloom; uniform sampler2D uNoise,uHT,uGlowT; uniform vec4 uHero,uCamp; uniform vec3 uLook,uAmb; uniform vec2 uFocus;
-vec4 ht(vec2 p){ return texture2D(uHT,((p+${HALF.toFixed(1)})/${CELL}+.5)/${N}.); }   // height, grass, water level, sand
+vec4 ht(vec2 p){ vec2 a=abs(p); if(max(a.x,a.y)<=${HALF.toFixed(1)}) return texture2D(uHT,((p+${HALF.toFixed(1)})/${CELL}+.5)/vec2(${HTW}.,${HTH}.));
+  ${ISLES.map(q => `a=p-vec2(${q.x.toFixed(1)},${q.z.toFixed(1)}); if(max(abs(a.x),abs(a.y))<120.) return texture2D(uHT,((a+120.)/${CELL}+.5+vec2(${q.ax}.,${q.az}.))/vec2(${HTW}.,${HTH}.));`).join(' ')} return vec4(-9.,0.,0.,0.); }   // height, grass, water level, sand
 float cloudShade(vec2 p){ float c=texture2D(uNoise,p*.0017+uTime*vec2(.0011,.0006)).r*.65+texture2D(uNoise,p*.0043+uTime*vec2(.0016,.0002)).g*.35; return mix(1.,.5,smoothstep(.52,.68,c)); }
-vec3 glowAt(vec3 w){ if(uBloom<.01) return vec3(0.); vec4 g=texture2D(uGlowT,(w.xz+240.)/480.); return g.rgb*uBloom*exp(-max(0.,abs(w.y-g.a)-.9)*.5); }   // light of the glowbells
+uniform vec4 uFar; vec3 glowAt(vec3 w){ if(uBloom<.01) return vec3(0.); if(max(abs(w.x),abs(w.z))>240.){ float k=max(0.,1.-distance(w.xz,uFar.xy)/uFar.w); return vec3(1.05,.46,.15)*uFar.z*uBloom*k*k*(.4+1.5*k*k); } vec4 g=texture2D(uGlowT,(w.xz+240.)/480.); return g.rgb*uBloom*exp(-max(0.,abs(w.y-g.a)-.9)*.5); }   // light of the glowbells
 float campMask(vec2 p){ return uCamp.z<.01?0.:1.-smoothstep(uCamp.z*.55,uCamp.z,length(p-uCamp.xy)+(texture2D(uNoise,p*.17).g-.5)*.9); }
 vec3 grassColor(vec2 p){
   float a=texture2D(uNoise,p*.0061).r, b=texture2D(uNoise,p*.027+.3).g, c=texture2D(uNoise,p*.11).r;

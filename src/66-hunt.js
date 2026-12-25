@@ -82,7 +82,7 @@ class Hunt {
   }
   land(p, d) {
     const B = this.tg, hit = Math.hypot(B.pos.x - p.x, B.pos.z - p.z) < .85;
-    if (hit && B.hp > 2) { const q = B.pos; this.sp.mesh.matrix.compose(V3(q.x, heightAt(q.x, q.z), q.z).addScaledVector(V3(d.x, -.7, d.z).normalize(), -.72), new THREE.Quaternion().setFromUnitVectors(UP, V3(d.x, -.7, d.z).normalize()), V3(1, 1, 1)); this.where = 'ground'; this.lie = V3(q.x, heightAt(q.x, q.z), q.z); B.den ??= [B.pos.x, B.pos.z]; B.aware = 1; this.wound(B, 2); }
+    const bite = this.tools?.glass ? 4 : 2; if (hit && B.hp > bite) { const q = B.pos; this.sp.mesh.matrix.compose(V3(q.x, heightAt(q.x, q.z), q.z).addScaledVector(V3(d.x, -.7, d.z).normalize(), -.72), new THREE.Quaternion().setFromUnitVectors(UP, V3(d.x, -.7, d.z).normalize()), V3(1, 1, 1)); this.where = 'ground'; this.lie = V3(q.x, heightAt(q.x, q.z), q.z); B.den ??= [B.pos.x, B.pos.z]; B.aware = 1; this.wound(B, bite); }
     else if (hit) { B.side = 1; const m = new THREE.Matrix4().compose(B.center().addScaledVector(d, -.72).add(V3(0, .05, 0)), new THREE.Quaternion().setFromUnitVectors(UP, d), V3(1, 1, 1)); this.stuck = B.root.matrix.clone().invert().multiply(m); this.where = 'boar'; this.killed(B); }
     else { // never let it land where he cannot walk
       for (let i = 0; i < 40 && !(walkable(p.x, p.z) && waterDepth(p.x, p.z) < .6 && canReach(this.hero.pos, p)); i++) { p.x += (this.hero.pos.x - p.x) * .12; p.z += (this.hero.pos.z - p.z) * .12; }

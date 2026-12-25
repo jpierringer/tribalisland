@@ -15,7 +15,7 @@ function waterMaterial(inland) {
       vec4 m=viewMatrix*w; vD=-m.z; gl_Position=projectionMatrix*m; }`,
     fragmentShader: `varying vec3 vWP; varying vec2 vF; varying float vD; ${GLSL_WORLD}
       uniform vec3 uSun,uSunC,uHorizon,uFall; ${SKY_GLSL}
-      float edgeOut(vec2 p){ vec2 a=abs(p); return smoothstep(${(HALF - 12).toFixed(1)},${(HALF - 1).toFixed(1)},max(a.x,a.y)); }
+      float edgeOut(vec2 p){ vec2 a=abs(p); float m=max(a.x,a.y); return m>${HALF.toFixed(1)}?0.:smoothstep(${(HALF - 12).toFixed(1)},${(HALF - 1).toFixed(1)},m); }
       void main(){
         vec2 p=vWP.xz; vec3 V=normalize(cameraPosition-vWP); float calm=smoothstep(900.,60.,vD);
         vec4 T=ht(p); float foam=0.,depth; vec2 sl;
@@ -56,7 +56,7 @@ function waterMaterial(inland) {
   });
 }
 function makeOcean() {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(3600, 3600).rotateX(-Math.PI / 2), waterMaterial(false)); m.renderOrder = 10; m.name = 'ocean'; return m;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3600, 3600).rotateX(-Math.PI / 2), waterMaterial(false)); m.renderOrder = 10; m.name = 'ocean'; m.frustumCulled = false; return m;
 }
 function makeInlandWater() {
   const id = new Int32Array(N * N).fill(-1), P = [], F = [], I = [];

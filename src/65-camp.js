@@ -50,7 +50,7 @@ class Campfire {
 /* add or remove one solid object from the walking grid */
 function setSolid(c, on) {
   const [a, b] = cellOf(c.x, c.z), W = Math.max(2, Math.ceil((c.r + .4) / GC)), key = (c.x + HALF >> 2) + ',' + (c.z + HALF >> 2);
-  if (on) { c.saved = []; for (let j = -W; j <= W; j++) for (let i = -W; i <= W; i++) { const u = a + i, v = b + j, k = v * NG + u; if (u >= 0 && v >= 0 && u < NG && v < NG && Math.hypot((u + .5) * GC - HALF - c.x, (v + .5) * GC - HALF - c.z) < c.r + .4) { c.saved.push([k, COST[k]]); COST[k] = 0; } } c.keys = []; const K = Math.max(0, Math.ceil((c.r - 1) / 4)); for (let j = -K; j <= K; j++) for (let i = -K; i <= K; i++) { const q = ((c.x + HALF >> 2) + i) + ',' + ((c.z + HALF >> 2) + j); if (!SOLID.has(q)) SOLID.set(q, []); SOLID.get(q).push(c); c.keys.push(q); } }
+  if (on) { c.saved = []; for (let j = -W; j <= W; j++) for (let i = -W; i <= W; i++) { const u = a + i, v = b + j, k = v * NG + u; if (u >= 0 && v >= 0 && u < NG && v < NG && Math.hypot((u + .5) * GC - GH - c.x, (v + .5) * GC - GH - c.z) < c.r + .4) { c.saved.push([k, COST[k]]); COST[k] = 0; } } c.keys = []; const K = Math.max(0, Math.ceil((c.r - 1) / 4)); for (let j = -K; j <= K; j++) for (let i = -K; i <= K; i++) { const q = ((c.x + HALF >> 2) + i) + ',' + ((c.z + HALF >> 2) + j); if (!SOLID.has(q)) SOLID.set(q, []); SOLID.get(q).push(c); c.keys.push(q); } }
   else { (c.saved || []).forEach(([k, v]) => COST[k] = v); for (const q of c.keys || [key]) { const l = SOLID.get(q) || [], i = l.indexOf(c); if (i >= 0) l.splice(i, 1); } }
 }
 

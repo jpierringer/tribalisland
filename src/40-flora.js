@@ -3,8 +3,8 @@ class Geo {
   constructor() { this.p = []; this.n = []; this.c = []; this.s = []; this.a = []; this.i = []; }
   get count() { return this.p.length / 3; }
   v(p, n, c, s = 0, a = 1) { this.p.push(p.x, p.y, p.z); this.n.push(n.x, n.y, n.z); this.c.push(c.r, c.g, c.b); this.s.push(s); this.a.push(a); return this.count - 1; }
-  tube(pts, rad, sides, colf, sway = () => 0, ao = () => 1) {
-    const b0 = this.count, up = V3(0, 0, 1);
+  tube(pts, rad, sides, colf, sway = () => 0, ao = () => 1, up = V3(0, 0, 1)) { // `up` must not run along the tube
+    const b0 = this.count;
     pts.forEach((q, i) => {
       const t = pts[Math.min(i + 1, pts.length - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(), a = V3().crossVectors(t, up).normalize(), b = V3().crossVectors(t, a);
       for (let k = 0; k < sides; k++) { const w = k / sides * 6.2832, d = a.clone().multiplyScalar(Math.cos(w)).addScaledVector(b, Math.sin(w)); this.v(q.clone().addScaledVector(d, rad[i]), d, colf(i, k), sway(i), ao(i)); }
@@ -147,12 +147,12 @@ function makeFlora(scene) {
     key: 'rock', rim: .12, vertAO: true, spec: .6, pars: ROCK_GLSL,
     frag: `vec3 wn=normalize(inverseTransformDirection(normalize(vNormal),viewMatrix)); float hg; vec3 rc=rockCol(vWP*1.7,wn,hg)*1.12*diffuseColor.rgb; float mo=texture2D(uNoise,vWP.xz*.21).g; vec4 T=ht(vWP.xz);
       rc=mix(rc,grassColor(vWP.xz)*.85,smoothstep(.55,.9,wn.y+(mo-.5)*1.1)*.8*smoothstep(1.2,3.,vWP.y)); float wet=smoothstep(.45,.0,vWP.y-T.b)*smoothstep(.0,.1,max(T.b,1.-step(1.2,vWP.y))); diffuseColor.rgb=rc*mix(1.,.5,wet);`, rfrag: 'roughnessFactor=mix(.9,.35,wet);' });
-  const palms = new Scatter(scene, [11, 22, 33, 44, 55].map(s => [palmGeo(s), palmGeo(s, 1)]), leaf, depth, { r: 9, lodAt: 62 });
-  const trees = new Scatter(scene, [7, 8, 9, 10].map(s => [treeGeo(s), treeGeo(s, 1)]), leaf, depth, { r: 9, lodAt: 58 });
+  const palms = new Scatter(scene, [11, 22, 33, 44, 55].map(s => [palmGeo(s), palmGeo(s, 1)]), leaf, depth, { r: 9, lodAt: 62, far: 560 });
+  const trees = new Scatter(scene, [7, 8, 9, 10].map(s => [treeGeo(s), treeGeo(s, 1)]), leaf, depth, { r: 9, lodAt: 58, far: 560 });
   const small = new Scatter(scene, [[fernGeo(3)], [paddleGeo(5)], [bushGeo(6)], [bushGeo(7, RGB(.85, .09, .08))], [bushGeo(8, RGB(.95, .62, .12))], [fernGeo(13)], [paddleGeo(15)]], leaf, depth, { r: 1.6, far: 150 });
   const wetp = new Scatter(scene, [[reedGeo(1)], [reedGeo(2)], [lilyGeo(3)], [lilyGeo(4)]], leaf, depth, { r: 2, far: 150 });
   const logs = new Scatter(scene, [[logGeo(1)], [logGeo(2)]], leaf, depth, { r: 2.2, far: 220 });
-  const rocks = new Scatter(scene, [1, 2, 3, 4, 5, 6].map(s => [rockGeo(s * 13, 8), rockGeo(s * 13, 3)]), rockM, null, { r: 1.2, lodAt: 70 });
+  const rocks = new Scatter(scene, [1, 2, 3, 4, 5, 6].map(s => [rockGeo(s * 13, 8), rockGeo(s * 13, 3)]), rockM, null, { r: 1.2, lodAt: 70, far: 560 });
   const tint = a => { const k = 1 - a * .75 + r() * a, w = r(); return [k * (.62 + .55 * w), k * (.86 + .16 * w), k * (1.15 - .35 * w)]; };
   const inClear = (x, z, m = 0) => Math.hypot(x - CLEARING.x, z - CLEARING.z) < CLEARING.r + m + 6 * perlin(x * .06, z * .06);
   const start = (x, z) => Math.hypot(x - 3, z - 34) < 9;
@@ -189,6 +189,7 @@ function makeFlora(scene) {
   each(17, (x, z, h) => { if (h > .5 && h < 1.7 && r() < .3 && !start(x, z)) logs.put(r() * 2 | 0, x, h, z, .8 + r() * .6, r() * 6.28, [1, 1, 1]); });
   // keep the camp shelf open (done last, so the rest of the island is unchanged)
   { const near = o => Math.hypot(o.x - CAMP.x, o.z - CAMP.z) < CAMP.r, tall = o => Math.hypot(o.x - CAMP.x, o.z - CAMP.z - 6) < 16; for (const s of [palms, trees, small, rocks]) for (const v of s.v) v.items = v.items.filter(o => !(near(o) || ((s === palms || s === trees) && tall(o))) || (s === small && Math.hypot(o.x - CAMP.x, o.z - CAMP.z) > CAMP.r * .8)); for (let i = COLLIDERS.length; i--;) if (near(COLLIDERS[i]) || (COLLIDERS[i].r < .5 && tall(COLLIDERS[i]))) COLLIDERS.splice(i, 1); }
+  plantIsles({ palms, trees, small, rocks, logs });
   const all = [palms, trees, small, wetp, logs, rocks]; small.room = 60; trees.room = 12; all.forEach(s => s.finish());
   return { all, palms, leafy: trees, small, stones: rocks, tint, mats: { leaf, depth, rockM }, hides(x, z) { return small.v.some(v => v.items.some(o => Math.abs(o.x - x) < 1.7 && Math.abs(o.z - z) < 1.7)); }, clear(x, z, d) { for (const s of [small]) for (const v of s.v) v.items = v.items.filter(o => Math.hypot(o.x - x, o.z - z) > d); }, counts: { palms: palms.v.reduce((a, v) => a + v.items.length, 0), trees: trees.v.reduce((a, v) => a + v.items.length, 0), rocks: rocks.v.reduce((a, v) => a + v.items.length, 0), small: small.v.reduce((a, v) => a + v.items.length, 0) }, update(f, c, q) { all.forEach(s => s.update(f, c, q)); }, trees: [...palms.v, ...trees.v].flatMap(v => v.items), rocks: rocks.v.flatMap(v => v.items) };
 }

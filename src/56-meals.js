@@ -8,12 +8,12 @@ class Meals {
   get days() { return Object.keys(MEAL).reduce((a, k) => a + this.spare(k) * MEAL[k][0], 0) / this.need; }
   /* takes the food there is most of, and does not open a big fish for a small hunger */
   serve(u, from = this.stock, spare = k => this.spare(k)) {
-    const ate = {}; let n = 0; while (u.fed < 90) { const miss = 104 - u.fed, L = Object.keys(MEAL).filter(k => spare(k) > 0); if (!L.length) break; const fit = L.filter(k => MEAL[k][0] <= miss), k = (fit.length ? fit : L).sort((a, b) => spare(b) * MEAL[b][0] - spare(a) * MEAL[a][0])[0]; if (!fit.length && n) break; if (!--from[k]) delete from[k]; ate[k] = (ate[k] || 0) + 1; n++; u.fed = Math.min(100, u.fed + MEAL[k][0]); }
+    const ate = {}; let n = 0; while (u.fed < 90) { const miss = 104 - u.fed, L = Object.keys(MEAL).filter(k => spare(k) > 0); if (!L.length) break; const fit = L.filter(k => MEAL[k][0] <= miss), k = (fit.length ? fit : L).sort((a, b) => spare(b) * MEAL[b][0] - spare(a) * MEAL[a][0])[0]; if (!fit.length && n) break; if (!--from[k]) delete from[k]; ate[k] = (ate[k] || 0) + 1; n++; u.fed = Math.min(100, u.fed + MEAL[k][0]); if (k === 'coco') u.wet = Math.min(100, (u.wet ?? 100) + 35); }
     return n ? ate : null;
   }
   /* on the way: first the packed food, then what Peng picked and knows to be good. The others don't trust wild plants enough to eat them unasked */
-  trail(u) { const q = this.gather(u); return this.serve(u, q.pack, k => q.pack[k] || 0) || (q.expert ? this.serve(u, q.bag, k => (q.bag[k] || 0) - (q.foul[k] || 0)) : null); }
-  fresh(p) { return Math.hypot(p.x - POND.x, p.z - POND.z) < POND.r + 3.5 || nearestOn(CREEK, p.x, p.z).d < 5; }
+  trail(u) { const q = this.gather(u), B = this.boat?.(u); return (B ? this.serve(u, B, k => B[k] || 0) : null) || this.serve(u, q.pack, k => q.pack[k] || 0) || (q.expert ? this.serve(u, q.bag, k => (q.bag[k] || 0) - (q.foul[k] || 0)) : null); }
+  fresh(p) { return this.jars?.(p) || Math.hypot(p.x - POND.x, p.z - POND.z) < POND.r + 3.5 || nearestOn(CREEK, p.x, p.z).d < 5; }
   /* thirst: water is free at camp, the creek and the pond. A canteen carries four drinks */
   drink(u, i, near, dt, slow) {
     u.wet = Math.max(0, (u.wet ?? 100) - dt / HOUR * THIRST * slow); const has = i < (this.tools.canteen || 0), w = this.dry.get(u) || 0; if (!has) u.sip = 0;

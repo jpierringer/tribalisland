@@ -1,15 +1,16 @@
 /* ===== Navigation: walkable grid, A*, collision ===== */
-const NG = 320, GC = WORLD / NG, COST = new Float32Array(NG * NG), SOLID = new Map();
-const cellOf = (x, z) => [clamp((x + HALF) / GC | 0, 0, NG - 1), clamp((z + HALF) / GC | 0, 0, NG - 1)];
+/* one grid over the whole sea. Only the squares with ground in them are ever filled in; the rest stays closed */
+const GC = 1.5, GH = 690, NG = 920, COST = new Float32Array(NG * NG), SOLID = new Map();
+const cellOf = (x, z) => [clamp((x + GH) / GC | 0, 0, NG - 1), clamp((z + GH) / GC | 0, 0, NG - 1)];
 const waterDepth = (x, z) => { const h = heightAt(x, z), w = waterAt(x, z); return w > .5 && w - h < 3 ? w - h : -h; };
 function buildNav() {
   SOLID.clear();
-  for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) {
-    const x = (i + .5) * GC - HALF, z = (j + .5) * GC - HALF, d = waterDepth(x, z), s = slopeAt(x, z); let c = 1 + s * 1.5 + Math.max(0, d) * 3;
+  for (const T of TILES) { if (T !== HOME && T.nav) continue; T.nav = true; const [i0, j0] = cellOf(T.x - T.half + .1, T.z - T.half + .1), w = Math.round(2 * T.half / GC); for (let j = j0; j < j0 + w; j++) for (let i = i0; i < i0 + w; i++) {
+    const x = (i + .5) * GC - GH, z = (j + .5) * GC - GH, d = waterDepth(x, z), s = slopeAt(x, z); let c = 1 + s * 1.5 + Math.max(0, d) * 3;
     if (d > .95 || s > 1.05 || (z > FALL.lipZ - 5 && z < FALL.lipZ + 6 && Math.abs(x - FALL.x) < 4)) c = 0; COST[j * NG + i] = c;
-  }
+  } }
   for (const c of COLLIDERS) {
-    const [a, b] = cellOf(c.x, c.z), R = Math.ceil((c.r + .4) / GC); if (c.r > .6) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const u = a + i, v = b + j; if (u < 0 || v < 0 || u >= NG || v >= NG) continue; if (Math.hypot((u + .5) * GC - HALF - c.x, (v + .5) * GC - HALF - c.z) < c.r + .45) COST[v * NG + u] = 0; }
+    const [a, b] = cellOf(c.x, c.z), R = Math.ceil((c.r + .4) / GC); if (c.r > .6) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const u = a + i, v = b + j; if (u < 0 || v < 0 || u >= NG || v >= NG) continue; if (Math.hypot((u + .5) * GC - GH - c.x, (v + .5) * GC - GH - c.z) < c.r + .45) COST[v * NG + u] = 0; }
     const key = (c.x + HALF >> 2) + ',' + (c.z + HALF >> 2); if (!SOLID.has(key)) SOLID.set(key, []); SOLID.get(key).push(c);
   }
 }
@@ -17,6 +18,7 @@ const walkable = (x, z) => { const [i, j] = cellOf(x, z); return COST[j * NG + i
 function clearLine(ax, az, bx, bz) { const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / .6), base = 2.2; for (let i = 0; i <= n; i++) { const t = i / n, [u, v] = cellOf(lerp(ax, bx, t), lerp(az, bz, t)), c = COST[v * NG + u]; if (!c || c > base) return false; } return true; }
 const nG = new Float32Array(NG * NG), nF = new Int32Array(NG * NG), nS = new Uint32Array(NG * NG); let nStamp = 0;
 function findPath(sx, sz, tx, tz) {
+  if (tileAt(sx, sz) !== tileAt(tx, tz)) return null; // there is sea in between
   let [ti, tj] = cellOf(tx, tz); const [si, sj] = cellOf(sx, sz); let moved = false;
   if (!COST[tj * NG + ti]) { let b = 1e9, bi = -1, bj = -1; for (let R = 1; R < 26 && bi < 0; R++) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const u = ti + i, v = tj + j; if (u < 0 || v < 0 || u >= NG || v >= NG || !COST[v * NG + u]) continue; const d = i * i + j * j; if (d < b) { b = d; bi = u; bj = v; } } if (bi < 0) return null; ti = bi; tj = bj; moved = true; }
   nStamp += 2; const heap = [], hk = [], push = (k, f) => { let i = heap.length; heap.push(k); hk.push(f); while (i) { const p = i - 1 >> 1; if (hk[p] <= f) break; heap[i] = heap[p]; hk[i] = hk[p]; i = p; } heap[i] = k; hk[i] = f; }, pop = () => { const t = heap[0], k = heap.pop(), f = hk.pop(), n = heap.length; if (n) { let i = 0; for (; ;) { let c = i * 2 + 1; if (c >= n) break; if (c + 1 < n && hk[c + 1] < hk[c]) c++; if (hk[c] >= f) break; heap[i] = heap[c]; hk[i] = hk[c]; i = c; } heap[i] = k; hk[i] = f; } return t; };
@@ -25,7 +27,7 @@ function findPath(sx, sz, tx, tz) {
     const k = pop(); if (nS[k] === nStamp + 1) continue; nS[k] = nStamp + 1; if (k === g) { found = true; best = k; break; } const h = hh(k); if (h < bh) { bh = h; best = k; } const x = k % NG, y = k / NG | 0;
     for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { if (!a && !b) continue; const u = x + a, v = y + b; if (u < 0 || v < 0 || u >= NG || v >= NG) continue; const q = v * NG + u; if (!COST[q] || nS[q] === nStamp + 1) continue; if (a && b && (!COST[y * NG + u] || !COST[v * NG + x])) continue; const c = nG[k] + (a && b ? 1.414 : 1) * (COST[q] + COST[k]) * .5; if (nS[q] !== nStamp || c < nG[q]) { nG[q] = c; nS[q] = nStamp; nF[q] = k; push(q, c + hh(q)); } }
   }
-  const P = []; for (let k = best; k !== -1; k = nF[k]) P.push([(k % NG + .5) * GC - HALF, ((k / NG | 0) + .5) * GC - HALF]); P.reverse(); if (found && !moved) P.push([tx, tz]);
+  const P = []; for (let k = best; k !== -1; k = nF[k]) P.push([(k % NG + .5) * GC - GH, ((k / NG | 0) + .5) * GC - GH]); P.reverse(); if (found && !moved) P.push([tx, tz]);
   const O = []; let cx = sx, cz = sz, i = 0; while (i < P.length) { let j = Math.min(P.length - 1, i + 40); while (j > i && !clearLine(cx, cz, P[j][0], P[j][1])) j--; O.push(P[j]);[cx, cz] = P[j]; i = j + 1; } return O;
 }
 
@@ -73,7 +75,7 @@ class HeroController {
 class RTSCamera {
   constructor(cam) { this.cam = cam; this.f = V3(); this.tf = V3(); this.yaw = 0; this.tyaw = 0; this.d = 120; this.td = 17; this.tilt = 0; this.ttilt = 0; this.follow = true; this.min = 3; this.max = 120; }
   pitch(d) { return lerp(.30, 1.0, Math.pow(sstep(2, 85, d), .55)); }
-  pan(dx, dz) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw); this.tf.x += c * dx + s * dz; this.tf.z += -s * dx + c * dz; const l = Math.hypot(this.tf.x, this.tf.z), m = 215; if (l > m) { this.tf.x *= m / l; this.tf.z *= m / l; } this.follow = false; }
+  pan(dx, dz) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw); this.tf.x += c * dx + s * dz; this.tf.z += -s * dx + c * dz; const B = this.base || { x: 0, z: 0, m: 215 }, X = this.tf.x - B.x, Z = this.tf.z - B.z, l = Math.hypot(X, Z), m = B.m; if (l > m) { this.tf.x = B.x + X * m / l; this.tf.z = B.z + Z * m / l; } this.follow = false; }
   zoom(k) { this.td = clamp(this.td * Math.exp(k), this.min, this.max); }
   update(dt, target) {
     if (this.follow) this.tf.set(target.x, target.y, target.z); const k = 1 - Math.exp(-dt * (this.follow ? 9 : 11)), kz = 1 - Math.exp(-dt * (this.intro ? 1.5 : 7)); if (this.intro && Math.abs(this.d - this.td) < .8) this.intro = false;

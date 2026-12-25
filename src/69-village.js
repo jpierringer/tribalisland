@@ -1,5 +1,5 @@
 /* ===== The village: pigpen, hut and cellar; piglets are carried home, raised, bred and milked ===== */
-const FOOD = ['berry', 'tuber', 'seaweed', 'fish', 'midfish', 'bigfish', 'grouper', 'tuna', 'milk', 'meat', 'smoked', 'smokefish'], FEED = { tuber: 3, seaweed: 1, berry: 1 };
+const FOOD = ['berry', 'tuber', 'seaweed', 'fish', 'midfish', 'bigfish', 'grouper', 'tuna', 'milk', 'meat', 'smoked', 'smokefish', 'coco', 'banana', 'egg'], FEED = { tuber: 3, seaweed: 1, berry: 1 };
 const BUILD = {
   pen: { name: 'Pigpen', need: { stick: 10, reed: 12 }, r: 3.5, time: 16, note: 'Stakes woven with reeds. Room for eight pigs.' },
   hut: { name: 'Hut', need: { stick: 8, mud: 12, grass: 12 }, r: 2.7, time: 24, note: 'Mud walls on a frame of sticks, under a grass roof.' },
@@ -80,6 +80,8 @@ class Village {
   get stored() { return FOOD.reduce((a, k) => a + (this.stock[k] || 0), 0); }
   get room() { return Math.max(0, this.cap - this.stored); }
   has(n) { return Object.entries(n).every(([k, v]) => (this.stock[k] || 0) >= v); }
+  /* those who are on the home island right now */
+  here() { const L = this.members().filter(u => !this.voyage?.away(u)); return L.length ? L : [this.hero]; }
   members() { return [this.hero, ...this.crew.filter(c => c.joined).map(c => c.u)]; }
   T(u) { return this.crew.find(c => c.u === u); }
   name(u) { return this.T(u)?.name || 'Hero'; }
@@ -97,7 +99,7 @@ class Village {
   aim(g) { if (g && this.placing === 'raft') { this.cur = this.raft.snap(g); return; } this.cur = g && { x: g.x, z: g.z, why: this.problem(this.placing, g.x, g.z) }; }
   place(g) { this.aim(g); if (!this.cur) return; if (this.cur.why) { this.say(this.cur.why); return; } const k = this.placing, { x, z, yaw } = this.cur, n = BUILD[k].need; if (!this.has(n)) { this.cancel(); return; } for (const q in n) this.stock[q] -= n[q]; this.cancel(); const q = this.raise(k, x, z, yaw ?? this.yaw(k, x, z), .001); this.keep(); this.builders(q); }
   /* everyone lends a hand, but the raft is Hero's own work */
-  builders(q) { this.work(q, q.k === 'raft' ? [this.hero] : this.members()); if (q.k === 'raft') this.say('Hero walks down to the beach to build the raft'); }
+  builders(q) { this.work(q, q.k === 'raft' ? [this.hero] : this.here()); if (q.k === 'raft') this.say('Hero walks down to the beach to build the raft'); }
   raise(k, x, z, yaw, p, id = this.free(k)) {
     const g = this.g(k).clone(), m = new THREE.Mesh(g, this.mat), r = BUILD[k].r, ys = [0, 1, 2, 3, 4, 5, 6, 7].map(i => heightAt(x + Math.cos(i * .785) * r * .8, z + Math.sin(i * .785) * r * .8)); m.position.set(x, k === 'pen' ? heightAt(x, z) : k === 'sundial' ? Math.max(...ys, heightAt(x, z)) + .05 : Math.min(...ys) + .04, z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; this.scene.add(m);
     if (k === 'pen') { const a = g.attributes.position, s = Math.sin(yaw), c = Math.cos(yaw), y0 = heightAt(x, z); for (let i = 0; i < a.count; i++) { const X = a.getX(i), Z = a.getZ(i); a.setY(i, a.getY(i) + heightAt(x + X * c + Z * s, z - X * s + Z * c) - y0); } g.computeBoundingSphere(); }     // the fence follows the ground
@@ -148,14 +150,14 @@ class Village {
   trough(q, s) { const c = Math.cos(q.yaw), n = Math.sin(q.yaw), lx = (Math.random() - .5) * .9, lz = -1.55 + s * .2; return [q.x + lx * c + lz * n, q.z - lx * n + lz * c]; }
   /* ---- what each building offers ---- */
   info() {
-    const q = this.sites[this.open]; if (!q) return null; const s = this.stock, B = BUILD[q.k], u = [...this.members()].find(v => (!v.lock || v.pose === 'sit') && !v.carry && !(v === this.hero && this.hunt.blocksFire)) || this.hero, A = []; if (q.p < 1) return { h: B.name, p: `${Math.floor(q.p * 100)}% built`, a: [['Keep building', true, () => this.builders(q)]] }; if (q.k === 'raft') return this.raft.card(q);
+    const q = this.sites[this.open]; if (!q) return null; const s = this.stock, B = BUILD[q.k], u = [...this.here()].find(v => (!v.lock || v.pose === 'sit') && !v.carry && !(v === this.hero && this.hunt.blocksFire)) || this.hero, A = []; if (q.p < 1) return { h: B.name, p: `${Math.floor(q.p * 100)}% built`, a: [['Keep building', true, () => this.builders(q)]] }; if (q.k === 'raft') return this.raft.card(q);
     if (q.k === 'hut') return this.family?.hutCard(q) || { h: 'Hut', p: `${this.all('hut').length > 1 ? this.all('hut').length + ' huts, room for ' + this.all('hut').length * 4 : 'Sleeps four'}. ${this.family?.people ?? this.members().length} in your tribe so far. With a home to return to, Peng gathers by herself: press J.`, a: [] };
     if (q.k === 'cellar') return { h: 'Cellar', p: `${this.stored} of ${this.cap} food and drink. ` + (FOOD.filter(k => s[k]).map(k => `${KIND[k].name} ${s[k]}`).join(', ') || 'Nothing stored yet') + '.', a: [] };
     if (q.k === 'sundial') return { h: 'Sundial', p: this.dial?.() || '', a: [] };
     const pigs = this.inPen(q), big = pigs.filter(p => p.big), sm = pigs.length - big.length, milk = pigs.filter(p => p.milk >= 1).length, food = Object.keys(FEED).find(k => s[k] > 0), preg = pigs.find(p => p.preg > 0), pair = big.some(p => p.f) && big.some(p => !p.f);
     const full = q.feed <= 0 ? 'hungry' : q.feed < 4 ? 'nearly out of food' : 'well fed'; A.push([food ? `Feed them ${KIND[food].name.toLowerCase()}` : 'Feed them (no plants stored)', food && q.feed < 14, () => this.once(u, q, 1.6, () => { let n = 0; while (n < 3 && s[food] > 0 && q.feed < 15) { s[food]--; q.feed += FEED[food]; n++; } this.say(this.name(u) + ' fed the pigs'); })]);
     A.push([milk ? `Milk ${milk === 1 ? 'the sow' : milk + ' sows'}` : 'No milk yet', milk > 0 && this.room > 0, () => this.once(u, q, 2.6, () => { let n = 0; for (const p of pigs) if (p.milk >= 1 && this.room > 0) { p.milk = 0; s.milk = (s.milk || 0) + 2; n += 2; } this.say(this.name(u) + ` brought back ${n} milk`); })]); A.push([big.length > 2 ? 'Take one for meat' : 'Keep a grown pair to breed', big.length > 2 && this.room > 0, () => this.once(u, q, 2, () => { const m = big.filter(p => !p.f), f = big.filter(p => p.f), p = m.length > 1 ? m[0] : f.length > 1 ? f[0] : null; if (!p || !this.pigs.includes(p)) return; this.unmesh(p); this.pigs.splice(this.pigs.indexOf(p), 1); const n = Math.min(6, this.room); s.meat = (s.meat || 0) + n; s.bone = (s.bone || 0) + 2; s.leather = (s.leather || 0) + 2; this.say(`${n} meat, 2 leather and 2 bones for the store`); })]);
-    const W = this.post?.at(q.id) || [], K = this.crew.find(c => c.name === 'Kai'); for (const [n, v] of [['Hero', this.hero], ...(K?.joined ? [['Kai', K.u]] : [])]) A.push(v.deck != null ? [`${n} is at sea`, false, () => {}] : W.includes(v) ? [`${n} is on guard. Relieve him`, true, () => { this.post.relieve(v); this.dirty = true; }] : [`${n}, guard the piglets`, true, () => { this.assign(v, q); }]);
+    const W = this.post?.at(q.id) || [], K = this.crew.find(c => c.name === 'Kai'); for (const [n, v] of [['Hero', this.hero], ...(K?.joined ? [['Kai', K.u]] : [])]) A.push(this.voyage?.away(v) ? [`${n} is away on the boat`, false, () => {}] : v.deck != null ? [`${n} is at sea`, false, () => {}] : W.includes(v) ? [`${n} is on guard. Relieve him`, true, () => { this.post.relieve(v); this.dirty = true; }] : [`${n}, guard the piglets`, true, () => { this.assign(v, q); }]);
     return { h: 'Pigpen', p: (W.length ? `${W.map(v => this.name(v)).join(' and ')} ${W.length > 1 ? 'keep' : 'keeps'} the stork away. ` : '') + (pigs.length ? `${big.length} grown, ${sm} young, ${full}. ` + (sm && q.feed > 0 ? `The next is grown ${span((1 - Math.max(...pigs.filter(p => !p.big).map(p => p.age))) * GROW)}. ` : '') + (preg ? `Piglets are due ${span((1 - Math.max(...pigs.map(p => p.preg))) * CARRY)}.` : pair ? '' : sm ? '' : 'They need a grown boar and sow to breed.') : 'Empty. Carry piglets here.'), a: A };
   }
   pigAt(ray) { let b = null; for (const k of this.orphans()) { const v = k.pos.clone().add(V3(0, .2, 0)).sub(ray.o), d = v.sub(ray.d.clone().multiplyScalar(v.dot(ray.d))).length(); if (d < .5 + this.rts.d * .01 && (!b || d < b[0])) b = [d, k]; } return b?.[1]; }

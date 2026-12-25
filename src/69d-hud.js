@@ -1,6 +1,6 @@
 /* ===== Screen controls for any size: speed dial, tribe directory, slide-out actions, and fingers ===== */
 /* TOUCH turns on with the first finger. Texts written for a keyboard are reworded on the way to the screen */
-const SCREEN = { touch: false, compact: false }, KEYWORD = { K: 'Craft', J: 'Gather', N: 'Eat', M: 'Rest', Y: 'Plant', O: 'Tent', L: 'Fish', Z: 'Sneak', T: 'the button that lights up', U: 'Weapon', V: 'Dodge', P: 'Drop', I: 'the chest', G: 'Follow', B: 'Campfire', C: 'Camp', X: 'the fire button', 1: 'Hero', 2: 'Peng', 3: 'Kai' };
+const SCREEN = { touch: false, compact: false }, KEYWORD = { K: 'Craft', J: 'Gather', N: 'Eat', M: 'Rest', Y: 'Plant', O: 'Tent', L: 'Fish', Z: 'Sneak', T: 'the button that lights up', U: 'Weapon', V: 'Dodge', P: 'Drop', I: 'the chest', G: 'Follow', B: 'Campfire', C: 'Camp', X: 'the fire button', 1: 'Hero', 2: 'Peng', 3: 'Kai', 4: 'Nalu' };
 const touchy = s => !SCREEN.touch || !s ? s : s.replace(/ with ([1-3])\b/g, '').replace(/\b([Pp])ress ([A-Z0-9])\b/g, (_, p, k) => (p === 'P' ? 'Tap ' : 'tap ') + (KEYWORD[k] || k)).replace(/ \([A-Z0-9]\)/g, '').replace(/\bPress\b/g, 'Tap').replace(/\bpress\b/g, 'tap').replace(/\bHold the button to\b/g, 'Hold to').replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap').replace(/\bScroll, or drag with the right button, to turn it/g, 'Twist with two fingers to turn it').replace(/\bScroll to turn\b/g, 'Twist with two fingers to turn');
 
 /* one finger taps and drags, two fingers pinch, twist and tilt. H says what each of them means */
@@ -28,8 +28,8 @@ function touchInput(canvas, H) {
 const ACTION = {
   weapon: ['btnWeapon', 'There is nothing to change to yet'], sneak: ['btnSneak', 'Not with full arms'], run: ['gait', ''], craft: ['btnCraft', 'Crafting happens at camp'], follow: ['btnFollow', 'There is nobody to call yet'], forage: ['btnForage', 'Peng gathers by herself once there is a hut'], fish: ['btnFish', 'Stand by the pond or the sea to fish'], eat: ['btnEat', 'Not hungry, or nothing to eat here'], rest: ['btnSleep', 'Rest by the fire at camp once it is dark'], tent: ['btnTent', 'For a tent, walk a little way out from camp'], plant: ['btnPlant', 'Peng can dig up a glowbell at night. Then she can plant it.'], ask: ['btnAsk', 'Bring Hero close to Peng first'], fire: ['btnFire', 'Stand by the campfire to move it'], camp: ['campCard', 'You are at camp'], drop: ['btnDrop', 'There is nothing to put down'],
 };
-const CANDO = { hero: ['weapon', 'sneak', 'run', 'craft', 'follow', 'fish', 'eat', 'rest', 'tent', 'plant', 'ask', 'fire', 'camp', 'drop'], peng: ['forage', 'follow', 'plant', 'fish', 'eat', 'craft', 'camp', 'drop'], kai: ['fish', 'follow', 'eat', 'craft', 'camp', 'drop'] };
-const FAVS = { hero: ['craft', 'sneak'], peng: ['forage', 'follow'], kai: ['fish', 'follow'] };
+const CANDO = { hero: ['weapon', 'sneak', 'run', 'craft', 'follow', 'fish', 'eat', 'rest', 'tent', 'plant', 'ask', 'fire', 'camp', 'drop'], peng: ['forage', 'follow', 'plant', 'fish', 'eat', 'craft', 'camp', 'drop'], kai: ['fish', 'follow', 'eat', 'craft', 'camp', 'drop'], nalu: ['follow', 'eat', 'craft', 'camp', 'drop'] };
+const FAVS = { hero: ['craft', 'sneak'], peng: ['forage', 'follow'], kai: ['fish', 'follow'], nalu: ['follow', 'eat'] };
 
 const attr = (e, k, v) => { v = String(v); if (e.getAttribute(k) !== v) e.setAttribute(k, v); };
 class Screen {

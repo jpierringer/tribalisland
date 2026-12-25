@@ -82,36 +82,41 @@ function buildHeights(only) {
     GRASS[k] = clamp(sstep(.85, .5, sl) * (1 - sstep(.25, .6, SAND[k])) * dry * sstep(.4, 1.6, H[k]) * (.82 + .5 * fbm(x * .05, z * .05, 2, 8)), 0, 1);
   }
 }
+/* every square of ground: home first, then the other islands (11-isles.js). Between them there is only deep sea */
+const TILES = [{ id: 'home', name: 'Home', x: 0, z: 0, half: HALF, n: N, ax: 0, az: 0, H, GRASS, SAND, WL }];
+const tileAt = (x, z) => { for (const T of TILES) if (Math.abs(x - T.x) <= T.half && Math.abs(z - T.z) <= T.half) return T; return null; };
 /* bilinear samplers used by gameplay */
-function sample(A, x, z) {
-  const u = clamp((x + HALF) / CELL, 0, N - 1.001), v = clamp((z + HALF) / CELL, 0, N - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i;
-  return (A[k] * (1 - a) + A[k + 1] * a) * (1 - b) + (A[k + N] * (1 - a) + A[k + N + 1] * a) * b;
+function sample(T, A, x, z) {
+  const n = T.n, u = clamp((x - T.x + T.half) / CELL, 0, n - 1.001), v = clamp((z - T.z + T.half) / CELL, 0, n - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i;
+  return (A[k] * (1 - a) + A[k + 1] * a) * (1 - b) + (A[k + n] * (1 - a) + A[k + n + 1] * a) * b;
 }
-const heightAt = (x, z) => sample(H, x, z);
-const waterAt = (x, z) => { const i = clamp((x + HALF) / CELL | 0, 0, N - 2), j = clamp((z + HALF) / CELL | 0, 0, N - 2), k = j * N + i; return Math.max(WL[k], WL[k + 1], WL[k + N], WL[k + N + 1]); };
+const HOME = TILES[0], heightAt = (x, z) => { if (x >= -HALF && x <= HALF && z >= -HALF && z <= HALF) return sample(HOME, H, x, z); const T = tileAt(x, z); return T ? sample(T, T.H, x, z) : -9; };
+const sandAt = (x, z) => { const T = tileAt(x, z); return T ? sample(T, T.SAND, x, z) : 0; };
+const waterAt = (x, z) => { if (!(x >= -HALF && x <= HALF && z >= -HALF && z <= HALF)) return 0; const i = clamp((x + HALF) / CELL | 0, 0, N - 2), j = clamp((z + HALF) / CELL | 0, 0, N - 2), k = j * N + i; return Math.max(WL[k], WL[k + 1], WL[k + N], WL[k + N + 1]); };
 const slopeAt = (x, z) => Math.hypot(heightAt(x + 1, z) - heightAt(x - 1, z), heightAt(x, z + 1) - heightAt(x, z - 1)) / 2;
 
 function makeHeightTexture() {
-  const d = new Uint16Array(N * N * 4), f = THREE.DataUtils.toHalfFloat;
-  for (let k = 0; k < N * N; k++) { d[k * 4] = f(H[k]); d[k * 4 + 1] = f(GRASS[k]); d[k * 4 + 2] = f(WL[k]); d[k * 4 + 3] = f(SAND[k]); }
-  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+  const d = new Uint16Array(HTW * HTH * 4), f = THREE.DataUtils.toHalfFloat; for (let k = 0; k < HTW * HTH; k++) d[k * 4] = f(-9);
+  for (const T of TILES) for (let j = 0; j < T.n; j++) for (let i = 0; i < T.n; i++) { const k = j * T.n + i, o = ((j + T.az) * HTW + i + T.ax) * 4; d[o] = f(T.H[k]); d[o + 1] = f(T.GRASS[k]); d[o + 2] = f(T.WL ? T.WL[k] : 0); d[o + 3] = f(T.SAND[k]); }
+  const t = new THREE.DataTexture(d, HTW, HTH, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 /* bare ground: no grass grows inside this ellipse, until it is given back */
 function bareGround(x, z, rx, rz, bare) {
-  const t = U.uHT.value, f = THREE.DataUtils.toHalfFloat; for (let j = Math.floor((z - rz + HALF) / CELL) - 1; j <= (z + rz + HALF) / CELL + 1; j++) for (let i = Math.floor((x - rx + HALF) / CELL) - 1; i <= (x + rx + HALF) / CELL + 1; i++) { const X = i * CELL - HALF, Z = j * CELL - HALF, k = j * N + i; if (((X - x) / rx) ** 2 + ((Z - z) / rz) ** 2 < 1) t.image.data[k * 4 + 1] = f(bare ? 0 : GRASS[k]); } t.needsUpdate = true;
+  const T = tileAt(x, z); if (!T) return; const X0 = T.x - T.half, Z0 = T.z - T.half, t = U.uHT.value, f = THREE.DataUtils.toHalfFloat, n = T.n; for (let j = Math.max(0, Math.floor((z - rz - Z0) / CELL) - 1); j <= Math.min(n - 1, (z + rz - Z0) / CELL + 1); j++) for (let i = Math.max(0, Math.floor((x - rx - X0) / CELL) - 1); i <= Math.min(n - 1, (x + rx - X0) / CELL + 1); i++) { const X = i * CELL + X0, Z = j * CELL + Z0; if (((X - x) / rx) ** 2 + ((Z - z) / rz) ** 2 < 1) t.image.data[((j + T.az) * HTW + i + T.ax) * 4 + 1] = f(bare ? 0 : T.GRASS[j * n + i]); } t.needsUpdate = true;
 }
 
-function makeTerrain(light) {
+/* one square of ground: fine pieces for close by, and one simple shape for when it is only a coast on the horizon. `tone`: its own sand and rock */
+function makeTerrain(light, T = HOME, tone = {}) {
   const mat = softLight(Object.assign(new THREE.MeshStandardMaterial({ roughness: .95 }), { defines: { STANDARD: '', ...(light ? { LIGHT: 1 } : {}) } }), {
-    key: 'terrain' + (light ? 'l' : ''), wrap: [.12, .1, .06], rim: .03, spec: .3,
-    pars: `vec3 tGrad; float tWet; float tRock;
+    uniforms: { uS0: { value: new THREE.Vector3(...(tone.s0 || [.62, .47, .29])) }, uS1: { value: new THREE.Vector3(...(tone.s1 || [.80, .66, .45])) }, uRk: { value: new THREE.Vector3(...(tone.rock || [1, 1, 1])) } }, key: 'terrain' + (light ? 'l' : ''), wrap: [.12, .1, .06], rim: .03, spec: .3,
+    pars: `uniform vec3 uS0,uS1,uRk; vec3 tGrad; float tWet; float tRock;
 ${ROCK_GLSL}`,
     frag: `
       vec4 T=ht(vWP.xz); vec3 wn=normalize(inverseTransformDirection(normalize(vNormal),viewMatrix));
       vec2 p=vWP.xz; vec4 n1=texture2D(uNoise,p*.031),n2=texture2D(uNoise,p*.17),n3=texture2D(uNoise,p*.9);
-      float hgt=0.; bool rk=wn.y<.89; vec3 rock=vec3(0.); if(rk) rock=rockCol(vWP,wn,hgt); /* flatter ground never shows its rock */
+      float hgt=0.; bool rk=wn.y<.89; vec3 rock=vec3(0.); if(rk) rock=rockCol(vWP,wn,hgt)*uRk; /* flatter ground never shows its rock */
       vec3 grass=grassColor(p),moss=grass*.8; float gfar=smoothstep(26.,95.,length(vViewPosition)); grass*=mix(.62,1.05,gfar); grass*=.82+.36*n3.a;
-      vec3 sand=mix(vec3(.62,.47,.29),vec3(.80,.66,.45),n1.r*.6+n2.g*.4)*(.93+.14*n3.a);
+      vec3 sand=mix(uS0,uS1,n1.r*.6+n2.g*.4)*(.93+.14*n3.a);
       vec3 dirt=mix(vec3(.17,.105,.055),vec3(.30,.20,.11),n2.r)*(.8+.4*n3.a);
       float gm=smoothstep(.22,.62,T.g+(n2.g-.5)*.55+(n1.g-.5)*.25)*(1.-campMask(p)*.92);
       vec3 c=mix(dirt,sand,smoothstep(.2,.55,T.a+(n2.r-.5)*.35)); c=mix(c,grass,gm);
@@ -128,19 +133,19 @@ ${ROCK_GLSL}`,
       if(tRock>.01){ vec3 dx=dFdx(vWP),dy=dFdy(vWP); float hs=texture2D(uNoise,vec2(vWP.x+vWP.z,vWP.y)*.09).r+texture2D(uNoise,vec2(vWP.x-vWP.z,vWP.y)*.21).g*.5; float hx=dFdx(hs),hy=dFdy(hs); vec3 vx=dFdx(-vViewPosition),vy=dFdy(-vViewPosition); vec3 r1=cross(vy,normal),r2=cross(normal,vx); float dt=dot(vx,r1); normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*.55*tRock); }`,
     rfrag: 'roughnessFactor=mix(.95,.32,tWet);',
   });
-  const group = new THREE.Group(); group.name = 'ground'; const Q = 64, C = (N - 1) / Q, V = Q + 1, idx = new Uint16Array(Q * Q * 6); let o = 0;
-  for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) { const a = j * V + i; if ((i + j) & 1) { idx.set([a, a + V, a + 1, a + 1, a + V, a + V + 1], o); } else { idx.set([a, a + V, a + V + 1, a, a + V + 1, a + 1], o); } o += 6; }
-  const index = new THREE.BufferAttribute(idx, 1);
-  for (let cj = 0; cj < C; cj++) for (let ci = 0; ci < C; ci++) {
-    const P = new Float32Array(V * V * 3), NR = new Float32Array(V * V * 3); let mx = -99;
-    for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) {
-      const gi = ci * Q + i, gj = cj * Q + j, k = gj * N + gi, q = (j * V + i) * 3;
-      P[q] = gi * CELL - HALF; P[q + 1] = H[k]; P[q + 2] = gj * CELL - HALF; mx = Math.max(mx, H[k]);
-      const nx = H[gj * N + Math.max(0, gi - 1)] - H[gj * N + Math.min(N - 1, gi + 1)], nz = H[Math.max(0, gj - 1) * N + gi] - H[Math.min(N - 1, gj + 1) * N + gi], l = Math.hypot(nx, 2 * CELL, nz);
-      NR[q] = nx / l; NR[q + 1] = 2 * CELL / l; NR[q + 2] = nz / l;
+  const group = new THREE.Group(); group.name = 'ground'; const n = T.n, h = T.H, Q = 64, C = (n - 1) / Q, V = Q + 1, X0 = T.x - T.half, Z0 = T.z - T.half;
+  const weave = q => { const v = q + 1, idx = new Uint16Array(q * q * 6); let o = 0; for (let j = 0; j < q; j++) for (let i = 0; i < q; i++) { const a = j * v + i; if ((i + j) & 1) { idx.set([a, a + v, a + 1, a + 1, a + v, a + v + 1], o); } else { idx.set([a, a + v, a + v + 1, a, a + v + 1, a + 1], o); } o += 6; } return new THREE.BufferAttribute(idx, 1); };
+  const piece = (i0, j0, q, st, index) => {
+    const v = q + 1, P = new Float32Array(v * v * 3), NR = new Float32Array(v * v * 3); let mx = -99;
+    for (let j = 0; j < v; j++) for (let i = 0; i < v; i++) {
+      const gi = i0 + i * st, gj = j0 + j * st, k = gj * n + gi, o = (j * v + i) * 3;
+      P[o] = gi * CELL + X0; P[o + 1] = h[k]; P[o + 2] = gj * CELL + Z0; mx = Math.max(mx, h[k]);
+      const nx = h[gj * n + Math.max(0, gi - st)] - h[gj * n + Math.min(n - 1, gi + st)], nz = h[Math.max(0, gj - st) * n + gi] - h[Math.min(n - 1, gj + st) * n + gi], l = Math.hypot(nx, 2 * CELL * st, nz);
+      NR[o] = nx / l; NR[o + 1] = 2 * CELL * st / l; NR[o + 2] = nz / l;
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(NR, 3)); g.setIndex(index); g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = mx > 8; m.matrixAutoUpdate = false; m.userData.terrain = true; group.add(m);
-  }
-  return group;
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = st === 1; m.castShadow = st === 1 && mx > 8; m.matrixAutoUpdate = false; m.userData.terrain = true; return [m, mx];
+  };
+  const index = weave(Q), near = new THREE.Group(); for (let cj = 0; cj < C; cj++) for (let ci = 0; ci < C; ci++) { const [m, mx] = piece(ci * Q, cj * Q, Q, 1, index); if (T === HOME || mx > -8.9) near.add(m); }
+  const st = T === HOME ? 5 : 4, far = piece(0, 0, (n - 1) / st, st, weave((n - 1) / st))[0]; far.visible = false; group.add(near, far); group.userData = { T, near, far }; return group;
 }
