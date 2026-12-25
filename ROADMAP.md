@@ -51,7 +51,7 @@
 - The goal shows one unfinished step, and opens on a tap.
 - The hand never covers the work: tools reach out above the finger, and strokes and circles can be made anywhere on the bench. New crafts follow this rule.
 - Speed: people far away use simpler shapes, and only grass in view is planted (`src/50b-savings.js`). `tests/perf.mjs` counts what is drawn. Next in line: palms and their shadows, terrain.
-- Still to do: watch frame rate, heat and battery on real phones, and share a save between devices.
+- Still to do: watch frame rate, heat and battery on real phones.
 
 ## The stork
 
@@ -79,3 +79,8 @@
 ## The stream
 
 - It winds now. The island is laid out on the old line and then bent (`src/48-bend.js`), so saved camps and plants keep their places.
+
+## Accounts
+
+- An email and a PIN, on top of anonymous Supabase sessions. See `supabase/README.md`.
+- Only play counts: a device nobody touches never overwrites one that is being played.

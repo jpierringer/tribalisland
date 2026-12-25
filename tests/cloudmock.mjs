@@ -1,0 +1,15 @@
+/* A small stand-in for Supabase in front of a real Postgres with supabase/tribal.sql loaded. Start one with: see supabase/README */
+import pg from 'pg';import {randomUUID as id} from 'crypto';
+const db=new pg.Pool({host:process.env.PGHOST||'/tmp/pgd',port:5544,user:'postgres',database:'t',max:6});
+const tok=new Map(),ref=new Map();export const mails=[];export const net={down:false,log:[]};
+const give=c=>{const a='a'+id(),r='r'+id();tok.set(a,c);ref.set(r,c);return{access_token:a,refresh_token:r,expires_in:3600}};
+export async function supa(route){const q=route.request(),u=new URL(q.url()),H={'access-control-allow-origin':'*','access-control-allow-headers':'*'};if(q.method()=='OPTIONS')return route.fulfill({status:200,headers:H});if(net.down)return route.abort();
+ const send=(status,o)=>route.fulfill({status,headers:H,contentType:'application/json',body:JSON.stringify(o)}).catch(()=>{});const b=JSON.parse(q.postData()||'{}'),now=Date.now()/1000|0,path=u.pathname;net.log.push(path.split('/').pop());
+ if(path=='/auth/v1/signup'){const s=id();await db.query('insert into auth.users values($1,null,true)',[s]);return send(200,give({sub:s,role:'authenticated',is_anonymous:true,amr:[{method:'anonymous',timestamp:now}]}))}
+ if(path=='/auth/v1/token'){const c=ref.get(b.refresh_token);return c?send(200,give(c)):send(400,{error_description:'Invalid Refresh Token'})}
+ if(path=='/auth/v1/otp'){const c=String(1e5+Math.random()*9e5|0);mails.push({to:b.email,code:c});return send(200,{})}
+ if(path=='/auth/v1/verify'){const m=mails.find(m=>m.to==b.email&&m.code==b.token);if(!m)return send(403,{error_code:'otp_expired',msg:'Token has expired or is invalid'});mails.splice(mails.indexOf(m),1);let r=await db.query('select id from auth.users where email=$1',[b.email]);let s=r.rows[0]?.id;if(!s){s=id();await db.query('insert into auth.users values($1,$2,false)',[s,b.email])}const ses=id();await db.query('insert into auth.sessions values($1,$2,null)',[ses,s]);return send(200,give({sub:s,role:'authenticated',email:b.email,is_anonymous:false,session_id:ses,amr:[{method:'otp',timestamp:now}]}))}
+ if(path=='/auth/v1/logout')return send(204,{});
+ const fn=path.split('/').pop();if(!/^[a-z_]+$/.test(fn)||q.headers()['content-profile']!='tribal')return send(406,{code:'PGRST106'});const c=tok.get((q.headers().authorization||'').slice(7));const k=Object.keys(b),x=await db.connect();
+ try{await x.query('begin');await x.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify(c||{role:'anon'})]);await x.query('set local role '+(c?'authenticated':'anon'));const r=await x.query(`select tribal.${fn}(${k.map((n,i)=>`${n} => $${i+1}`).join(',')}) r`,k.map(n=>b[n]&&typeof b[n]=='object'?JSON.stringify(b[n]):b[n]));await x.query('commit');return send(200,r.rows[0].r===''?null:r.rows[0].r)}catch(e){await x.query('rollback');return send(400,{code:e.code,message:e.message})}finally{x.release()}}
+export const sql=(q,a)=>db.query(q,a).then(r=>r.rows);export const done=()=>db.end();
