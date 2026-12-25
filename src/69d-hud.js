@@ -66,7 +66,7 @@ class Screen {
     for (const b of $('traygrid').children) { const k = b.dataset.a, l = this.dress(b, k), s = b.querySelector('span'); if (s.textContent !== l) s.textContent = l; b.classList.toggle('star', this.edit && F.includes(k)); if (this.edit) b.dataset.off = false; } $('trayempty').hidden = L.length > 0;
   }
   /* ---- placing with a finger: the preview waits in the middle, follows a drag, and is set down with the check mark ---- */
-  touchPlace(on) { const act = on && SCREEN.touch; if (!!act !== !!this.spot) { this.spot = act ? this.ground(innerWidth / 2, innerHeight * .46) : null; $('confirm').hidden = !this.spot; document.body.classList.toggle('placing', !!this.spot); if (act) { this.tray(false); this.dir(false); } } if (!this.spot) return null; return this.screen(this.spot); }
+  touchPlace(on) { const act = on && SCREEN.touch; if (!!act !== !!this.spot) { this.spot = act ? this.start?.() || this.ground(innerWidth / 2, innerHeight * .46) : null; $('confirm').hidden = !this.spot; document.body.classList.toggle('placing', !!this.spot); if (act) { this.tray(false); this.dir(false); } } if (!this.spot) return null; return this.screen(this.spot); }
   move(x, y) { const g = this.ground(x, y); if (g) this.spot = g; }
   place(b) { if (!this.spot) return; const p = this.screen(this.spot); this.order([p[0] / innerWidth * 2 - 1, 1 - p[1] / innerHeight * 2], false, b); }
   /* ---- a few times a second ---- */

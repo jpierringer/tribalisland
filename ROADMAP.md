@@ -61,6 +61,18 @@
 - It risks the pen only when it is starving, and it can be seen circling first. A grown sow in the pen may fight it off.
 - Ideas: throwing the spear at it, its feathers and bill as things to make from, a nest with eggs, a roof for the pen.
 
+## The sea
+
+- Hero builds a raft on the beach (`src/63-raft.js`). Kai paddles it anywhere around the island and fishes from it with a line, a spear or a net.
+- Tuna travel in one school that leaps and moves along the coast. Groupers live off the raft in any deep water. The goliath grouper takes only a whole catfish on a bone hook.
+- A shark comes for what fights on the line. Hauling holds the fish still for it; letting go lets the fish dodge. It takes pieces out of the giant rather than all of it.
+- The catch stays on deck until somebody carries it home.
+- Ideas: passengers, a sail, weather and waves, a dugout canoe made with the axe, other islands beyond the edge.
+
+## Pictures
+
+- Every material and every thing to make has a drawing in `src/61b-icons.js`, used in the crafting menu and the inventory. New ones need one too; `tests/menu.mjs` reports any that are missing.
+
 ## The stream
 
 - It winds now. The island is laid out on the old line and then bent (`src/48-bend.js`), so saved camps and plants keep their places.

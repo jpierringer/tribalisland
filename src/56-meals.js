@@ -3,8 +3,8 @@ const HUNGER = 6, MEALTIME = 65, HUNGRY = 35, SIPS = 4, PACK = 8; // points of 1
 class Meals {
   constructor(o) { Object.assign(this, o); this.warn = new Map(); this.dry = new Map(); }
   get need() { return (this.members().length + (this.kids?.() || 0)) * HUNGER * 24; }
-  /* how long the store lasts, in days. Two small fish are kept back as bait once there is a fisherman */
-  spare(k) { return Math.max(0, (this.stock[k] || 0) - (k === 'fish' && this.tools.hooks ? 2 : 0)); }
+  /* how long the store lasts, in days. Two small fish are kept back as bait once there is a fisherman, and a catfish once there is a raft */
+  spare(k) { return Math.max(0, (this.stock[k] || 0) - (k === 'fish' && this.tools.hooks ? 2 : k === 'bigfish' && this.tools.hooks && this.tools.sailed ? 1 : 0)); }
   get days() { return Object.keys(MEAL).reduce((a, k) => a + this.spare(k) * MEAL[k][0], 0) / this.need; }
   /* takes the food there is most of, and does not open a big fish for a small hunger */
   serve(u, from = this.stock, spare = k => this.spare(k)) {
