@@ -26,7 +26,9 @@ class Boar {
   reset() { this.state = 'graze'; this.act = 'root'; this.aware = 0; this.see = this.hear = 0; this.speed = 0; this.ph = Math.random(); this.path = []; this.wait = 2; this.fall = 0; this.gaze = 0; this.lookYaw = 0; this.uCook.value = 0; this.meshes.fur.visible = true; for (const q in this.k) this.k[q] = 0; this.vel = V3(); this.den = null; this.tm = 0; this.runs = 0; this.held = null; this.hp = this.kind === 'sow' ? 3 : 2; this.calm = 0; this.los = 0; this.clear = false; this.range = 0; this.jit = 0; }
   spawn(x, z) { this.reset(); this.home = [x, z]; this.pos.set(x, heightAt(x, z), z); this.yaw = Math.random() * 6.28; this.root.visible = true; }
   get dead() { return this.state === 'dead'; }
-  get angry() { return ['warn', 'charge', 'skid', 'stun', 'guard'].includes(this.state); }
+  get angry() { return ['warn', 'charge', 'skid', 'stun', 'guard', 'duel'].includes(this.state); }
+  /* in a duel its fight decides what it looks like */
+  get mood() { return this.state === 'duel' ? this.dz : this.state; }
   go(s, t = 0) { this.state = s; this.tm = t; }
   /* pick somewhere to bolt to: far from the hunter, on dry walkable land */
   flee(h) {
@@ -96,11 +98,11 @@ class Boar {
     this.state = d > 1.4 || hud ? 'follow' : 'graze'; this.act = mom.state === 'alert' || hud ? 'scan' : 'root'; this.gaze = this.act === 'scan' ? .5 * Math.sin(this.ph * 6 + performance.now() * .002 + i) : 0; this.move(dt, d > 4 ? 6.6 : d > 1.6 ? 2.6 : 1.0);
   }
   pose(dt, t) {
-    const b = this.b, k = this.k, e = 1 - Math.exp(-dt * 5), dead = this.dead, set = (q, v) => k[q] += (v - k[q]) * e, thr = this.state === 'warn' || this.state === 'charge'; set('graze', this.state === 'graze' && this.act === 'root' && this.speed < .35 ? 1 : 0); set('look', this.state === 'alert' || this.state === 'guard' || (this.state === 'graze' && this.act === 'scan') ? 1 : 0); set('threat', thr ? 1 : 0); k.limp += ((this.limp ? 1 : 0) - k.limp) * e; k.spit += ((this.spit ? 1 : 0) - k.spit) * (this.spit ? 1 : e);
+    const b = this.b, k = this.k, e = 1 - Math.exp(-dt * 5), dead = this.dead, set = (q, v) => k[q] += (v - k[q]) * e, thr = this.mood === 'warn' || this.mood === 'charge'; set('graze', this.state === 'graze' && this.act === 'root' && this.speed < .35 ? 1 : 0); set('look', this.mood === 'alert' || this.state === 'guard' || (this.state === 'graze' && this.act === 'scan') ? 1 : 0); set('threat', thr ? 1 : 0); k.limp += ((this.limp ? 1 : 0) - k.limp) * e; k.spit += ((this.spit ? 1 : 0) - k.spit) * (this.spit ? 1 : e);
     const v = this.speed / Math.sqrt(this.sc), run = sstep(1.6, 4, v), mv = Math.min(1, v / .45) * (dead ? 0 : 1); this.ph = (this.ph + dt * lerp(1.9 * Math.min(1.6, Math.max(v, .3) / .62) * .55, 2.7, run) * (v ? 1 : 0) / Math.sqrt(this.sc)) % 1;
     const A = lerp(.34, .72, run) * mv, L = { HL: [0, 0], FL: [.25, .45], HR: [.5, .13], FR: [.75, .58] };
     for (const q in L) {
-      const f = (this.ph + lerp(L[q][0], L[q][1], run)) * 6.2832, sw = Math.max(0, -Math.sin(f)) * mv * lerp(.8, 1.25, run), F = q[0] === 'F', s = q[1] === 'L' ? 1 : -1, sp = k.spit, lm = k.limp, d = this.fall * (F ? .25 : -.2) * (s > 0 ? 1 : .4) * (1 - lm) * (1 - sp), pw = q === 'FR' && this.state === 'warn' ? .5 + .5 * (k.paw || 0) : 0;
+      const f = (this.ph + lerp(L[q][0], L[q][1], run)) * 6.2832, sw = Math.max(0, -Math.sin(f)) * mv * lerp(.8, 1.25, run), F = q[0] === 'F', s = q[1] === 'L' ? 1 : -1, sp = k.spit, lm = k.limp, d = this.fall * (F ? .25 : -.2) * (s > 0 ? 1 : .4) * (1 - lm) * (1 - sp), pw = q === 'FR' && this.mood === 'warn' ? .5 + .5 * (k.paw || 0) : 0;
       b[q + 'a'].rotation.set(-A * Math.cos(f) + d + sp * (F ? -1.15 : 1.05) + lm * (F ? -.55 : .42) + (pw - .3 * (pw > 0)) * .55, 0, lm * .06); b[q + 'b'].rotation.set((F ? -.45 : .6) * sw + d * .6 + sp * (F ? .25 : .1) - pw * .25, 0, lm * .22); b[q + 'c'].rotation.set((F ? 1.05 : -.85) * sw + this.fall * .25 + sp * (F ? .4 : -.5) + pw * .6, 0, lm * .8);
     }
     const g = k.graze * (1 - run), nib = Math.sin(t * 7 + this.sc * 40) * .035 * g + Math.sin(t * 1.3) * .05 * g, ly = dead ? 0 : clamp(this.gaze, -1.15, 1.15), lm = k.limp, th = k.threat, snort = th * Math.sin(t * 21) * .03;
@@ -110,7 +112,7 @@ class Boar {
   /* put the root on the ground (tilted with the slope, rolled over once hit) */
   ground(dt) {
     this.pos.y += (heightAt(this.pos.x, this.pos.z) - this.pos.y) * (1 - Math.exp(-dt * 14)); const s = Math.sin(this.yaw), c = Math.cos(this.yaw), p = Math.atan2(heightAt(this.pos.x - s * .4, this.pos.z - c * .4) - heightAt(this.pos.x + s * .4, this.pos.z + c * .4), .8); this.pitch = lerp(this.pitch || 0, p, 1 - Math.exp(-dt * 8));
-    const f = this.fall * 1.5, m = this.root.matrix; m.compose(V3(this.pos.x, this.pos.y + .13 * Math.sin(f) + Math.sin(Math.min(1, this.fall) * Math.PI) * .12, this.pos.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(this.pitch, this.yaw, f, 'YXZ')), V3(this.sc, this.sc, this.sc)); this.root.matrixWorldNeedsUpdate = true;
+    const f = this.fall * 1.5, m = this.root.matrix; m.compose(V3(this.pos.x, this.pos.y + (this.hop || 0) + .13 * Math.sin(f) + Math.sin(Math.min(1, this.fall) * Math.PI) * .12, this.pos.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(this.pitch - (this.rear || 0), this.yaw, f, 'YXZ')), V3(this.sc, this.sc, this.sc)); this.root.matrixWorldNeedsUpdate = true;
   }
   center() { return V3(0, .45, 0).applyMatrix4(this.root.matrix); }
 }

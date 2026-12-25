@@ -1,0 +1,84 @@
+/* ===== The duel: a boar or a sow against a blade. It circles, it lunges, it jumps back from a careless swing. Dodge as the ring closes, and it stumbles past: that is the moment to strike ===== */
+const DUEL = {
+  lone: { name: 'Wild boar', hp: 5, hurt: 24, tell: 1.02, feint: .24 }, sow: { name: 'The sow', hp: 6, hurt: 27, tell: .94, feint: .3 },
+  /* a knife is quick and forgives a little; an axe bites deeper and wants better timing */
+  knife: { good: .20, best: .075, cut: 1 }, axe: { good: .15, best: .055, cut: 2 },
+};
+class Duel {
+  constructor(o) {
+    Object.assign(this, o); this.on = false; this.slow = 1; this.left = 0; this.b = null; this.say2 = ''; this.pop = 0;
+    $('duel').addEventListener('pointerdown', e => { if (e.target.closest('#duelrun')) return; e.preventDefault(); const mouse = e.pointerType === 'mouse', left = mouse ? e.button === 2 : e.clientX < innerWidth / 2; left ? this.dodge() : this.strike(); }); $('duel').addEventListener('contextmenu', e => e.preventDefault()); $('duelrun').addEventListener('click', e => { e.currentTarget.blur(); this.leave(); });
+  }
+  key(c) { if (['KeyT', 'KeyS', 'Enter', 'KeyD', 'ArrowRight', 'ArrowUp'].includes(c)) this.strike(); else if (['KeyV', 'Space', 'KeyA', 'ArrowLeft', 'ArrowDown'].includes(c)) this.dodge(); else if (c === 'Escape') this.leave(); }
+  get arm() { return DUEL[this.hunt.blade] || DUEL.knife; }
+  get rage() { return 1 - this.hp / this.max; }
+  get first() { return (this.tools.duels || 0) < 2; }
+  can() { const H = this.hero, h = this.hunt; return !this.on && this.wait <= 0 && h.blade && !h.blocksFire && !H.carry && H.hp > 0 && H.poseT < 0 && H.throwT < 0 && H.deck == null && h.state !== 'off'; }
+  wait = 0;
+  start(b, hit = 0) {
+    const H = this.hero, h = this.hunt, K = this.K = DUEL[b.kind]; this.on = true; this.b = b; this.max = K.hp; const full = b.kind === 'sow' ? 3 : 2; this.hp = Math.max(1, Math.ceil(b.hp / full * K.hp)); b.den ??= [b.pos.x, b.pos.z]; b.state = 'duel'; b.dz = 'alert'; b.path = []; b.speed = 0; b.aware = 1; b.hop = 0; b.rear = 0; H.stop(); H.lock = true; H.sneak = false; h.approach = false; h.want = null; h.fetch = false; if (h.where === 'hand') h.spear('back'); h.onDraw?.(h.blade, true); this.cam = ['td', 'tyaw', 'ttilt', 'follow'].map(k => [k, this.rts[k]]); this.side = Math.random() < .5 ? 1 : -1; this.turn = Math.random() < .5 ? 1 : -1; this.rec = 0; this.fled = false; this.helped = false; this.combo = 0; this.slip = false; this.ring = null; this.sw = null; this.hits = 0;
+    document.body.classList.add('duel'); $('duel').hidden = false; $('duelname').textContent = K.name; this.onStart?.(); this.caption(this.first ? 'It is coming at you!' : ''); h.dirty = true; if (hit) { this.act('reel', .5); this.damage(hit); } else this.act('circle', this.first ? 1.5 : .8);
+  }
+  /* ok: it is over. Otherwise Hero steps out of it, and has a moment to run */
+  end(won) {
+    const H = this.hero, b = this.b, h = this.hunt; this.on = false; this.wait = won ? 1 : 4; b.hop = b.rear = 0; b.gaze = 0; if (!won && !b.dead && b.state === 'duel') { if (this.fled) b.flee(H.pos); else b.go('skid', 2.4); } b.hp = b.dead ? b.hp : Math.max(1, Math.ceil(this.hp / this.max * (b.kind === 'sow' ? 3 : 2))); if (H.poseT < 0) { H.lock = false; H.pose = null; } H.sneak = false; for (const [k, v] of this.cam) this.rts[k] = v; this.rts.follow = true; this.rts.td = Math.max(9, this.cam[0][1]); document.body.classList.remove('duel'); this.over = .9; setTimeout(() => { if (!this.on) $('duel').hidden = true; }, 500); $('duelring').innerHTML = ''; this.tools.duels = (this.tools.duels || 0) + 1; h.dirty = true; this.onEnd?.(won);
+  }
+  leave() { if (!this.on || this.a === 'rush') return; this.end(false); this.say('Hero backs off. Run!'); }
+  reset() { if (this.on) { this.on = false; document.body.classList.remove('duel'); $('duel').hidden = true; } this.slow = 1; this.left = 0; this.wait = 0; }
+  act(a, d) { this.a = a; this.t = 0; this.d = d; this.ring = null; this.x0 = this.b.pos.x; this.z0 = this.b.pos.z; const H = this.hero.pos, dx = H.x - this.x0, dz = H.z - this.z0, l = Math.hypot(dx, dz) || 1; this.dx = dx / l; this.dz = dz / l; this.l = l; }
+  caption(t, hot = '') { const e = $('duelsay'); e.textContent = this.words(t); e.dataset.hot = hot; e.classList.remove('pop'); void e.offsetWidth; if (t) e.classList.add('pop'); }
+  time(k, s) { this.slow = k; this.left = s; }
+  /* the world runs slower for a blink when something matters */
+  pace(dt) { if (this.left > 0 && (this.left -= dt) <= 0) this.slow = 1; return this.slow; }
+  /* ---- Hero ---- */
+  dodge() {
+    const H = this.hero, a = this.a; if (!this.on || this.rec > 0 || H.poseT >= 0 || H.hp <= 0) return; const b = this.b.pos, dx = H.pos.x - b.x, dz = H.pos.z - b.z, l = Math.hypot(dx, dz) || 1; let s = this.side = -this.side, ok = false; for (let i = 0; i < 2 && !ok; i++, s = -s) { const x = dz / l * s + dx / l * .25, z = -dx / l * s + dz / l * .25; if (!roomAt(H.pos.x + x * 1.7, H.pos.z + z * 1.7) && !i) continue; H.lock = false; H.dodgeWait = 0; ok = H.dodge(x, z); H.poseDur = .56; H.shove.multiplyScalar(.86); } H.safe = 0; this.rec = .74; this.swish(.6);
+    if (a === 'tell' || a === 'rush') { const q = this.now - this.ideal; this.got = this.feinting ? null : Math.abs(q) < .11 ? 'best' : q > -.40 && q < .16 ? 'good' : null; if (!this.got && this.first && !this.feinting) this.caption(q < 0 ? 'Too early!' : 'Too late!', 'bad'); }
+  }
+  strike() {
+    const H = this.hero, a = this.a, W = this.arm; if (!this.on || this.rec > 0 || H.poseT >= 0 || H.hp <= 0 || this.sw) return; const b = this.b.pos, dx = b.x - H.pos.x, dz = b.z - H.pos.z, l = Math.hypot(dx, dz) || 1, axe = this.hunt.blade === 'axe'; let r = 'miss'; if (a === 'open') { const q = Math.abs(this.t - this.d * .72); r = q < W.best ? 'best' : q < W.good ? 'good' : 'miss'; }
+    H.stop(); H.yaw = Math.atan2(dx, dz); H.pose = axe ? 'chop' : 'stab'; H.poseT = 0; H.poseDur = axe ? .74 : .6; const v = clamp((l - (r === 'miss' ? 1.5 : 1.0)) / (.185 * H.poseDur), 0, 15); H.shove.set(dx / l * v, 0, dz / l * v); H.lock = true; H.safe = 0; this.hunt.onDraw?.(this.hunt.blade); this.sw = { r, early: a === 'open' && this.t < this.d * .72 }; this.rec = r === 'miss' ? .95 : .5; this.swish(1); this.ring = null; if (r === 'miss' && a !== 'rush') this.hopBack();
+  }
+  /* it saw that coming */
+  hopBack() { this.act('hop', .46); this.counter = true; this.caption(this.sw?.early ? 'Too early! It jumps back' : 'It jumps back!', 'bad'); this.grunt(1.2); }
+  damage(n, best) {
+    this.hp -= n; this.hits++; this.shake = best ? .22 : .13; this.time(.08, best ? .10 : .06); this.sound(1); if (this.hp <= 0) { this.hp = 0; this.bars(); const b = this.b; b.hop = 0; b.state = 'charge'; this.time(.22, .9); this.caption(best ? 'A perfect blow!' : '', 'best'); this.hunt.killed(b); this.end(true); return; }
+    this.caption(best ? 'Perfect!' : this.first ? 'A hit!' : '', best ? 'best' : 'good'); this.bars();
+  }
+  hurt() { const H = this.hero, p = this.b.pos, dx = H.pos.x - p.x, dz = H.pos.z - p.z; this.sw = null; H.safe = 0; H.lock = false; H.poseT = -1; if (!H.hurt(this.K.hurt, dx, dz)) return; H.poseDur = 1.35; H.safe = .1; H.shove.multiplyScalar(.75); this.shake = .3; this.time(.12, .10); this.sound(.4); this.grunt(.8); this.caption(this.first ? 'Dodge when the ring closes' : 'Ouch!', 'bad'); this.combo = 0; this.bars(); $('duel').classList.remove('ouch'); void $('duel').offsetWidth; $('duel').classList.add('ouch'); if (H.hp <= 0) { this.hunt.gone = true; this.hunt.faint = 1.7; this.end(false); this.wait = 9; } }
+  /* ---- the animal ---- */
+  attack(quick) { const f = !quick && this.hits && Math.random() < this.K.feint + this.rage * .25, k = this.first && !this.hits ? 1.3 : 1; this.feinting = f; this.got = undefined; this.act('tell', (quick ? .62 : this.K.tell - this.rage * .34) * k * (f ? .62 : 1) * (.9 + Math.random() * .22)); this.now = 0; this.reach = Math.max(.14, (Math.max(this.l, Math.min(2.7, this.l + 1.05 * this.d)) - .85) / 8.6); this.ideal = this.d + this.reach - .17; if (!f) this.ring = { bad: 1 }; else this.ring = { bad: 1, fake: 1 }; this.grunt(.7); if (this.first) this.caption('Dodge when the ring closes', 'warn'); }
+  /* a trunk stops it once. If it stands badly it finds a way round the next time */
+  go(x, z, r = .42) { const p = this.b.pos; if (this.slip && walkable(x, z) || roomAt(x, z, r) || !roomAt(p.x, p.z, r) && walkable(x, z)) { p.x = x; p.z = z; return true; } return false; }
+  update(dt) {
+    if (!this.on) { if (this.wait > 0) this.wait -= dt; this.draw(); return; } const H = this.hero, b = this.b, p = b.pos, h = this.hunt; this.t += dt; this.now += dt; this.rec -= dt; if (H.poseT < 0) { H.lock = true; H.pose = null; if (H.hp <= 0) return; } if (b.dead || !b.root.visible) { this.end(true); return; }
+    const dx = H.pos.x - p.x, dz = H.pos.z - p.z, l = Math.hypot(dx, dz) || 1, to = Math.atan2(dx, dz), k = Math.min(1, this.t / this.d), face = r => { b.yaw += clamp(wrapA(to - b.yaw) * Math.min(1, dt * 12), -r * dt, r * dt); }; b.to = to; b.d = l; b.speed *= Math.exp(-dt * 7); b.hop = b.rear = 0; b.gaze += (clamp(wrapA(to - b.yaw), -1.1, 1.1) - b.gaze) * (1 - Math.exp(-dt * 9)); if (H.poseT < 0) H.yaw += wrapA(to + Math.PI - H.yaw) * (1 - Math.exp(-dt * 9));
+    if (this.sw && H.poseT > .36) { const s = this.sw; this.sw = null; if (s.r !== 'miss' && this.a === 'open') { const n = this.arm.cut * (s.r === 'best' ? 2 : 1), again = s.r === 'best' && this.combo < 1 && Math.random() < .5; this.combo = again ? this.combo + 1 : 0; this.again = again; this.act('reel', .42); this.grunt(1.4); this.damage(n, s.r === 'best'); return; } }
+    switch (this.a) {
+      case 'circle': { b.dz = 'alert'; const w = this.turn * (.62 + this.rage * .3), R = 2.9, a = Math.atan2(-dx, -dz) + w * dt, q = l + clamp(R - l, -1.6 * dt, 1.6 * dt), x = H.pos.x + Math.sin(a) * q, z = H.pos.z + Math.cos(a) * q; if (!this.go(x, z)) this.turn *= -1; else { const y = a + Math.PI / 2 * this.turn; b.yaw += clamp(wrapA(y - this.turn * -.5 - b.yaw) * Math.min(1, dt * 7), -5 * dt, 5 * dt); b.speed = lerp(b.speed, R * Math.abs(w), .4); } if (this.t > this.d && H.poseT < 0) { if (!this.fled && b.kind === 'lone' && this.hp === 1 && Math.random() < .3) { this.fled = true; this.end(false); this.say('The boar has had enough, and runs'); return; } this.attack(); } break; }
+      case 'tell': { b.dz = 'warn'; b.tm = this.t; face(9); if (l < 2.7) this.go(p.x - this.dx * dt * 1.1, p.z - this.dz * dt * 1.1); b.k.paw = Math.sin(this.t * 17); if (this.t < this.d) break; if (this.feinting) { this.act('hop', .34); this.short = true; this.counter = true; this.ring = null; if (this.first) this.caption('A feint!', 'warn'); break; } const g = this.got, n = this.now, I = this.ideal; this.act('rush', 1); this.got = g; this.now = n; this.ideal = I; this.ring = { bad: 1 }; this.hitOnce = false; break; }
+      case 'rush': { b.dz = 'charge'; b.speed = 8.6; b.yaw = Math.atan2(this.dx, this.dz); b.gaze = 0; b.hop = .22 * Math.sin(Math.min(1, this.t / (this.reach + .12)) * Math.PI); b.rear = -.10; const v = 8.6 * dt, ok = this.go(p.x + this.dx * v, p.z + this.dz * v); if (!this.hitOnce && this.t >= this.reach) { this.hitOnce = true; this.ring = null; if (!this.got) { this.hurt(); this.act('back', .9); return; } if (this.got === 'best') { this.time(.28, .5); this.caption('Perfect dodge!', 'best'); } else this.caption(this.first ? 'Now strike!' : '', 'good'); } if (this.t > this.reach + (this.got ? .24 : .1) || !ok) { const wall = !ok && this.t > this.reach * .6, best = this.got === 'best'; if (!this.hitOnce) { if (!this.got) { if (this.slip) { this.end(false); b.go('alert', 2); this.wait = 1.2; return; } this.slip = true; this.act('open', 1.5); this.bump(); break; } } else this.slip = false; this.act('open', (best ? 1.5 : 1.18) * (wall ? 1.25 : 1) * (1 - this.rage * .16)); this.ring = { good: 1 }; if (wall) this.bump(); } break; }
+      case 'open': { b.dz = 'skid'; face(this.t < .18 ? 1 : 3.2); if (this.t < .3) { b.speed = 3; this.go(p.x + this.sx() * dt * 2.2 * (1 - this.t / .3), p.z + this.sz() * dt * 2.2 * (1 - this.t / .3)); } if (!this.ring && !this.sw) this.ring = { good: 1 }; if (this.t > this.d && !this.sw) { if (this.rage > .3 && Math.random() < .3) this.attack(true); else this.act('circle', .5 + Math.random() * .9); } break; }
+      case 'hop': { b.dz = 'alert'; face(12); const D = this.short ? .9 : 2.1, v = D / this.d * (1.6 - 1.2 * k); this.go(p.x - this.dx * v * dt, p.z - this.dz * v * dt); b.hop = (this.short ? .16 : .42) * Math.sin(k * Math.PI); b.rear = .42 * Math.sin(k * Math.PI); b.speed = 2; if (k >= 1) { this.short = false; this.counter ? (this.counter = false, this.attack(true)) : this.act('circle', .6); } break; }
+      case 'reel': { b.dz = 'stun'; const v = 3.4 * (1 - k); this.go(p.x - this.dx * v * dt, p.z - this.dz * v * dt); b.rear = .3 * Math.sin(k * Math.PI); b.hop = .1 * Math.sin(k * Math.PI); if (k >= 1) { if (this.again) { this.again = false; this.act('open', .82); this.ring = { good: 1 }; this.caption('Again!', 'good'); } else { this.act('hop', .44); } } break; }
+      case 'back': { b.dz = 'alert'; face(3); const v = 1.5 * (1 - k); if (l < 3.4) this.go(p.x - dx / l * v * dt, p.z - dz / l * v * dt); if (this.t > this.d && H.poseT < 0) this.act('circle', .7 + Math.random() * .8); break; }
+    }
+    this.view(dt); this.draw();
+  }
+  sx() { return Math.sin(this.b.yaw); } sz() { return Math.cos(this.b.yaw); }
+  bump() { this.shake = .2; this.sound(.7); this.caption('It hit something hard!', 'good'); }
+  /* a dog that is with him takes its turn once in every fight */
+  help(d) { if (!this.on || this.helped || !['circle', 'hop'].includes(this.a)) return false; this.helped = true; this.counter = this.short = false; this.act('open', 1.6); this.ring = { good: 1 }; this.caption(`${d.name} holds it! Strike!`, 'best'); return true; }
+  /* over his shoulder on a tall screen, more from the side on a wide one */
+  view(dt) {
+    const R = this.rts, H = this.hero.pos, p = this.b.pos, tall = innerWidth < innerHeight, dx = H.x - p.x, dz = H.z - p.z, l = Math.hypot(dx, dz); this.va ??= Math.atan2(dx, dz); if (l > .9 && this.a !== 'rush') { const w = wrapA(Math.atan2(dx, dz) - this.va); this.va += w * (1 - Math.exp(-dt * (Math.abs(w) > 1.5 ? 3 : 4.5))); } R.follow = false; R.intro = false; const f = tall ? .36 : .5; R.tf.set(H.x + (p.x - H.x) * f, 0, H.z + (p.z - H.z) * f); R.td = (tall ? 5.7 : 4.5) + Math.max(0, l - 3) * .7 - (this.a === 'tell' ? .5 * Math.min(1, this.t / this.d) : 0) - (this.slow < .5 ? .5 : 0); R.ttilt = tall ? -.02 : -.10; const y = this.va + (tall ? .40 : .98) * this.cs; R.tyaw = R.yaw + wrapA(y - R.yaw); if (this.shake > .003) { R.yaw += (Math.random() - .5) * this.shake * .16; R.tilt += (Math.random() - .5) * this.shake * .14; this.shake *= Math.exp(-dt * 9); }
+  }
+  cs = 1; shake = 0;
+  bars() { $('duelhp').style.width = Math.max(0, this.hero.hp) + '%'; $('duelhp').dataset.low = this.hero.hp < 35; $('duelpips').replaceChildren(...Array.from({ length: this.max }, (_, i) => { const e = document.createElement('i'); e.className = i < this.hp ? 'on' : ''; return e; })); }
+  /* two circles: the still one, and the one that closes on it */
+  draw() {
+    const S = $('duelring'); if (!this.on || !this.ring) { if (this.drawn) { S.innerHTML = ''; this.drawn = false; } $('dueldodge').dataset.hot = $('duelstrike').dataset.hot = ''; return; } const g = this.ring, bad = !!g.bad, k = bad ? (this.ideal - this.now) / this.ideal : (this.d * .72 - this.t) / (this.d * .72), v = (this.b.center?.() || this.b.pos).clone(); v.y += .12; v.project(this.camera); const x = (v.x * .5 + .5) * innerWidth, y = (.5 - v.y * .5) * innerHeight, R = clamp(innerHeight * .055, 34, 56), r = R * (1 + 2.1 * Math.max(-.32, k)), near = Math.abs(bad ? this.ideal - this.now : this.d * .72 - this.t) < (bad ? .11 : this.arm.good * .7), c = bad ? '#ff6a3d' : '#ffd45e', a = bad && k < -.2 ? .2 : 1; if (!this.drawn) { S.innerHTML = '<circle class="a"/><circle class="b"/>'; this.drawn = true; } const [A, B] = S.children; for (const [e, q, w, col] of [[A, R, near ? 9 : 5, near ? '#fffbe8' : c], [B, r, 4, c]]) { e.setAttribute('cx', x); e.setAttribute('cy', y); e.setAttribute('r', q); e.setAttribute('stroke-width', w); e.setAttribute('stroke', col); e.setAttribute('opacity', a); } $('dueldodge').dataset.hot = bad ? near ? 'now' : 'soon' : ''; $('duelstrike').dataset.hot = bad ? '' : near ? 'now' : 'soon';
+  }
+}
+/* room to stand: not water, not a trunk */
+function roomAt(x, z, r = .3) { if (!walkable(x, z)) return false; const a = x + HALF >> 2, b = z + HALF >> 2; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) for (const c of SOLID.get((a + i) + ',' + (b + j)) || []) if (Math.hypot(c.x - x, c.z - z) < c.r + r) return false; return true; }
