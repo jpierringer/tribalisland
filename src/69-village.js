@@ -1,5 +1,5 @@
 /* ===== The village: pigpen, hut and cellar; piglets are carried home, raised, bred and milked ===== */
-const FOOD = ['berry', 'tuber', 'seaweed', 'fish', 'midfish', 'bigfish', 'grouper', 'tuna', 'milk', 'meat', 'smoked', 'smokefish', 'coco', 'banana', 'egg'], FEED = { tuber: 3, seaweed: 1, berry: 1 };
+const FOOD = ['berry', 'tuber', 'seaweed', 'fish', 'midfish', 'bigfish', 'grouper', 'tuna', 'milk', 'meat', 'smoked', 'smokefish', 'coco', 'banana', 'egg', 'hen'], FEED = { tuber: 3, seaweed: 1, berry: 1 };
 const BUILD = {
   pen: { name: 'Pigpen', need: { stick: 10, reed: 12 }, r: 3.5, time: 16, note: 'Stakes woven with reeds. Room for eight pigs.' },
   hut: { name: 'Hut', need: { stick: 8, mud: 12, grass: 12 }, r: 2.7, time: 24, note: 'Mud walls on a frame of sticks, under a grass roof.' },

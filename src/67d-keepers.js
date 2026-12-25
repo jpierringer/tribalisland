@@ -41,7 +41,7 @@ const KEEPF = { key: 'keepf', a: 'vec3(.045,.042,.045)', b: 'vec3(.50,.29,.07)',
 const TAPA = 'float a=abs(fract(r.y*13.+r.x*0.)-.5)*2.,b=abs(fract(atan(r.x,-r.z-.02)*2.6)-.5)*2.; c=mix(vec3(.60,.51,.36),vec3(.055,.038,.03),step(a+b,.82)); c=mix(c,vec3(.42,.20,.06),step(abs(a+b-.95),.10));';
 
 /* ---- what things are worth to them. What grows at their own door is worth nothing ---- */
-const WORTH = { obsid: 5, leather: 6, rope: 6, tuna: 6, grouper: 6, bigfish: 6, smoked: 6, smokefish: 5, meat: 4, midfish: 3, egg: 2.5, coco: 2, lash: 2, flint: 2, milk: 2, tuber: 1.5, fish: 1, bone: 1, berry: 1, clay: 1, seaweed: .5, cloth: 8, herb: 5, banana: 2 }, THEIRS = { cloth: 2, herb: 2, banana: 9 }, STONEROPE = 2;
+const WORTH = { obsid: 5, leather: 6, rope: 6, tuna: 6, grouper: 6, bigfish: 6, smoked: 6, smokefish: 5, meat: 4, midfish: 3, egg: 2.5, coco: 2, lash: 2, flint: 2, milk: 2, tuber: 1.5, fish: 1, bone: 1, berry: 1, clay: 1, seaweed: .5, cloth: 8, herb: 5, banana: 2, hen: 4, feather: 1.5 }, THEIRS = { cloth: 2, herb: 2, banana: 9 }, STONEROPE = 2;
 const FIERCE = ['vei', 'olo', 'boro', 'raro'];
 const LORE = ['“Our mothers’ mothers carved them. One for each family that came over the sea.”', '“They sleep so that we do not have to be afraid of the night.”', '“When a family forgets a stone, it falls. The eighth one lies in the grass, in the middle of the ring.”', '“You came by boat. So did we, once. Perhaps from your own island.”'];
 
