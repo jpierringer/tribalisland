@@ -1,6 +1,8 @@
 /* ===== The other islands: their ground, what grows on them, where a boat can land, and the one thing each is known for ===== */
 const KEEPAT = [-46, 34]; // where the Keepers live, seen from the middle of the Isle of Faces
-const keeperHouses = T => [[-1.9, 9.6, 0], [.55, 9.8, 0], [2.75, 9, 1]].map(([a, d, small]) => { const x = T.x + KEEPAT[0] + Math.sin(a) * d, z = T.z + KEEPAT[1] + Math.cos(a) * d; return { x, z, yaw: a + Math.PI, small }; });
+/* six houses in a ring, open on the side of the stones. Then the places where they work: x, z from the fire, and how much room it takes */
+const KEEPWORK = { cloth: [5.0, 6.0, .5], rack: [-6.3, 3.9, 1.1], wood: [-5.4, -4.8, 1.0], carve: [1.2, -7.4, .95] };
+const keeperHouses = T => [0, 1, 2, 3, 4, 5].map(i => [3.02 + i * .935, 13.2, i % 3 === 2 ? 1 : 0]).map(([a, d, small]) => { const x = T.x + KEEPAT[0] + Math.sin(a) * d, z = T.z + KEEPAT[1] + Math.cos(a) * d; return { x, z, yaw: a + Math.PI, small }; });
 const LAND = {
   /* each gives [distance inland, height] at x, z from its middle */
   ring(x, z, r, a) { // sand around a lagoon, open towards home
@@ -13,7 +15,7 @@ const LAND = {
   },
   face(x, z, r, a) { // low jungle hills around a level clearing
     const c = Math.cos(a), s = Math.sin(a), i = 88 + 14 * perlin(c * 1.5 + 11, s * 1.5 + 4) + 8 * perlin(c * 4 + 2, s * 4 + 7) - r, n = fbm(x * .02, z * .02, 4, 61), h = i < 0 ? Math.max(-9, i * .16) : lerp(i * .07, 4.6 + n * 7, sstep(8, 40, i));
-    return [i, lerp(5.4 + .1 * n, lerp(6.2 + .15 * n, h, sstep(17, 32, r)), sstep(15, 27, Math.hypot(x - KEEPAT[0], z - KEEPAT[1])))];
+    return [i, lerp(5.4 + .1 * n, lerp(6.2 + .15 * n, h, sstep(17, 32, r)), sstep(21, 33, Math.hypot(x - KEEPAT[0], z - KEEPAT[1])))];
   },
   bird(x, z, r, a) { // a high table on the north side, a beach on the south, and a slope up in the east
     const c = Math.cos(a), s = Math.sin(a), i = 82 + 10 * perlin(c * 1.6 + 1, s * 1.6 + 13) + 6 * perlin(c * 5 + 4, s * 5 + 4) - r, dN = 4 + 9 * perlin(x * .035, 3.3) - z, w = lerp(4, 40, sstep(8, 34, x)), up = sstep(-w * .75, w * .25, dN), low = i < 0 ? Math.max(-9, i * .17) : Math.min(i * .075, 1.6 + i * .03) + .5 * fbm(x * .04, z * .04, 3, 9) * sstep(3, 15, i);
@@ -49,7 +51,7 @@ function plantIsles({ palms, trees, small, rocks, logs }) {
     if (k === 'face' || k === 'bird') each(5.2, (x, z, h, sl, d) => { if (h < 3 || sl > .75 || k === 'face' && d < 22) return; if (r() < (k === 'face' ? .42 : h > 12 ? .012 : .08) && free(x, z, 1.6)) { trees.put(r() * 4 | 0, x, h - .1, z, .8 + r() * .55, r() * 6.28, tint(.35), .05); COLLIDERS.push({ x, z, r: .42 }); } });
     each(3.6, (x, z, h, sl, d) => { if (h < 1.4 || sl > .8 || k === 'face' && d < 12) return; const p = { ring: .10, fire: h < 5 ? .06 : 0, face: .30, bird: h > 12 ? .05 : .12 }[k]; if (r() < p && free(x, z, .4)) small.put([0, 1, 2, 3, 4, 5, 6][r() * 7 | 0], x, h - .05, z, .75 + r() * .6, r() * 6.28, tint(.35)); });
     each(19, (x, z, h) => { if (h > .5 && h < 1.6 && r() < .3 && free(x, z, 1.4)) logs.put(r() * 2 | 0, x, h, z, .8 + r() * .6, r() * 6.28, [1, 1, 1]); });
-    if (k === 'face') { const c = [T.x + KEEPAT[0], T.z + KEEPAT[1]], far = (o, d) => Math.hypot(o.x - c[0], o.z - c[1]) > d; for (const [s, d] of [[palms, 16], [trees, 17], [rocks, 15], [small, 12], [logs, 14]]) for (const v of s.v) v.items = v.items.filter(o => far(o, d) && Math.hypot(o.x - T.x, o.z - T.z) > (s === small ? 4 : 5)); for (let j = COLLIDERS.length; j--;) if (!far(COLLIDERS[j], 17) || Math.hypot(COLLIDERS[j].x - T.x, COLLIDERS[j].z - T.z) < 5) COLLIDERS.splice(j, 1); COLLIDERS.push({ x: T.x, z: T.z, r: 1.8 }, { x: c[0], z: c[1], r: .75 }); for (const h of keeperHouses(T)) for (const q of h.small ? [-.9, .9] : [-1.9, 0, 1.9]) COLLIDERS.push({ x: h.x + Math.sin(h.yaw) * q, z: h.z + Math.cos(h.yaw) * q, r: 2.15 }); }
+    if (k === 'face') { const c = [T.x + KEEPAT[0], T.z + KEEPAT[1]], far = (o, d) => Math.hypot(o.x - c[0], o.z - c[1]) > d; for (const [s, d] of [[palms, 20], [trees, 21], [rocks, 19], [small, 17.5], [logs, 19]]) for (const v of s.v) v.items = v.items.filter(o => far(o, d) && Math.hypot(o.x - T.x, o.z - T.z) > (s === small ? 4 : 5)); for (let j = COLLIDERS.length; j--;) if (!far(COLLIDERS[j], 21) || Math.hypot(COLLIDERS[j].x - T.x, COLLIDERS[j].z - T.z) < 5) COLLIDERS.splice(j, 1); COLLIDERS.push({ x: T.x, z: T.z, r: 1.8 }, { x: c[0], z: c[1], r: .75 }); for (const k of ['rack', 'wood', 'carve']) COLLIDERS.push({ x: c[0] + KEEPWORK[k][0], z: c[1] + KEEPWORK[k][1], r: KEEPWORK[k][2] }); for (const h of keeperHouses(T)) for (const q of h.small ? [-.9, .9] : [-1.9, 0, 1.9]) COLLIDERS.push({ x: h.x + Math.sin(h.yaw) * q, z: h.z + Math.cos(h.yaw) * q, r: 2.15 }); }
     if (k === 'face') for (let i = 0; i < 7; i++) { const [x, z] = facePlace(T, i); for (let j = COLLIDERS.length; j--;) if (COLLIDERS[j].r < 3 && Math.hypot(COLLIDERS[j].x - x, COLLIDERS[j].z - z) < 3.5) { const c = COLLIDERS[j]; for (const s of [palms, trees, rocks]) for (const v of s.v) v.items = v.items.filter(o => Math.hypot(o.x - c.x, o.z - c.z) > .05); COLLIDERS.splice(j, 1); } COLLIDERS.push({ x, z, r: 1.7 }); }
   }
 }

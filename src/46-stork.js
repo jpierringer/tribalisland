@@ -48,7 +48,7 @@ class Stork {
   stoned(n, mine) { if (this.dead) return; this.hp -= n; if (this.hp > 0) { const had = !!this.hold; this.puff(); this.away('', 420); this.mend = 600; this.say(had ? 'A hit! The stork dropped the piglet and fled.' : 'A hit! The stork fled. One more stone would bring it down.'); return; } this.puff(); this.drop(); this.raid = null; this.aim = null; this.state = 'dead'; this.tm = 0; this.speed = 0; this.vel.set(this.vel.x * .4, Math.min(1, this.vel.y), this.vel.z * .4); this.gone = 1500; this.banner('The stork is down', mine ? 'One stone, well thrown. The piglets can breathe for a while. Walk over to pick it up.' : 'The guard brought it down. The piglets can breathe for a while.'); this.save(); }
   gap(p) { return Math.hypot(p.x - this.pos.x, p.z - this.pos.z); }
   /* the nearest of the tribe to a place */
-  guard(p) { let b = 1e9; for (const u of this.village.members()) b = Math.min(b, Math.hypot(u.pos.x - p.x, u.pos.z - p.z)); return b; }
+  guard(p) { let b = 1e9; for (const u of [...this.village.members(), ...this.village.watch?.() || []]) b = Math.min(b, Math.hypot(u.pos.x - p.x, u.pos.z - p.z)); return b; }
   get wild() { return this.hunt.kids.filter(k => k.root.visible && !k.held); }
   get orphaned() { const s = this.hunt.sow; return s.dead || !s.root.visible; }
   /* the sow counts only while she can see to her young: not when Hero has drawn her off */

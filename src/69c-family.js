@@ -17,12 +17,12 @@ const SMOCK = {}, smockMat = girl => SMOCK[girl] ??= softLight(new THREE.MeshSta
 class Family {
   constructor(o) { Object.assign(this, o); this.kids = []; this.wed = 0; this.homeId = null; this.hope = 0; this.due = 0; this.scene2 = null; this.open = null; this.baby = new THREE.Mesh(babyGeo(), this.mat); this.baby.visible = false; this.baby.castShadow = true; this.baby.frustumCulled = false; this.baby.renderOrder = 2; this.models.girl.bones.sp3.add(this.baby); }
   get huts() { return this.village.all('hut'); }
-  get people() { return this.village.members().length + this.kids.length; }
-  get room() { return this.huts.length * HOMEROOM - this.people - (this.due ? 1 : 0); }
+  get people() { return this.village.members().length + this.kids.length + (this.settlers?.count || 0); }
+  get room() { return this.huts.length * HOMEROOM - this.people - (this.due ? 1 : 0) - (this.settlers?.due || 0); }
   get home() { return this.village.sites[this.homeId]; }
   age(k) { return Math.max(0, (this.day.h - k.born) / YEAR); }
-  save() { return { wed: this.wed, home: this.homeId, hope: this.hope, due: +this.due.toFixed(2), kids: this.kids.map(k => [k.name, k.girl ? 1 : 0, +k.born.toFixed(2), +k.fed.toFixed(0)]) }; }
-  load(d) { if (!d) return; this.wed = d.wed || 0; this.homeId = d.home; this.hope = d.hope || 0; this.due = d.due || 0; for (const [name, g, born, fed] of d.kids || []) this.add({ name, girl: !!g, born, fed }); }
+  save() { return { wed: this.wed, home: this.homeId, hope: this.hope, due: +this.due.toFixed(2), kids: this.kids.map(k => [k.name, k.girl ? 1 : 0, +k.born.toFixed(2), +k.fed.toFixed(0), k.of || 0]) }; }
+  load(d) { if (!d) return; this.wed = d.wed || 0; this.homeId = d.home; this.hope = d.hope || 0; this.due = d.due || 0; for (const [name, g, born, fed, of] of d.kids || []) this.add({ name, girl: !!g, born, fed, of }); }
   reset() { for (const k of this.kids) k.h && this.scene.remove(k.h.root); this.kids = []; this.wed = this.hope = this.due = 0; this.homeId = this.open = this.scene2 = null; this.baby.visible = false; this.tribe.line = ''; }
   /* ---- the question ---- */
   get canAsk() { return this.tribe.joined && !this.wed && !this.scene2 && this.village.done('hut') && !this.hero.lock && !this.hero.carry && !this.tribe.u.carry && !this.hunt.threat && !this.hunt.blocksFire && this.tribe.dist < 25 && !this.busy(); }
@@ -48,10 +48,10 @@ class Family {
   }
   rename(k, n) { n = n.replace(/\s+/g, ' ').trim().slice(0, 16); if (n) k.name = n; this.keep(); this.dirty(); }
   update(dt, hours, t) {
-    this.play(dt); if (!this.wed) return; const now = this.day.h, H = this.day.hour;
+    this.play(dt); if (!this.wed && !this.kids.length) return; const now = this.day.h, H = this.day.hour;
     if (this.hope && !this.due && now > this.hope && H >= 6 && H < 12 && this.day.asleep == null) { if (this.room > 0) { this.due = now + TERM; this.hope = 0; this.keep(); this.dirty(); this.banner('Peng is expecting a child', 'The baby will be here in nine days.'); } else this.hope = 0; }
     if (this.due && now >= this.due && this.day.asleep == null && !this.hunt.threat) this.born();
-    const small = this.kids.find(k => this.age(k) < 1); this.baby.visible = !!small; if (small) { const f = this.tools.carry === 'basket'; this.baby.position.set(0, .02, f ? .19 : -.185); this.baby.rotation.set(f ? .12 : -.12, f ? Math.PI : 0, 0); }
+    const small = this.kids.find(k => this.age(k) < 1 && !k.of); this.baby.visible = !!small; if (small) { const f = this.tools.carry === 'basket'; this.baby.position.set(0, .02, f ? .19 : -.185); this.baby.rotation.set(f ? .12 : -.12, f ? Math.PI : 0, 0); }
     const night = H >= 19.3 || H < 6.2, c = this.camp.home;
     for (const k of this.kids) {
       const a = this.age(k); k.fed = Math.max(0, k.fed - hours * HUNGER * (this.day.asleep != null ? .3 : 1) * (.25 + .75 * Math.min(1, a / GROWN))); if (k.fed <= MEALTIME && a >= 1) { if (this.meals.serve(k)) { k.told = false; this.dirty(); } else if (k.fed < HUNGRY && !k.told) { k.told = true; this.say(k.name + ' is hungry, and the store is empty'); } } if (a < 1) { k.fed = 80; continue; }
@@ -75,9 +75,9 @@ class Family {
   /* ---- the cards ---- */
   hutCard(q) {
     if (!this.wed) return this.tribe.joined && this.huts[1]?.id === q.id ? { h: 'A hut for two', p: 'Room for a family of its own. Hero could ask Peng to marry him now.', a: [['Ask Peng', this.canAsk, () => { this.village.open = null; this.ask(); }]] } : null; if (q.id !== this.homeId) return null;
-    const names = this.kids.map(k => `${k.name} (${this.age(k) < 1 ? 'baby' : Math.floor(this.age(k))})`).join(', '), p = (names ? `Children: ${names}. ` : '') + (this.due ? `Peng is expecting. The baby comes ${span(this.due - this.day.h)}.` : this.hope ? 'They hope for a child.' : this.room > 0 ? names ? '' : 'Quiet, for now.' : 'Every bed is taken. Another hut would make room for more children.');
+    const names = this.kids.filter(k => !k.of).map(k => `${k.name} (${this.age(k) < 1 ? 'baby' : Math.floor(this.age(k))})`).join(', '), p = (names ? `Children: ${names}. ` : '') + (this.due ? `Peng is expecting. The baby comes ${span(this.due - this.day.h)}.` : this.hope ? 'They hope for a child.' : this.room > 0 ? names ? '' : 'Quiet, for now.' : 'Every bed is taken. Another hut would make room for more children.');
     return { h: 'Home of Hero and Peng', p, a: this.due ? [] : this.hope ? [['Wait a while', true, () => { this.hope = 0; this.keep(); this.dirty(); }]] : [[names ? 'Ready for another child' : 'Ready for a child', this.room > 0, () => { this.hope = this.day.h; this.keep(); this.dirty(); this.say('They hope for good news in the morning'); }]] };
   }
-  info() { const k = this.open; if (!k || !this.kids.includes(k)) return null; const a = this.age(k); return { h: k.name, p: `${k.girl ? 'Daughter' : 'Son'} of Hero and Peng, ${years(a)}. ` + (a < 5 ? 'Plays around the camp and sleeps at home.' : a < GROWN ? 'Helps by bringing home sticks, reeds, grass and berries.' : 'All grown up, and a help around the camp.'), a: [['Change the name', true, () => this.naming?.(k)]] }; }
+  info() { const k = this.open; if (!k || !this.kids.includes(k)) return null; const a = this.age(k); return { h: k.name, p: `${k.girl ? 'Daughter' : 'Son'} of ${k.of || 'Hero and Peng'}, ${years(a)}. ` + (a < 5 ? 'Plays around the camp and sleeps at home.' : a < GROWN ? 'Helps by bringing home sticks, reeds, grass and berries.' : 'All grown up, and a help around the camp.'), a: [['Change the name', true, () => this.naming?.(k)]] }; }
 }
 const KIDWISH = new THREE.Vector2();
