@@ -84,7 +84,7 @@ class Dogs {
     if (d.act === 'bowl') { d.path = []; d.move(dt, 0); W.eat = 1; W.happy = .6; if ((d.at += dt) > 3.5) d.act = 'idle'; return; }
     if (d.act === 'pat') { d.move(dt, 0); d.turnTo(H.pos, dt); W.sit = 1; W.happy = 1; d.up = 1; if ((d.at -= dt) < 0) { d.act = 'idle'; d.wait = 1; } return; }
     /* a boar: warn first, then throw itself between */
-    let foe = null; for (const b of B) { const l = d.d(b.pos); if (l < 24 && (b.angry && H.deck == null && Math.hypot(b.pos.x - H.pos.x, b.pos.z - H.pos.z) < 22)) foe = b; else if (l < 21 && d.mode === 'follow' && !(d.growl > 0)) { d.growl = 75; d.bark(1); if (!this.hunt.busy) this.say(`${d.name} growls. There is a ${b === this.hunt.sow ? 'sow' : 'boar'} close by.`); } } d.growl = (d.growl || 0) - dt;
+    let foe = null; for (const b of B) { const l = d.d(b.pos); if (l < 24 && b.angry && !b.vs) foe = b; else if (l < 21 && d.mode === 'follow' && !(d.growl > 0)) { d.growl = 75; d.bark(1); if (!this.hunt.busy) this.say(`${d.name} growls. There is a ${b === this.hunt.sow ? 'sow' : 'boar'} close by.`); } } d.growl = (d.growl || 0) - dt;
     if (foe && d.fed > 5 && !night) { const l = d.d(foe.pos); if (l > 1.7) { if ((d.re = (d.re || 0) - dt) < 0) { d.re = .3; d.go(foe.pos.x + Math.sin(foe.yaw + .9) * .9, foe.pos.z + Math.cos(foe.yaw + .9) * .9); } d.move(dt, 6.4); } else { d.path = []; d.move(dt, 0); d.turnTo(foe.pos, dt, 9); } W.low = .6; W.alert = 1; if (l < 6 && d.barks <= 0) d.bark(2); if (foe.state === 'duel') { if (l < 3 && d.cool <= 0 && this.hunt.duel.t > .3 && this.hunt.duel.hits < 9 && this.hunt.duel.help(d)) d.cool = 14; } else if (l < 2.6 && d.cool <= 0 && ['warn', 'charge'].includes(foe.state)) { d.cool = 14; foe.go('stun', 2.1); foe.speed *= .15; this.say(`${d.name} holds the ${foe === this.hunt.sow ? 'sow' : 'boar'}! Now is your chance!`); } return; }
     if (d.mode === 'follow' && here && this.day.asleep == null) {
       const l = d.d(H.pos), i = this.pets.filter(q => q.mode === 'follow').indexOf(d), a = H.yaw + Math.PI + (i % 2 ? -1 : 1) * (.75 + .4 * (i >> 1)), g = [H.pos.x + Math.sin(a) * 1.7, H.pos.z + Math.cos(a) * 1.7]; if (l > 70) { d.pos.x = g[0]; d.pos.z = g[1]; }
@@ -101,6 +101,8 @@ class Dogs {
     const A = []; if (d.mode !== 'follow') A.push(['Come along', true, () => this.set(d, 'follow')]); if (d.mode !== 'camp') A.push(['Stay at camp', true, () => this.set(d, 'camp')]); if (d.mode !== 'pen' && this.village.done('pen')) A.push(['Guard the pigs', true, () => this.set(d, 'pen')]); if (d.d(this.hero.pos) < 30 && this.hero.deck == null) A.push(['Pat ' + d.name, true, () => this.pat(d)]); A.push(['Change the name', true, () => { this.open = null; this.naming(d); }]);
     return { h: d.name, p: `${this.state(d)}. ` + (d.fed > 60 ? 'Well fed.' : d.fed > 25 ? 'Could eat.' : 'Hungry.') + ' Dogs warn you of a boar and hold it when it charges.', a: A };
   }
+  /* is a dog close enough to help this one? */
+  by(u) { return this.pets.some(d => !d.want.sleep && d.d(u.pos) < 25); }
   pat(d) { this.open = null; this.dirty(); const H = this.hero; d.act = 'pat'; d.at = 9; d.path = []; this.patting = { d, t: 0 }; H.goTo(d.pos.x + Math.sin(d.yaw) * .8, d.pos.z + Math.cos(d.yaw) * .8); }
   /* the hand: after Hero has been posed, his arm is laid where it should be */
   late(dt) {
