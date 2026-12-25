@@ -77,7 +77,7 @@ class Stalker extends Walker {
   /* ---- one step ---- */
   update(dt, t) {
     const s = this.tools.night || this.ready() && this.s; if (!s) { $('beast').hidden = true; return; }
-    if (!this.root.visible) { $('beast').hidden = true; if (dt <= 0 || !this.ready()) return; if (s.body) { this.place(s.body[0], s.body[1]); this.yaw = s.body[2]; this.go('dead'); this.fall = 1; this.hp = 0; } else if (this.day.n >= s.next && (this.try = (this.try || 0) - dt) < 0) { this.try = 20; this.spawn(); } if (!this.root.visible) return; }
+    if (!this.root.visible) { $('beast').hidden = true; if (dt <= 0 || !s.body && !this.ready()) return; if (s.body) { this.place(s.body[0], s.body[1]); this.yaw = s.body[2]; this.go('dead'); this.fall = 1; this.hp = 0; } else if (this.day.n >= s.next && (this.try = (this.try || 0) - dt) < 0) { this.try = 20; this.spawn(); } if (!this.root.visible) return; }
     if (dt > 0 && this.day.asleep == null && this.state !== 'duel' && !this.dead) this.think(dt, t); if (this.day.asleep != null && !this.dead && !this.angry) { this.path = []; this.speed = 0; if (!this.night) this.rest(); }
     if (this.dead) this.fall = Math.min(1, this.fall + dt * 1.6); if (this.state !== 'duel') this.hop = this.rear = 0; this.stunned -= dt; this.calm = Math.max(0, this.calm - dt); this.body(dt, t); this.bar();
     if ((this.lt -= dt) < 0) { this.lt = .3; const l = this.label(); if (l !== this.was) { this.was = l; this.dirty(); } }
