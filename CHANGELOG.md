@@ -1,0 +1,106 @@
+# What's new
+
+## 0.31.0 | Dec 25 | A change log
+- Everything that has changed, version by version. Open Settings and choose What's new.
+
+## 0.30.0 | Dec 25 | Danger for everyone
+- Boars and sows can go for anyone in the tribe, not only Hero. Children are left alone.
+- A red Help button appears when someone is cornered. Use it to fight as that person.
+- Peng, Kai, Nalu and the settlers each fight with their own weapon.
+- Whoever loses is carried home. Everyone heals over time, faster near camp.
+
+## 0.29.0 | Dec 25 | Your choice of quests
+- Choose what to do next. Fishing and hunting are separate quests.
+- Fishing is shown with pictures instead of text.
+- Fish have tempers: aggressive, lazy, fat or acrobatic.
+- The sling aims with a green beam that turns the same way as the sling.
+- Two fingers only move the camera, and never cast or fire.
+- Wild dogs are easier to find, and the water has less glare.
+
+## 0.28.0 | Dec 25 | Duels
+- A close fight with a boar or a sow is now a duel of well-timed dodges and strikes, seen up close.
+
+## 0.27.1 | Dec 25 | Faster pigs
+- Pigs breed and grow three times faster.
+
+## 0.27.0 | Dec 25 | Dogs and snares
+- Win over wild dogs with food until they eat from your hand and become pets.
+- Trap birds with snares set on their tracks.
+- Trapping and taming are skills that grow with use.
+
+## 0.26.0 | Dec 25 | A bigger village
+- The Keepers are now a village of 20, with families and work to do.
+- Keepers can join your tribe.
+- Messages appear in one place, with a log to read them again.
+- A clear view of the water while you fish.
+
+## 0.25.0 | Dec 24 | The Keepers
+- Meet a second tribe on the Isle of Faces, to trade and ally with.
+- Nalu has his own round body and beard.
+
+## 0.24.0 | Dec 24 | New islands
+- Nalu the explorer, his sailboat, and four islands to discover.
+
+## 0.23.0 | Dec 24 | Easier gathering
+- Things you can pick up glow softly when you are near.
+
+## 0.22.0 | Dec 24 | Accounts
+- Save your game online with an email and a PIN, and play on another device.
+
+## 0.21.0 | Dec 24 | Shorter days
+- A day lasts 12 minutes, and a night's sleep takes 5 seconds.
+- Fish swim around rocks, and a big one can tow the raft.
+
+## 0.20.0 | Dec 24 | The sling
+- Spin and throw a sling, and set someone to guard the pen.
+
+## 0.19.0 | Dec 24 | Out on the water
+- Build a raft and go after tuna and the goliath grouper. Watch for sharks.
+- Choose what to craft from pictures.
+
+## 0.18.0 | Dec 24 | The stork
+- A winding stream, and a stork that hunts your piglets.
+
+## 0.17.0 | Dec 24 | Phones and tablets
+- Play on a phone or tablet, with a tribe directory, favorites and an app icon.
+- Your finger no longer covers what you are crafting.
+- Later fixes in this version: smoother play on phones, and a speed check in Settings.
+
+## 0.16.0 | Dec 24 | Families
+- Build a second hut, marry, and raise children who grow up.
+
+## 0.15.0 | Dec 24 | Leather and tents
+- Leather, tents, trail food and water for longer trips.
+- No limits on building and crafting beyond materials and space.
+- Sticks, flint and stones come back after you gather them.
+
+## 0.14.0 | Dec 23 | Day and night
+- Day and night, a sundial, and resting until morning.
+- The village needs to eat.
+- Glowing flowers at night, and two moons.
+
+## 0.13.0 | Dec 23 | Pottery
+- Peng shapes clay on a wheel and fires it. Pots keep more food.
+
+## 0.12.0 | Dec 23 | Inventory
+- See what you have, and carry and drop anything anywhere.
+- Hero holds his weapon in his hand, and wildlife returns by itself.
+
+## 0.11.0 | Dec 23 | Settings
+- A settings menu, supplies that fold away, and a faster start.
+
+## 0.10.0 | Dec 23 | Fishing
+- Kai the fisherman joins the tribe.
+- Fish with a line, bone hooks, a spear or a net.
+
+## 0.9.0 | Dec 23 | Food and health
+- Eat to get your health back. Bad food makes Hero ill, unless Peng checks it first.
+
+## 0.8.0 | Dec 23 | Peng knows plants
+- Only Peng can tell good plants from poisonous or spoiled ones.
+
+## 0.7.0 | Dec 23 | Gathering
+- Find and gather materials by hand. With a hut, Peng gathers by herself.
+
+## 0.6.0 | Dec 23 | The first island
+- The island, the campfire, the boar hunt, stone tools, Peng, the pigpen, the hut and the cellar.

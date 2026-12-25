@@ -1,6 +1,6 @@
 """Builds index.html (the game) and assets/*.pack (characters and animals), which GitHub Pages serves together.
 Also writes tribal-island-single-file.html: everything in one file that opens with a double click (the 3D engine still comes from the web)."""
-import glob,json,base64,gzip,hashlib,os,struct
+import html,glob,json,base64,gzip,hashlib,os,struct
 from datetime import datetime
 from zoneinfo import ZoneInfo
 # shown in the corner of the game: version from package.json, and when it was built
@@ -17,6 +17,16 @@ for id_,name in(('hero-asset','hero'),('islander-asset','islander'),('fisher-ass
     if not os.path.exists(f) or open(f,'rb').read()!=z:open(f,'wb').write(z)
     # the short hash changes only when the file does, so browsers keep what they already have
     web[id_]=dict(url=f'{f}?v={hashlib.sha256(z).hexdigest()[:8]}',size=len(z));off[id_]=dict(data=base64.b64encode(z).decode(),size=len(z))
+# the change log in the settings menu comes from CHANGELOG.md, and every version must have an entry
+def changes():
+    o=[]
+    for s in open('CHANGELOG.md').read().split('\n## ')[1:]:
+        head,*rest=s.strip().split('\n');v,day,name=map(html.escape,head.split(' | '))
+        o.append(f'<section data-v="{v}"><h3>{name}</h3><p>Version {v}, {day}</p><ul>'+''.join(f'<li>{html.escape(l[2:])}</li>' for l in rest if l.startswith('- '))+'</ul></section>')
+    v=json.load(open('package.json'))['version']
+    if f'data-v="{v}"' not in o[0]:raise SystemExit(f'CHANGELOG.md has no entry for {v} at the top')
+    return ''.join(o)
+log=changes()
 for out,a,ic in(('index.html',web,'\n'.join(ICONS)),('tribal-island-single-file.html',off,ALONE)):
-    h=t.replace('/*GAMEVER*/',gamever).replace('/*ICONS*/',ic).replace('/*VER*/',ver).replace('/*ASSETS*/',json.dumps(a,separators=(',',':'))).replace('/*JS*/',js);open(out,'w').write(h);print(out,round(len(h)/1e6,2),'MB')
+    h=t.replace('/*CHANGES*/',log).replace('/*GAMEVER*/',gamever).replace('/*ICONS*/',ic).replace('/*VER*/',ver).replace('/*ASSETS*/',json.dumps(a,separators=(',',':'))).replace('/*JS*/',js);open(out,'w').write(h);print(out,round(len(h)/1e6,2),'MB')
 print(gamever,'characters',round(sum(a['size'] for a in web.values())/1e6,2),'MB')

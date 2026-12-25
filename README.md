@@ -20,7 +20,7 @@ Play: https://jpierringer.github.io/tribalisland/
     npm install
     npm run build
 
-The version shown in the bottom right corner of the game comes from `package.json`, plus the build time. Raise it for every update.
+The version shown in the bottom right corner of the game comes from `package.json`, plus the build time. Raise it for every update, and add an entry at the top of `CHANGELOG.md`: the game shows it under Settings, What's new, and the build stops without it.
 
 The character models are already built. To rebuild them:
 
