@@ -37,6 +37,12 @@ function addHair(h, g) { if (!g) return; const m = new THREE.SkinnedMesh(g, h.ma
 /* recolors the hair, and cuts off what hangs below a line */
 function cutHair(g, below, f) { const p = g.attributes.position, c = g.attributes.color, k = new THREE.Color(); if (f) for (let i = 0; i < c.count; i++) { k.fromBufferAttribute(c, i); f(k, p.getX(i), p.getY(i), p.getZ(i)); c.setXYZ(i, k.r, k.g, k.b); } if (below) { const I = g.index.array, X = []; for (let t = 0; t < I.length; t += 3) if (Math.min(p.getY(I[t]), p.getY(I[t + 1]), p.getY(I[t + 2])) > below(p.getZ(I[t]))) X.push(I[t], I[t + 1], I[t + 2]); g.setIndex(X); } }
 
+/* a child on the way: the belly grows with k (0 to 1), and the clothes over it. Always worked out from the figure as it was, so it can also go back */
+function expect(h, k) {
+  const f = (x, y, z) => { const s = y < 1.02 ? .125 : .15; return .135 * k * bell(y, 1.02, s) * bell(x, 0, .125) * sstep(-.01, .09, z) * (1 - sstep(.17, .24, Math.abs(x))) * sstep(.74, .86, y); }, e = 2e-3;
+  for (const n of ['skin', 'gear', 'kilt']) { const g = h.parts[n].geometry, P = g.attributes.position, N = g.attributes.normal; const o = g.userData.flat ??= (() => { const I = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (z > -.01 && Math.abs(x) < .24 && y > .74 && y < 1.4) I.push(i, x, y, z, N.getX(i), N.getY(i), N.getZ(i)); } return I; })();
+    for (let j = 0; j < o.length; j += 7) { const [i, x, y, z, a, b, c] = o.slice(j, j + 7), nz = c / (1 + (f(x, y, z + e) - f(x, y, z - e)) / 2 / e), nx = a - (f(x + e, y, z) - f(x - e, y, z)) / 2 / e * nz, ny = b - (f(x, y + e, z) - f(x, y - e, z)) / 2 / e * nz, l = Math.hypot(nx, ny, nz) || 1; P.setZ(i, z + f(x, y, z)); N.setXYZ(i, nx / l, ny / l, nz / l); } P.needsUpdate = N.needsUpdate = true; }
+}
 /* takes off Hero's paint: the band on his arm and the lines under his eyes */
 const plain = patch => { patch(56, 52, 280, 46, 38, 88, 6); for (const y of [203, 261]) patch(424, y, 426, y, 24, 36, 4, 6); };
 /* ---- Nalu: well fed, sun-browned, with a full beard and a vest that no longer closes ---- */

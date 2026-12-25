@@ -1,5 +1,11 @@
 # What's new
 
+## 0.32.0 | Dec 25 | A child on the way
+- After the wedding, Peng becomes pregnant without being asked, usually within a few days. Hero and Peng need a free bed for the baby.
+- Her belly grows, and the baby comes after three days instead of nine.
+- Tap their hut to wait a while, or to hope for a child sooner.
+- Boars and sows leave Peng alone while she is expecting.
+
 ## 0.31.0 | Dec 25 | A change log
 - Everything that has changed, version by version. Open Settings and choose What's new.
 
