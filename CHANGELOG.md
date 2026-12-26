@@ -1,5 +1,10 @@
 # What's new
 
+## 0.39.2 | Dec 26 | Tracks you can see
+- The tracks of the wild hens were too small to see in the grass. The prints are bigger now, and the hens wear a thin trail that shows from above.
+- Until you catch your first hen, a sign says which way the clucking comes from. Tap it to walk there.
+- The quest is on the list from the start, and "Show me where" points to the nearest trail.
+
 ## 0.39.1 | Dec 26 | Hello, stranger
 - Kahu, Rua and Sina were easy to miss. When you land on their island for the first time, they now walk down to the beach and say hello.
 - A sign shows where they are and how far. Tap it to walk there. Their fire is an orange dot on the map.
