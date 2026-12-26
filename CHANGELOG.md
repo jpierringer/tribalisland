@@ -1,5 +1,10 @@
 # What's new
 
+## 0.36.4 | Dec 25 | Follow the dog
+- When a child is lost and your dog is near, a button lets it lead. It runs ahead along the trail and waits for you, and Hero follows by himself. Tap anywhere to go your own way.
+- The shining footprints are larger, and more of the trail shows at once. A label says how many steps it is to the next one. Tap the label to look there.
+- Once you have found the child, one button walks the two of you home.
+
 ## 0.36.3 | Dec 25 | One finger is one finger
 - Fixed: the game could believe that a finger was still on the screen. One finger then zoomed, and nothing could be tapped.
 
