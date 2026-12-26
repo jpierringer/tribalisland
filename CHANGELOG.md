@@ -1,5 +1,12 @@
 # What's new
 
+## 0.40.0 | Dec 26 | The memory wall
+- Build a memory wall near camp. The tribe paints on it by itself, and you can see the paintings on the rock. Tap it to look closely.
+- Great catches: the biggest perch, snapper, catfish, grouper, tuna and goliath grouper, with who caught it and when.
+- Hunters of the Night Stalker: a mark for every kill, for each hunter.
+- The family of Hero: a family tree that grows with every child. Other couples have their own.
+- In survival, everyone the tribe loses leaves a hand on the wall. Those hands stay, even after a tribe has ended.
+
 ## 0.39.2 | Dec 26 | Tracks you can see
 - The tracks of the wild hens were too small to see in the grass. The prints are bigger now, and the hens wear a thin trail that shows from above.
 - Until you catch your first hen, a sign says which way the clucking comes from. Tap it to walk there.
