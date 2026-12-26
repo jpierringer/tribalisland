@@ -45,7 +45,7 @@ class Duel {
   }
   /* it saw that coming */
   hopBack() { this.act('hop', .46); this.counter = true; this.caption(this.sw?.early ? 'Too early! It jumps back' : 'It jumps back!', 'bad'); this.grunt(1.2); }
-  damage(n, best) {
+  damage(n, best) { n *= this.sharp?.() ?? 1;
     this.hp -= n; this.hits++; this.shake = best ? .22 : .13; this.time(.08, best ? .10 : .06); this.sound(1); if (this.hp <= 0) { this.hp = 0; this.bars(); const b = this.b; b.hop = 0; b.state = 'charge'; this.time(.22, .9); this.caption(best ? 'A perfect blow!' : '', 'best'); this.hunt.killed(b); this.end(true); return; }
     this.caption(best ? 'Perfect!' : this.first ? 'A hit!' : '', best ? 'best' : 'good'); this.bars();
   }

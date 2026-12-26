@@ -1,5 +1,12 @@
 # What's new
 
+## 0.39.0 | Dec 26 | Teachers and trades
+- Everybody has skills, and can teach them. Open the tribe list and press Skills to see who knows what, and to let one person teach another. It takes a day. This works in the story and in survival.
+- Every island has something to teach. Three islands that seemed empty have somebody living there: a pearl diver, a fire keeper and a climber. The Keepers teach barkcloth, carving, healing, woodcraft, fishing and smoking.
+- New work for people who learned it: carving figures, gathering herbs, smoking food, diving for pearls, climbing for eggs and feathers.
+- You now trade with one person at a time. Each has their own goods and is fond of different things, which count for more.
+- Everything on the scales has its name under it, and the list no longer shrinks while you choose.
+
 ## 0.38.1 | Dec 26 | All aboard
 - Fixed: a tap on the ground while everyone walked to the boat called the trip off without saying so. Now they keep going, and a button lets you call it off.
 - Fixed: opening the chart again forgot the goods you had picked. They stay picked until the boat sails.

@@ -5,7 +5,7 @@ const KIND = {
   clay: { name: 'Clay', t: 1.8, give: 2, again: 50, col: '#b5795a' }, grub: { name: 'Grubs', col: '#e6d3a3' }, bone: { name: 'Bones', col: '#efe8d6' }, fish: { name: 'Small fish', col: '#a9c3c4', food: 1 }, midfish: { name: 'Fish', col: '#7fa8b0', food: 1 }, bigfish: { name: 'Catfish', col: '#4d7f8c', food: 1 }, grouper: { name: 'Grouper', col: '#a07a4a', food: 1 }, tuna: { name: 'Tuna', col: '#3d5f9a', food: 1 },
   glow: { name: 'Glowbells', col: '#7dffc9' }, leather: { name: 'Leather', col: '#7a4a2a' }, stalkhide: { name: 'Night Stalker hide', col: '#2a2630' }, lash: { name: 'Lashings', col: '#b98a5a' }, rope: { name: 'Braided rope', col: '#8a5c34' },
   coco: { name: 'Coconuts', t: 1.3, give: 2, again: 90, col: '#7a4e2c', food: 1 }, banana: { name: 'Bananas', t: 1.6, give: 3, again: 110, col: '#e8c13a', food: 1 }, egg: { name: 'Sea bird eggs', t: 1.2, give: 2, again: 120, col: '#cfe0dc', food: 1 }, obsid: { name: 'Black glass', t: 1.6, give: 1, again: 200, col: '#2c2a36' }, cloth: { name: 'Barkcloth', col: '#cbb98f' }, herb: { name: 'Healing herbs', col: '#7fae6a' },
-  hen: { name: 'Wild hen', col: '#8a5a34', food: 1 }, feather: { name: 'Feathers', col: '#2f6f63' },
+  hen: { name: 'Wild hen', col: '#8a5a34', food: 1 }, feather: { name: 'Feathers', col: '#2f6f63' }, pearl: { name: 'Pearls', col: '#f3e6e0' }, figure: { name: 'Carved figures', col: '#a8713f' },
   smoked: { name: 'Smoked meat', col: '#6e2a1a', food: 1 }, smokefish: { name: 'Smoked fish', col: '#8d7a55', food: 1 },
   berry: { name: 'Berries', t: 1.9, give: 3, again: 120, col: '#c2304a', food: 1 }, tuber: { name: 'Tubers', t: 2.5, give: 1, again: 200, col: '#b98552', food: 1 }, seaweed: { name: 'Seaweed', t: 1.6, give: 2, again: 90, col: '#3f8a5a', food: 1 },
 };
