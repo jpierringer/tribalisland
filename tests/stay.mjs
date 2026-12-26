@@ -1,0 +1,24 @@
+import {chromium} from 'playwright';import fs from 'fs';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const [VW,VH]=(process.env.VP||'844x390').split('x').map(Number);const cx=await b.newContext({viewport:{width:VW,height:VH},hasTouch:true,isMobile:true,deviceScaleFactor:2});const p=await cx.newPage();p.setDefaultTimeout(120000);p.on('console',m=>m.type()=='error'&&!/ERR_FAILED/.test(m.text())&&console.log(m.text().slice(0,600)));p.on('pageerror',e=>console.log('PAGEERR',e.message));
+await p.route('https://**',r=>{const m=r.request().url().match(/three@[^/]+\/(.*)$/);return m?r.fulfill({contentType:'text/javascript',body:fs.readFileSync('node_modules/three/'+m[1])}):r.abort()});await p.route('http://game.test/**',r=>{const f=new URL(r.request().url()).pathname.slice(1)||process.env.PAGE||'index.html';fs.existsSync(f)?r.fulfill({contentType:f.endsWith('.html')?'text/html':'application/octet-stream',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})});
+await p.addInitScript(()=>localStorage.setItem('tribe.nothing','x'));const open=async()=>{await p.goto('about:blank');await p.goto('http://game.test/#manual');await p.waitForFunction('document.body.classList.contains("ready")');await p.evaluate(()=>{window.sim=(n,f)=>{const g=__game,R=g.pipe.render;g.pipe.render=()=>{};let i=0;for(;i<n&&!(f&&f());i++)g.frame(1/30);g.pipe.render=R;return i};window.draw=()=>__game.frame(.001);document.getElementById('load').style.display='none';__game.rts.intro=false});};
+/* the game under real fingers, on a phone-sized touch screen */
+await p.addInitScript(()=>{if(!sessionStorage.k){sessionStorage.k=1;localStorage.setItem('tribe.camp','23,-44');localStorage.setItem('tribe.hunt','done');localStorage.setItem('tribe.tribe','2');const P=[];for(let i=0;i<=26;i++){const x=-150+i*12;P.push([x,-20,20])};localStorage.setItem('tribe.stuff',JSON.stringify({stock:{tuber:4,berry:9,meat:6,midfish:2,stick:12},foraged:1,tools:{carry:'satchel',peng:true,kai:true,caught:{small:2,big:1},line:true,knife:{q:.9,p:P}}}))}});
+const R=(l,f,a)=>p.evaluate(f,a).then(v=>console.log(l,'|',typeof v=='string'?v:JSON.stringify(v)));const pic=async n=>{await p.evaluate(()=>{for(const id of['toast','banner'])document.getElementById(id).style.visibility='hidden';__game.frame(.001);__game.frame(.001)});await p.screenshot({path:'shots/'+n+'.png'})};
+await open();await p.evaluate(()=>{sim(30);__game.stock.leather=8;__game.stock.lash=4;__game.stock.rope=2;Object.assign(__game.stock,{reed:20,mud:40,grass:40,stick:40})});
+const T=await cx.newCDPSession(p),touch=(type,pts)=>T.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y],id)=>({x,y,id}))}),tap=async(x,y)=>{await touch('touchStart',[[x,y]]);await touch('touchEnd',[]);await p.waitForTimeout(260);await p.evaluate(()=>sim(3))},V=VW<VH?'p':'l',mid=[VW*.55,VH*.45];
+const slide=async(A,B,n=8)=>{await touch('touchStart',A);for(let i=1;i<=n;i++)await touch('touchMove',A.map((a,k)=>[a[0]+(B[k][0]-a[0])*i/n,a[1]+(B[k][1]-a[1])*i/n]));await touch('touchEnd',[])};
+const cam=()=>p.evaluate(()=>{const r=__game.rts;return[r.td.toFixed(1),r.tyaw.toFixed(2),r.ttilt.toFixed(2),r.tf.x.toFixed(1),r.tf.z.toFixed(1)].join(' ')});
+const tp=async id=>{const q=await p.evaluate(id=>{const r=document.querySelector(id).getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},id);await tap(...q)};
+p.on('pageerror',e=>console.log('PAGE ERROR',e.message));
+const S=()=>p.evaluate(()=>{const g=__game,r=g.rts,u=g.sel?.()||g.hero;return[r.follow,+r.f.x.toFixed(1),+r.f.z.toFixed(1),'hero',+g.hero.pos.x.toFixed(1),+g.hero.pos.z.toFixed(1),'peng',+g.tribe.u.pos.x.toFixed(1),+g.tribe.u.pos.z.toFixed(1)].join(' ')});
+await p.evaluate(()=>sim(60));console.log('start |',await S());
+await slide([[200,480]],[[200,330]]);await p.evaluate(()=>sim(60));console.log('looked away |',await S());
+await tap(120,560);await p.evaluate(()=>sim(150));console.log('hero sent, view stays |',await S());
+const face=async i=>{const q=await p.evaluate(i=>{const b=[...document.querySelectorAll('#people button')].filter(b=>b.offsetParent)[i];if(!b)return null;const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},i);console.log('face at',q);if(q)await tap(...q);await p.waitForTimeout(1500);await p.evaluate(()=>sim(90))};
+await face(0);console.log('Hero face, already chosen |',await S());
+await tap(120,600);await p.evaluate(()=>sim(90));console.log('sent while watched, view goes along |',await S());
+await slide([[200,480]],[[200,330]]);await p.waitForTimeout(900);await face(1);console.log('Peng face |',await S());
+await slide([[200,480]],[[200,330]]);await p.evaluate(()=>sim(60));console.log('looked away |',await S());
+await tap(120,560);await p.evaluate(()=>sim(150));console.log('Peng sent, view stays |',await S());
+await b.close();

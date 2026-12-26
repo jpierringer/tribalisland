@@ -1,5 +1,9 @@
 # What's new
 
+## 0.36.2 | Dec 25 | The view stays put
+- When you look somewhere else and send a person there, the camera stays where you are looking.
+- Tap a face at the bottom of the screen or in the tribe list to move the camera to that person.
+
 ## 0.36.1 | Dec 25 | A higher view
 - The camera now looks down from much higher, so rocks and trees hide less.
 - Tilt it with two fingers, or by dragging with the right mouse button. The game remembers your angle. Tap the compass to go back to the usual view.
