@@ -1,5 +1,15 @@
 # What's new
 
+## 0.41.0 | Dec 26 | The Iron Isle
+- A fifth island. Once you have found the other four, Nalu tells you about it.
+- The Wallfolk live behind a high wall and do not trust visitors. In a Night Stalker cloak you are let in. Without one, every talk makes them angrier, until their guard wants to fight. Win, and they put up with you for two days.
+- Ripclaws hunt outside the wall by day, two or three together. While you dodge one, the next one jumps.
+- The dragon hunt: follow the signs with Brana, their best hunter, and face what burnt the wall. It bites, breathes fire and dives.
+- After that the Wallfolk are your allies, and Gorm teaches smithing. Build a forge at home, melt ore, and hammer out a sword, an axe or a spear point.
+- Dragon scales make a vest. Every hit hurts a third less.
+- Glaves: big, woolly and shy. Learn from Wenna, bring berries, and one of them will carry you. It swims home behind the boat.
+- Small things are easier to pick up: a tap close to flint or a stick counts, and so does a tap on its name.
+
 ## 0.40.0 | Dec 26 | The memory wall
 - Build a memory wall near camp. The tribe paints on it by itself, and you can see the paintings on the rock. Tap it to look closely.
 - Great catches: the biggest perch, snapper, catfish, grouper, tuna and goliath grouper, with who caught it and when.

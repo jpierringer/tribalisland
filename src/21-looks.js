@@ -29,7 +29,7 @@ function growHair(skin, n, where, color, seed = 5) {
 /* clothes cut out of the body's own surface and let out a little. `keep` picks the part, `cut` is the exact outline in the shader (r: the point on the unshaped body), `dye` its color */
 function garment(h, { key, keep, off = .014, cut, dye }) {
   const s = h.parts.skin.geometry, R = s.attributes.aRest || s.attributes.position, I = s.index.array, X = []; for (let t = 0; t < I.length; t += 3) { let k = 0; for (let e = 0; e < 3; e++) k += keep(R.getX(I[t + e]), R.getY(I[t + e]), R.getZ(I[t + e])) ? 1 : 0; if (k) X.push(I[t], I[t + 1], I[t + 2]); }
-  const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight', 'aAO']) g.setAttribute(k, s.attributes[k]); g.setAttribute('aRest', R); g.setIndex(X);
+  const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight', 'aAO']) g.setAttribute(k, s.attributes[k] || (k === 'aAO' ? new THREE.BufferAttribute(new Float32Array(R.count).fill(1), 1) : R)); g.setAttribute('aRest', R); g.setIndex(X);
   const m = new THREE.SkinnedMesh(g, softLight(new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }), { key, wrap: [.18, .15, .1], rim: .1, spec: .35, vertAO: true, vpars: 'attribute vec3 aRest; varying vec3 vR;', vert: `vR=aRest; transformed+=normal*${off.toFixed(3)};`, pars: 'varying vec3 vR;' + HERO_SHADERS.noise, frag: `{ vec3 r=vR; float ax=abs(r.x); ${cut} vec3 c=vec3(.5); ${dye} c*=.72+.5*vn(r*vec3(150.,150.,150.)); if(!gl_FrontFacing) c*=.4; diffuseColor.rgb=c; }` }));
   m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; m.renderOrder = 2; h.root.add(m); m.bind(h.parts.skin.skeleton, h.parts.skin.bindMatrix); return h.parts[key] = m;
 }
