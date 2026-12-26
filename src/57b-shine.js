@@ -1,6 +1,6 @@
 /* ===== A soft glow on whatever can be picked up, within a short walk of the one you lead =====
    One draw call: a halo for each thing, facing the camera and nudged towards it, so grass can't bury it but trees and hills still hide it. */
-const SHINE = 15, SHINEMAX = 64, SHINES = { stick: [1.05, 1], flint: [.8, .9], stone: [.8, .8], clay: [.95, .7], mud: [1, .7], reed: [1.1, .45, .4], grass: [1, .4, .25], berry: [1.35, .5, .45], tuber: [1.1, .55, .25], seaweed: [1, .7], coco: [.95, .8], obsid: [.95, 1], banana: [1.5, .45, 1], egg: [.85, .9] }; // size, strength, height
+const SHINE = 15, SHINEMAX = 64, SHINES = { stick: [1.05, 1], flint: [.8, .9], stone: [.8, .8], clay: [.95, .7], mud: [1, .7], reed: [1.1, .45, .4], grass: [1, .4, .25], berry: [1.35, .5, .45], tuber: [1.1, .55, .25], seaweed: [1, .7], coco: [.95, .8], obsid: [.95, 1], ore: [.95, 1], banana: [1.5, .45, 1], egg: [.85, .9] }; // size, strength, height
 const uPick = { value: new THREE.Vector4(0, 0, 0, SHINE) }; // where the leader stands, how strong, how far
 class Shine {
   constructor(scene) {

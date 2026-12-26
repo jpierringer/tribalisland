@@ -6,8 +6,10 @@ const ISLES = [
   { id: 'fire', name: 'Ember Mountain', x: 510, z: -210, hint: 'Where the smoke rises', rumor: 'East. Smoke by day, and a red light by night. I never dared to land.', seen: 'A mountain that breathes smoke. Its black glass is sharper than any flint.' },
   { id: 'face', name: 'The Isle of Faces', x: -540, z: 150, hint: 'Where someone lived before', rumor: 'West. From far off I saw people standing among the trees. They never moved.', seen: 'Great stone faces, green with moss. Who made them, and where did they go?' },
   { id: 'bird', name: 'Wing Rock', x: -210, z: -540, hint: 'Where the birds go home', rumor: 'North. Every evening the sea birds fly that way, more than I can count.', seen: 'High cliffs, white with birds. There are eggs in the grass.' },
-]; ISLES.forEach((q, i) => Object.assign(q, { half: 120, n: 321, ax: 641 + 321 * (i % 2), az: 321 * (i >> 1) }));
-const HTW = 1283, HTH = 642;
+  /* nobody speaks of this one until all the others are found */
+  { id: 'iron', name: 'The Iron Isle', x: 550, z: 270, late: true, hint: 'Where the night glows red', rumor: 'East, past the pale sea. I turned back when I saw the wall. And something flew over it that was no bird.', seen: 'A wall of tree trunks, sharpened at the top. Whoever built it is afraid of something.' },
+]; ISLES.forEach((q, i) => Object.assign(q, { half: 120, n: 321, ax: 641 + 321 * (i > 3 ? 2 : i % 2), az: 321 * (i > 3 ? i - 4 : i >> 1) }));
+const HTW = 1604, HTH = 642;
 const SUN = new THREE.Vector3(-.58, .74, .5).normalize();
 const SUN_COLOR = new THREE.Color('#ffe0ae'), HORIZON = new THREE.Color('#bfe0ea');
 const { clamp, lerp, smoothstep } = THREE.MathUtils;

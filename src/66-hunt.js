@@ -19,8 +19,8 @@ class Hunt {
   get armed() { const k = this.tools?.armed; return this.weapons().includes(k) ? k : 'spear'; }
   arm(k) { this.tools.armed = k; this.approach = false; if (this.where === 'hand') this.spear('back'); if (k === 'spear' && this.hero.sneak && this.where === 'back') this.spear('hand'); this.dirty = true; }
   /* everything out there that can fight back */
-  get beasts() { return this.stalker ? [this.boar, this.sow, this.stalker] : [this.boar, this.sow]; }
-  called(b) { return b === this.stalker ? 'Night Stalker' : b === this.sow ? 'sow' : 'boar'; }
+  get beasts() { return [this.boar, this.sow, ...(this.stalker ? [this.stalker] : []), ...(this.claws?.L || [])]; }
+  called(b) { return b.called || b === this.stalker ? 'Night Stalker' : b === this.sow ? 'sow' : 'boar'; }
   game(r) { let b = null; for (const a of this.beasts) if (a.root.visible && !a.dead) { const d = this.far(a); if (d < r && (!b || d < b[0])) b = [d, a]; } return b?.[1]; }
   get foe() { return this.threat || (this.melee && this.game(2.6)) || null; }
   get full() { return this.hero.carry && this.state !== 'carry'; }
@@ -28,7 +28,7 @@ class Hunt {
   get threat() { return this.beasts.find(b => b.root.visible && !b.dead && b.angry && !b.vs && (!b.vic || b.vic === this.hero) && Math.hypot(b.pos.x - this.hero.pos.x, b.pos.z - this.hero.pos.z) < 30); }
   far(b) { return Math.hypot(b.pos.x - this.hero.pos.x, b.pos.z - this.hero.pos.z); }
   struck(b, s, c) {
-    if (b.vic && b.vic !== this.hero) { const u = b.vic; if (!u.hurt(30, s, c)) return false; b.calm = 30; if (u.hp <= 0) this.onDown?.(u); return true; } const h = this.hero; if ((h.pose === 'stab' || h.pose === 'chop') && h.poseT > .1 && h.poseT < .7) { if (!this.cut) { this.cut = true; this.wound(b, this.blade === 'axe' ? 2 : 1); } return true; } if (!h.hurt(b.kind === 'stalker' ? 42 : b.kind === 'sow' ? 38 : 34, s, c)) return false; this.approach = false; this.want = null; this.gone = true;
+    if (b.vic && b.vic !== this.hero) { const u = b.vic; if (!u.hurt(30, s, c)) return false; b.calm = 30; if (u.hp <= 0) this.onDown?.(u); return true; } const h = this.hero; if ((h.pose === 'stab' || h.pose === 'chop') && h.poseT > .1 && h.poseT < .7) { if (!this.cut) { this.cut = true; this.wound(b, this.blade === 'axe' ? 2 : 1); } return true; } if (!h.hurt(b.kind === 'stalker' ? 42 : b.kind === 'ripclaw' ? 18 : b.kind === 'sow' ? 38 : 34, s, c)) return false; this.approach = false; this.want = null; this.gone = true;
     if (h.carry || this.state === 'lift') { h.carry = false; const B = this.prey; B.limp = false; B.pos.set(h.pos.x + .6, h.pos.y, h.pos.z); B.fall = 1; this.state = 'down'; } if (this.where === 'hand') this.spear('back'); this.dirty = true; if (h.hp <= 0) this.faint = 1.7; return true;
   }
   /* ---- anyone in the tribe can be the one it goes for ---- */
@@ -39,7 +39,7 @@ class Hunt {
   /* somebody else is in danger: the animal holds them at bay until the player steps in, or they have to manage alone */
   peril(dt) {
     this.peace -= dt; const s = this.sel?.() || this.hero, A = this.alarm; if (A) { const { b, u } = A; A.t -= dt; if (b.dead || !b.root.visible || !b.angry) { this.free1(u); this.alarm = null; this.dirty = true; return; } b.state = 'warn'; b.tm = .6; u.stop(); u.lock = true; u.pose = 'poise'; u.yaw += wrapA(Math.atan2(b.pos.x - u.pos.x, b.pos.z - u.pos.z) - u.yaw) * (1 - Math.exp(-dt * 8)); if (s === u && this.duel.wait <= 0) this.help(); else if (A.t < 0) this.alone(); return; }
-    for (const b of this.beasts) { const u = b.vic; if (!u || u === this.hero || !b.root.visible || b.dead || !b.angry || b.vs || u.hp <= 0) continue; const d = Math.hypot(u.pos.x - b.pos.x, u.pos.z - b.pos.z); if (!(b.state === 'charge' && d < 6.5 || b.state === 'warn' && d < 4.5) || !this.duel.can(u)) continue; if (u === s) { this.duel.start(b, 0, u); return; } this.alarm = { b, u, t: 9 }; this.onPeril?.(u); this.dirty = true; this.say(`${b === this.stalker ? 'The Night Stalker' : b === this.sow ? 'A sow' : 'A boar'} has cornered ${this.name(u)}!`); return; }
+    for (const b of this.beasts) { const u = b.vic; if (!u || u === this.hero || !b.root.visible || b.dead || !b.angry || b.vs || u.hp <= 0) continue; const d = Math.hypot(u.pos.x - b.pos.x, u.pos.z - b.pos.z); if (!(b.state === 'charge' && d < 6.5 || b.state === 'warn' && d < 4.5) || !this.duel.can(u)) continue; if (u === s) { this.duel.start(b, 0, u); return; } this.alarm = { b, u, t: 9 }; this.onPeril?.(u); this.dirty = true; this.say(`${b === this.stalker ? 'The Night Stalker' : b.called ? 'A ripclaw' : b === this.sow ? 'A sow' : 'A boar'} has cornered ${this.name(u)}!`); return; }
   }
   free1(u) { u.lock = false; u.pose = null; this.onSafe?.(u); }
   help() { const A = this.alarm; if (!A || this.duel.on) return; this.alarm = null; A.u.pose = null; A.u.lock = false; this.duel.wait = 0; this.duel.start(A.b, 0, A.u); }
@@ -56,6 +56,7 @@ class Hunt {
   strike() { const h = this.hero, b = this.foe; this.st = b; if (!b || h.lock || h.poseT >= 0) return; /* it knows he is there: that is a fight, not a stab in the back */ if ((b.angry || b.aware >= .75) && this.far(b) < 5 && this.duel.can()) { this.duel.start(b, b === this.stalker && b.state === 'stun' ? this.duel.arm.cut : 0); return; } const dx = b.pos.x - h.pos.x, dz = b.pos.z - h.pos.z, l = Math.hypot(dx, dz) || 1; h.stop(); h.sneak = false; if (this.where === 'hand') this.spear('back'); h.yaw = Math.atan2(dx, dz); h.pose = this.blade === 'axe' ? 'chop' : 'stab'; h.poseT = 0; h.poseDur = this.blade === 'axe' ? .85 : .72; const v = l > 1.5 ? 1 : .2; h.shove.set(dx / l * 2.6 * v, 0, dz / l * 2.6 * v); h.lock = true; this.cut = false; this.onDraw?.(this.blade); }
   wound(b, n, how) { if (b.take) { b.take(n, how); return; } b.hp -= n; if (b.hp > 0) { b.den ??= [b.pos.x, b.pos.z]; b.aware = 1; b.go('stun', 1.5); b.speed = 0; this.say(b.hp > 1 ? 'A solid hit! It is not enough yet.' : 'A solid hit! One more.'); return; } this.killed(b); }
   killed(b) {
+    if (b.beaten) { b.beaten(); return; }
     if (b === this.stalker) { this.onKill?.(this.duel.on && this.duel.hero || this.hero); b.die(); if (this.prey === b) { this.prey = this.tg = this.boar; if (this.state === 'track') this.state = 'done'; } this.approach = false; this.dirty = true; return; }
     if (!this.blocksFire && this.state === 'done') this.clearSpit(); /* the last meal goes first, while this one still counts as alive */ b.go('dead'); b.path = []; b.speed = 0; b.limp = b.spit = false; if (this.blocksFire) return; this.prey = b; this.state = 'down'; this.approach = false; this.hero.sneak = false; this.dirty = true;
     if (b === this.sow) { this.kids.forEach(k => { if (k.root.visible) { k.b0 = b.den ? [...b.den] : [b.pos.x, b.pos.z]; k.path = []; } }); this.banner('The sow is down', 'Her piglets are alone now. Carry them home to a pen, or she was all you gained.'); } else if (this.free) this.say('The boar is down. Click it to lift it.'); else this.banner('The boar is down', 'Lift it onto your shoulders and carry it home.');
