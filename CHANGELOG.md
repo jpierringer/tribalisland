@@ -1,5 +1,9 @@
 # What's new
 
+## 0.39.1 | Dec 26 | Hello, stranger
+- Kahu, Rua and Sina were easy to miss. When you land on their island for the first time, they now walk down to the beach and say hello.
+- A sign shows where they are and how far. Tap it to walk there. Their fire is an orange dot on the map.
+
 ## 0.39.0 | Dec 26 | Teachers and trades
 - Everybody has skills, and can teach them. Open the tribe list and press Skills to see who knows what, and to let one person teach another. It takes a day. This works in the story and in survival.
 - Every island has something to teach. Three islands that seemed empty have somebody living there: a pearl diver, a fire keeper and a climber. The Keepers teach barkcloth, carving, healing, woodcraft, fishing and smoking.
