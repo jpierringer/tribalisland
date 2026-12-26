@@ -56,11 +56,11 @@ class Sling {
   fly(u, p, n, to, mine) {
     const a = u.pos.clone().add(V3(0, 1.75, 0)), end = p ? p.pos.clone() : to, dx = end.x - a.x, dz = end.z - a.z, L = Math.hypot(dx, dz) || 1; let stop = null; const high = p && p.pos.y > heightAt(p.pos.x, p.pos.z) + 2.5;
     if (!high) for (const c of COLLIDERS) { const ex = c.x - a.x, ez = c.z - a.z, al = (ex * dx + ez * dz) / L; if (al < .6 || al > L - .6) continue; if (Math.abs(ex * dz - ez * dx) / L < c.r * .8 && (!stop || al < stop)) stop = al; } // a trunk or a rock in between
-    if (stop) { p = null; end.set(a.x + dx / L * stop, 0, a.z + dz / L * stop); } const g = new THREE.Mesh(this.rock.geometry, this.rock.material); g.castShadow = true; g.scale.setScalar(1.5); this.scene.add(g); this.stones.push({ g, a, b: end, p, n, t: 0, T: Math.max(.12, Math.hypot(end.x - a.x, end.z - a.z) / SLING.speed), stop: !!stop, mine }); sound.splash(.25);
+    if (stop) { p = null; end.set(a.x + dx / L * stop, 0, a.z + dz / L * stop); } const g = new THREE.Mesh(this.rock.geometry, this.rock.material); g.castShadow = true; g.scale.setScalar(1.5); this.scene.add(g); this.stones.push({ g, a, b: end, p, n, t: 0, T: Math.max(.12, Math.hypot(end.x - a.x, end.z - a.z) / SLING.speed), stop: !!stop, mine }); sound.play('arrow', { g: .5, rate: 1.1, at: a });
   }
   land(s) {
-    const x = s.b.x, z = s.b.z; if (s.p) { const p = s.p; if (p.dead || !p.root.visible) return; sound.hit(1, 'crack'); if (p === this.stork) p.stoned(s.n, s.mine); else { if (s.n > 1) this.say('Right on the head!'); this.hunt.wound(p, s.n, 'stone'); } return; }
-    if (s.stop) { sound.hit(.7); if (s.mine) this.say('The stone hit something on the way'); } else { sound.hit(.35); if (s.mine) this.say('Missed. Let go just as the beam reaches it.'); }
+    const x = s.b.x, z = s.b.z; if (s.p) { const p = s.p; if (p.dead || !p.root.visible) return; sound.play('heavy', { g: .8, rate: 1.1, at: s.b }); sound.play('pebble', { g: .4, at: s.b }); if (p === this.stork) p.stoned(s.n, s.mine); else { if (s.n > 1) this.say('Right on the head!'); this.hunt.wound(p, s.n, 'stone'); } return; }
+    if (s.stop) { sound.play('stone', { g: .5, at: s.b }); if (s.mine) this.say('The stone hit something on the way'); } else { sound.play(waterDepth(x, z) > .05 ? 'splash' : 'soft', { g: .4, at: s.b }); if (s.mine) this.say('Missed. Let go just as the beam reaches it.'); }
     if (s.mine) for (const b of [this.hunt.boar, this.hunt.sow]) if (b.root.visible && !b.dead && !b.angry && Math.hypot(b.pos.x - x, b.pos.z - z) < 9) { b.aware = Math.min(.99, b.aware + .35); if (b.kind === 'lone' && b.aware > .85 && b.state !== 'flee') b.flee(this.hero.pos); }
   }
   update(dt, t) {

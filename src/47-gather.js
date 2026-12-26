@@ -58,7 +58,7 @@ class Nodes {
     { const q = mulberry(41); for (const n of this.list) n.foul = !!EDIBLE[n.k] && q() < EDIBLE[n.k][2]; }
     this.s.berry.cap = this.list.filter(n => n.k === 'berry').length; Object.values(this.s).forEach(s => s.finish()); flora.all.push(...Object.values(this.s)); this.dirty = true;
   }
-  take(n) { this.onTake?.(n); n.ready = false; n.t = KIND[n.k].again || 0; const V = this.s[n.k].v; let a = V[n.v].items; a.splice(a.indexOf(n.it), 1); if (n.bare) V[1].items.push(n.bare); this.dirty = true; }
+  take(n) { this.onTake?.(n); sound.scape?.take(n.k, n); n.ready = false; n.t = KIND[n.k].again || 0; const V = this.s[n.k].v; let a = V[n.v].items; a.splice(a.indexOf(n.it), 1); if (n.bare) V[1].items.push(n.bare); this.dirty = true; }
   back(n) { n.ready = true; if (n.k === 'tuber' || n.k === 'seaweed') { n.foul = Math.random() < EDIBLE[n.k][2]; n.known = false; } const V = this.s[n.k].v; V[n.v].items.push(n.it); if (n.bare) { const a = V[1].items; a.splice(a.indexOf(n.bare), 1); } this.dirty = true; }
   update(dt) { for (const n of this.list) if (!n.ready && n.t > 0 && (n.t -= dt) <= 0) this.back(n); }
   near(x, z, kinds, max = 1e9, skipFoul = false) { let b = null, bd = max; const now = performance.now(), T = tileAt(x, z); for (const n of this.list) { if (!n.ready || n.T !== T || (n.bad && now - n.bad < 30000) || n.busy || (skipFoul && n.foul) || !kinds.includes(n.k)) continue; const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; b = n; } } return b; }

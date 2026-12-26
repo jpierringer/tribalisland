@@ -1,5 +1,13 @@
 # What's new
 
+## 0.37.0 | Dec 25 | The island has a voice
+- All the old clicks and beeps are gone. Every sound is now a real recording: wood, stone, leather, water, fire, and animals.
+- You can hear where you are. The waterfall, the creek, the surf, birds by day, crickets, frogs and owls by night.
+- Footsteps sound different on grass, sand and wood, and in water. Sounds come from the left or right and fade with distance, with an echo off the cliffs.
+- Boars grunt and squeal, dogs bark, pigs snuffle, and the Night Stalker breathes, growls and howls.
+- Drums announce news, danger and finished quests.
+- Two new sliders in Settings: Sound for everything, and Nature for the surroundings.
+
 ## 0.36.4 | Dec 25 | Follow the dog
 - When a child is lost and your dog is near, a button lets it lead. It runs ahead along the trail and waits for you, and Hero follows by himself. Tap anywhere to go your own way.
 - The shining footprints are larger, and more of the trail shows at once. A label says how many steps it is to the next one. Tap the label to look there.

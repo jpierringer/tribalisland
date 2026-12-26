@@ -27,6 +27,7 @@ def changes():
     if f'data-v="{v}"' not in o[0]:raise SystemExit(f'CHANGELOG.md has no entry for {v} at the top')
     return ''.join(o)
 log=changes()
+z=open('assets/sound.pack','rb').read();snd={'index.html':dict(url=f'assets/sound.pack?v={hashlib.sha256(z).hexdigest()[:8]}'),'tribal-island-single-file.html':dict(data=base64.b64encode(z).decode())}
 for out,a,ic in(('index.html',web,'\n'.join(ICONS)),('tribal-island-single-file.html',off,ALONE)):
-    h=t.replace('/*CHANGES*/',log).replace('/*GAMEVER*/',gamever).replace('/*ICONS*/',ic).replace('/*VER*/',ver).replace('/*ASSETS*/',json.dumps(a,separators=(',',':'))).replace('/*JS*/',js);open(out,'w').write(h);print(out,round(len(h)/1e6,2),'MB')
+    h=t.replace('/*CHANGES*/',log).replace('/*GAMEVER*/',gamever).replace('/*ICONS*/',ic).replace('/*VER*/',ver).replace('/*SOUNDS*/',json.dumps(snd[out],separators=(',',':'))).replace('/*ASSETS*/',json.dumps(a,separators=(',',':'))).replace('/*JS*/',js);open(out,'w').write(h);print(out,round(len(h)/1e6,2),'MB')
 print(gamever,'characters',round(sum(a['size'] for a in web.values())/1e6,2),'MB')

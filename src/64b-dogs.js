@@ -14,7 +14,7 @@ class Dog extends DogBody {
   constructor(o, i, x, z) { super(o.scene, i, x, z); this.o = o; this.i = i; this.girl = i % 2 === 1; this.trust = 0; this.name = ''; this.mode = 'wild'; this.fed = 70; this.full = 0; this.act = 'idle'; this.wait = Math.random() * 6; this.cool = 0; this.spook = 0; this.s = .42; this.u = this; this.h = { bones: { head: this.b.head } }; }
   get pet() { return this.mode !== 'wild'; }
   get comfort() { return (COMFORT[this.trust] ?? 1.7) * (1 - .1 * this.o.skills.level('tame')); }
-  woof() { if (this.d(this.o.hero.pos) < 45) this.o.sound(this.i); }
+  woof() { if (this.d(this.o.hero.pos) < 45) this.o.sound(this.i, this.pos); }
 }
 class Dogs {
   constructor(o) { Object.assign(this, o); this.list = []; this.ring = new GroundRing(o.scene, '#ffe3a0', .965, 1, 64); this.ring2 = new GroundRing(o.scene, '#ff7a4d', .965, 1, 64); this.lure = null; this.offer = null; this.open = null; this.den = this.place(); this.barked = 0; }
