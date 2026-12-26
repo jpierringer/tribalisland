@@ -1,5 +1,10 @@
 # What's new
 
+## 0.37.1 | Dec 25 | A real fight on the way home
+- If the Night Stalker attacks while you bring a lost child home, you now get the full duel with dodging and striking. The child lets go of your hand, hides behind you, and takes it again afterwards.
+- A dog at your side helps in fights at night too, against the Night Stalker as well.
+- The torch does not burn down during a fight.
+
 ## 0.37.0 | Dec 25 | The island has a voice
 - All the old clicks and beeps are gone. Every sound is now a real recording: wood, stone, leather, water, fire, and animals.
 - You can hear where you are. The waterfall, the creek, the surf, birds by day, crickets, frogs and owls by night.
