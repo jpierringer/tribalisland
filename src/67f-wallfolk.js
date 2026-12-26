@@ -104,7 +104,7 @@ class Wallfolk {
     if (w.id === 'gorm') A.push(this.arts.offer(w, 'smith', !!s.ally, 'he teaches allies only')); if (w.id === 'wenna') A.push(this.arts.offer(w, 'glave', s.trust >= 8 || !!s.ally, 'bring a gift first')); return { h: `${p.name}, ${p.who}`, p: `${kid ? '' : this.mood + '. '}${t}`, a: A };
   }
   /* a sign over the gate, for whoever has just landed */
-  get sign() { if (!this.here || this.inside || this.open || this.rival) return null; const d = Math.hypot(this.gate.x - this.hero.pos.x, this.gate.z - this.hero.pos.z); return d < 9 || this.s.q > 1 && this.s.q < 5 ? null : { p: V3(this.gate.x, heightAt(this.gate.x, this.gate.z) + 4, this.gate.z), t: `${this.s.met ? 'The gate' : 'A wall, and a gate'}, ${Math.round(d)} steps` }; }
+  get sign() { const q = this.quest?.mark; if (q) return q; if (!this.here || this.inside || this.open || this.rival) return null; const d = Math.hypot(this.gate.x - this.hero.pos.x, this.gate.z - this.hero.pos.z); return d < 9 || this.s.q > 1 && this.s.q < 5 ? null : { p: V3(this.gate.x, heightAt(this.gate.x, this.gate.z) + 4, this.gate.z), t: `${this.s.met ? 'The gate' : 'A wall, and a gate'}, ${Math.round(d)} steps` }; }
   goal() { const s = this.s; return !s.met ? [] : this.quest?.goal() || (this.welcome ? [] : [['Win their respect: wear a Night Stalker cloak, or stand up to their guard', 0]]); }
   toGate() { const a = GATEYAW; this.hero.goTo(this.gate.x + Math.sin(a) * 4.5, this.gate.z + Math.cos(a) * 4.5); }
   /* ---- one step ---- */
