@@ -22,6 +22,7 @@ const RECIPE = {
   bigsail: { name: 'Great sail', gear: 'bigsail', weave: 5, braid: 1, need: { cloth: 3, rope: 1 }, note: 'Barkcloth, printed by the Keepers. Nalu’s boat runs a good third faster with it.', act: 'Lace the panels together', made: 'Nalu bends it to the poles. The next crossing will be shorter.' },
   torch: { name: 'Torch', gear: 'torch', weave: 3, braid: 1, need: { stick: 1, grass: 3, reed: 2 }, note: 'Light to carry through the dark. The Night Stalker keeps away from it. Lit at a fire, it burns for a while.', act: 'Bind the grass to the stick', made: 'After dark, light it at any fire. It can be lit again and again.' },
   cloak: { name: 'Night Stalker cloak', gear: 'cloak', sew: 1, weave: 6, braid: 1, need: { stalkhide: 1, lash: 2 }, note: 'Whoever wears it has killed the terror of the night. On other islands that means respect.', act: 'Stitch the great hide', made: 'Hero wears it from now on. Other tribes will see it before they see him.' },
+  mail: { name: 'Dragon scale vest', gear: 'mail', sew: 1, weave: 5, braid: 1, need: { scale: 2, lash: 2 }, note: 'Nothing on these islands has teeth that go through it. Every hit hurts a third less.', act: 'Stitch the scales onto the hide', made: 'It weighs next to nothing. Hero wears it from now on.' },
   glass: { name: 'Black glass spear', gear: 'glass', weave: 3, braid: 1, need: { obsid: 2, lash: 1 }, note: 'A new point for the hunting spear. It bites twice as deep.', act: 'Bind the glass point to the shaft', made: 'His spear hits twice as hard from now on.' },
   pot: { name: 'Clay pot', wheel: 1, need: { clay: 4 }, note: 'Peng shapes it on the wheel, then the fire makes it hard. It keeps more food at camp.' },
 };
@@ -65,7 +66,7 @@ class Bench {
     /* the only limits are what lies in the store and, for buildings, the land. Work begun on a blade has to be finished first, and clay needs Peng's hands */
     const P = this.tools.pending, T = this.tools, S = this.stock, V = this.village, own = k => (T.spare?.[k] || 0) + (RECIPE[k].gear || k === 'knife' || k === 'axe' ? T[RECIPE[k].gear || k] ? 1 : 0 : T.carry === k ? 1 : 0);
     for (const k of ['knife', 'axe']) { const r = RECIPE[k], pend = P?.kind === k; card(k, r.name, r.note, pend ? r.bind : r.need, own(k), pend ? !this.has(r.bind) : !!P || !this.has(r.need), pend ? 'The blade is ready to be bound to its handle' : P ? 'Finish the other blade first' : ''); }
-    for (const k in this.field ? {} : BUILD) { if (k === 'grave') continue; const r = BUILD[k], n = V.all(k).length, w = Object.values(V.sites).some(q => q.k === k && q.p < 1); card(k, r.name, r.note, r.need, n, !this.has(r.need), w ? 'One is being built' : ''); }
+    for (const k in this.field ? {} : BUILD) { if (k === 'grave' || k === 'forge' && !this.arts?.has('smith')) continue; const r = BUILD[k], n = V.all(k).length, w = Object.values(V.sites).some(q => q.k === k && q.p < 1); card(k, r.name, r.note, r.need, n, !this.has(r.need), w ? 'One is being built' : ''); }
     if (T.peng && !this.field) card('pot', RECIPE.pot.name, RECIPE.pot.note, RECIPE.pot.need, (T.pots || []).length, !this.has(RECIPE.pot.need));
     { const r = RECIPE.sling; card('sling', r.name, r.note, r.need, own('sling'), !this.has(r.need)); }
     for (const k of ['line', 'hook', 'fspear', 'net']) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, k === 'hook' ? T.hooks : own(k), !this.has(r.need)); }
@@ -74,6 +75,7 @@ class Bench {
     for (const [k, a] of [['cloth', 'cloth'], ['figure', 'carve']]) if (this.arts?.crew(a)) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, S[k], !this.has(r.need)); }
     RECIPE.smokesea.need = S.tuna > 0 || !(S.grouper > 0) ? { tuna: 1, stick: 1 } : { grouper: 1, stick: 1 }; if (!T.bigsail && (S.cloth || T.keepers?.met)) { const r = RECIPE.bigsail; card('bigsail', r.name, r.note, r.need, 0, !this.has(r.need)); } if (!T.glass && S.obsid) { const r = RECIPE.glass; card('glass', r.name, r.note, r.need, 0, !this.has(r.need)); }
     if (T.peng && !T.torch) { const r = RECIPE.torch; card('torch', r.name, r.note, r.need, 0, !this.has(r.need)); }
+    if (S.scale && !T.mail) { const r = RECIPE.mail; card('mail', r.name, r.note, r.need, 0, !this.has(r.need)); }
     if (S.stalkhide || T.night?.kills && !T.cloak) { const r = RECIPE.cloak; card('cloak', r.name, r.note, r.need, own('cloak'), !this.has(r.need)); }
     if (this.field !== 'boat') for (const k of ['smoked', 'smokefish', ...(T.sailed ? ['smokesea'] : [])]) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, S[k], !this.has(r.need)); }
     card('arrow', 'Arrowheads', 'Small points, knapped the same way.', {}, 0, true, 'It needs a bow first');

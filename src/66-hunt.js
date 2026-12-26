@@ -14,8 +14,10 @@ class Hunt {
   /* after the first hunt, following an animal is just something he does; it no longer takes over the goals */
   get active() { return !['off', 'done'].includes(this.state) && !(this.free && this.state === 'track'); }
   /* the weapon he has ready: the spear, or a blade he has made */
-  weapons() { const t = this.tools || {}; return ['spear', ...['knife', 'axe', 'sling'].filter(k => t[k])]; }
-  get melee() { return this.armed === 'knife' || this.armed === 'axe'; }
+  weapons() { const t = this.tools || {}; return ['spear', ...['knife', 'axe', 'sword', 'sling'].filter(k => t[k])]; }
+  get melee() { return ['knife', 'axe', 'sword'].includes(this.armed); }
+  /* how deep a blow goes */
+  get edge() { const b = this.blade; return b === 'sword' || b === 'axe' && this.tools.ironaxe ? 3 : b === 'axe' ? 2 : 1; }
   get armed() { const k = this.tools?.armed; return this.weapons().includes(k) ? k : 'spear'; }
   arm(k) { this.tools.armed = k; this.approach = false; if (this.where === 'hand') this.spear('back'); if (k === 'spear' && this.hero.sneak && this.where === 'back') this.spear('hand'); this.dirty = true; }
   /* everything out there that can fight back */
@@ -28,7 +30,7 @@ class Hunt {
   get threat() { return this.beasts.find(b => b.root.visible && !b.dead && b.angry && !b.vs && (!b.vic || b.vic === this.hero) && Math.hypot(b.pos.x - this.hero.pos.x, b.pos.z - this.hero.pos.z) < 30); }
   far(b) { return Math.hypot(b.pos.x - this.hero.pos.x, b.pos.z - this.hero.pos.z); }
   struck(b, s, c) {
-    if (b.vic && b.vic !== this.hero) { const u = b.vic; if (!u.hurt(30, s, c)) return false; b.calm = 30; if (u.hp <= 0) this.onDown?.(u); return true; } const h = this.hero; if ((h.pose === 'stab' || h.pose === 'chop') && h.poseT > .1 && h.poseT < .7) { if (!this.cut) { this.cut = true; this.wound(b, this.blade === 'axe' ? 2 : 1); } return true; } if (!h.hurt(b.kind === 'stalker' ? 42 : b.kind === 'ripclaw' ? 18 : b.kind === 'sow' ? 38 : 34, s, c)) return false; this.approach = false; this.want = null; this.gone = true;
+    if (b.vic && b.vic !== this.hero) { const u = b.vic; if (!u.hurt(30, s, c)) return false; b.calm = 30; if (u.hp <= 0) this.onDown?.(u); return true; } const h = this.hero; if ((h.pose === 'stab' || h.pose === 'chop') && h.poseT > .1 && h.poseT < .7) { if (!this.cut) { this.cut = true; this.wound(b, this.edge); } return true; } if (!h.hurt(b.kind === 'stalker' ? 42 : b.kind === 'ripclaw' ? 18 : b.kind === 'sow' ? 38 : 34, s, c)) return false; this.approach = false; this.want = null; this.gone = true;
     if (h.carry || this.state === 'lift') { h.carry = false; const B = this.prey; B.limp = false; B.pos.set(h.pos.x + .6, h.pos.y, h.pos.z); B.fall = 1; this.state = 'down'; } if (this.where === 'hand') this.spear('back'); this.dirty = true; if (h.hp <= 0) this.faint = 1.7; return true;
   }
   /* ---- anyone in the tribe can be the one it goes for ---- */
@@ -51,7 +53,7 @@ class Hunt {
   /* bad food can knock him out as surely as a boar */
   collapse() { const h = this.hero; h.safe = 0; if (!this.struck({ kind: 'illness' }, -Math.sin(h.yaw), -Math.cos(h.yaw))) return; h.shove.set(0, 0, 0); h.hp = 0; this.faint = 1.7; }
   /* knife or axe: the answer to a boar that is already on top of him */
-  get blade() { const t = this.tools || {}; if (this.melee) return this.armed; return t.axe ? 'axe' : t.knife ? 'knife' : null; }
+  get blade() { const t = this.tools || {}; if (this.melee) return this.armed; return t.sword ? 'sword' : t.axe ? 'axe' : t.knife ? 'knife' : null; }
   get close() { const b = this.foe; return b && this.blade && !this.blocksFire && !this.hero.carry && (this.melee || this.where === 'ground' || this.where === 'air' || this.far(b) < 2.6); }
   strike() { const h = this.hero, b = this.foe; this.st = b; if (!b || h.lock || h.poseT >= 0) return; /* it knows he is there: that is a fight, not a stab in the back */ if ((b.angry || b.aware >= .75) && this.far(b) < 5 && this.duel.can()) { this.duel.start(b, b === this.stalker && b.state === 'stun' ? this.duel.arm.cut : 0); return; } const dx = b.pos.x - h.pos.x, dz = b.pos.z - h.pos.z, l = Math.hypot(dx, dz) || 1; h.stop(); h.sneak = false; if (this.where === 'hand') this.spear('back'); h.yaw = Math.atan2(dx, dz); h.pose = this.blade === 'axe' ? 'chop' : 'stab'; h.poseT = 0; h.poseDur = this.blade === 'axe' ? .85 : .72; const v = l > 1.5 ? 1 : .2; h.shove.set(dx / l * 2.6 * v, 0, dz / l * 2.6 * v); h.lock = true; this.cut = false; this.onDraw?.(this.blade); }
   wound(b, n, how) { if (b.take) { b.take(n, how); return; } b.hp -= n; if (b.hp > 0) { b.den ??= [b.pos.x, b.pos.z]; b.aware = 1; b.go('stun', 1.5); b.speed = 0; this.say(b.hp > 1 ? 'A solid hit! It is not enough yet.' : 'A solid hit! One more.'); return; } this.killed(b); }
@@ -104,7 +106,7 @@ class Hunt {
   }
   land(p, d) {
     const B = this.tg, hit = Math.hypot(B.pos.x - p.x, B.pos.z - p.z) < .85;
-    const bite = this.tools?.glass ? 4 : 2; if (hit && (B.hp > bite || B === this.stalker)) { const q = B.pos; this.sp.mesh.matrix.compose(V3(q.x, heightAt(q.x, q.z), q.z).addScaledVector(V3(d.x, -.7, d.z).normalize(), -.72), new THREE.Quaternion().setFromUnitVectors(UP, V3(d.x, -.7, d.z).normalize()), V3(1, 1, 1)); this.where = 'ground'; this.lie = V3(q.x, heightAt(q.x, q.z), q.z); B.den ??= [B.pos.x, B.pos.z]; B.aware = 1; this.wound(B, bite); }
+    const bite = this.tools?.ironspear ? 6 : this.tools?.glass ? 4 : 2; if (hit && (B.hp > bite || B === this.stalker)) { const q = B.pos; this.sp.mesh.matrix.compose(V3(q.x, heightAt(q.x, q.z), q.z).addScaledVector(V3(d.x, -.7, d.z).normalize(), -.72), new THREE.Quaternion().setFromUnitVectors(UP, V3(d.x, -.7, d.z).normalize()), V3(1, 1, 1)); this.where = 'ground'; this.lie = V3(q.x, heightAt(q.x, q.z), q.z); B.den ??= [B.pos.x, B.pos.z]; B.aware = 1; this.wound(B, bite); }
     else if (hit) { B.side = 1; const m = new THREE.Matrix4().compose(B.center().addScaledVector(d, -.72).add(V3(0, .05, 0)), new THREE.Quaternion().setFromUnitVectors(UP, d), V3(1, 1, 1)); this.stuck = B.root.matrix.clone().invert().multiply(m); this.where = 'boar'; this.killed(B); }
     else { // never let it land where he cannot walk
       for (let i = 0; i < 40 && !(walkable(p.x, p.z) && waterDepth(p.x, p.z) < .6 && canReach(this.hero.pos, p)); i++) { p.x += (this.hero.pos.x - p.x) * .12; p.z += (this.hero.pos.z - p.z) * .12; }
@@ -151,7 +153,7 @@ class Hunt {
     if (dt > 0) { if (W.root.visible && !W.dead) { const v = this.victim(W); W.think(dt, v.pos, this.sense(v, who)); } if (!this.sow.root.visible || this.sow.dead) this.kids.forEach((k, i) => { if (k.root.visible && !k.held) k.tag(dt, { angry: true, den: k.b0 ?? k.home, home: k.home, pos: k.pos, yaw: 0, state: 'graze' }, i); }); else { const S = this.sow, vs = !!this.bird?.sowNear(S); if (vs !== !!S.vs) { S.vs = vs; if (!vs && S.angry) { S.go('alert', 2); S.aware = .3; S.path = []; } else if (vs) S.aware = Math.max(S.aware, .75); } { const v = vs ? null : this.victim(S); S.think(dt, vs ? this.bird.pos : v.pos, vs ? { noise: 12, moving: true } : this.sense(v, who)); } this.kids.forEach((k, i) => { if (k.root.visible && !k.held) k.tag(dt, S, i); }); if (!this.met && this.far(this.sow) < 40) { this.met = true; this.dirty = true; this.say('A sow with piglets. She will attack to protect them.'); } } }
     if (h.hp < 100 && h.hp > 0 && !h.sick) h.hp = Math.min(100, h.hp + dt * (who.safe ? 1.5 : .25) * ((h.fed ?? 100) > HUNGRY && (h.wet ?? 100) > 0 ? 1 : 0));
     const nb = W.root.visible && !W.dead && this.far(W) < 42, ns = this.sow.root.visible && !this.sow.dead && this.far(this.sow) < 42; this.fans[0].update(dt, W, nb && W.state !== 'flee'); this.fans[1].update(dt, this.sow, ns && this.sow.state !== 'flee'); this.earN = lerp(this.earN || who.noise, who.noise, 1 - Math.exp(-dt * 5)); if ((nb || ns) && this.earN < 24) this.earshot.set(h.pos.x, h.pos.z, this.earN, .5); else this.earshot.m.visible = false;
-    if ((h.pose === 'stab' || h.pose === 'chop') && !this.cut && h.poseT > .38 && h.poseT < .7) { const b = this.st && !this.st.dead ? this.st : this.threat; if (b && this.far(b) < 1.9) { this.cut = true; this.wound(b, this.blade === 'axe' ? 2 : 1); } }
+    if ((h.pose === 'stab' || h.pose === 'chop') && !this.cut && h.poseT > .38 && h.poseT < .7) { const b = this.st && !this.st.dead ? this.st : this.threat; if (b && this.far(b) < 1.9) { this.cut = true; this.wound(b, this.edge); } }
     // if something bars the way for good, let him have it rather than leave him stuck
     this.fetchStall = this.fetch && !h.lock && !this.threat && h.speed < .1 ? (this.fetchStall || 0) + dt : 0; if (this.where === 'ground' && this.fetchStall > 1.5) { this.lie.x = h.pos.x; this.lie.z = h.pos.z; }
     if (this.where === 'ground' && Math.hypot(h.pos.x - this.lie.x, h.pos.z - this.lie.z) < (this.fetch && !h.path.length ? 5 : 1.5)) { this.fetch = false; this.spear('back'); this.say('You have your spear again'); }

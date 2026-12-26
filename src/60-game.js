@@ -50,7 +50,7 @@ class HeroController {
     let dx = 0, dz = 0, want = 0; const fast = (runKey ? !this.run : this.run) && !this.noRun && !this.led;
     if (wish.lengthSq() > .01) { this.path = []; dx = wish.x; dz = wish.y; want = 1; }
     else if (this.path.length) { let [tx, tz] = this.path[0]; dx = tx - this.pos.x; dz = tz - this.pos.z; let l = Math.hypot(dx, dz); if (l < (this.path.length > 1 ? .7 : .14)) { this.path.shift(); if (!this.path.length) this.arrived = true; } want = this.path.length > 1 ? 1 : clamp(l / .8, .35, 1); }
-    let top = this.sneak ? (runKey ? 1.5 : 1.12) : fast ? 4.7 : this.led ? 1.5 : 1.75; if (this.carry) top = Math.min(top, 2.1); const wd = Math.max(0, this.depth); top *= 1 - .62 * sstep(.12, .8, wd); const L = Math.hypot(dx, dz);
+    let top = this.sneak ? (runKey ? 1.5 : 1.12) : this.mount ? (fast ? 9.4 : 3.6) : fast ? 4.7 : this.led ? 1.5 : 1.75; if (this.carry) top = Math.min(top, 2.1); const wd = Math.max(0, this.depth); top *= 1 - .62 * sstep(.12, .8, wd); const L = Math.hypot(dx, dz);
     if (want && L > 1e-4) {
       dx /= L; dz /= L; const ty = Math.atan2(dx, dz); let d = ((ty - this.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; const tr = (fast ? 7.5 : 6) * dt; this.lean = clamp(d, -1, 1); this.yaw += clamp(d * Math.min(1, dt * 11), -tr, tr); want *= Math.max(.25, Math.cos(clamp(d, -1.5, 1.5)));
     } else { want = 0; this.lean = 0; }
@@ -66,7 +66,7 @@ class HeroController {
       if (this.path.length && moved < this.speed * dt * .25) { this.stuck += dt; if (this.stuck > .7) { const e = this.path[this.path.length - 1]; if (this.retry) { this.path = []; this.retry = false; this.arrived = true; } else { this.goTo(e[0], e[1]); this.retry = true; } } } else { this.stuck = 0; if (moved > .02) this.retry = false; }
     }
     const gy = heightAt(this.pos.x, this.pos.z); if (this.deck != null) this.pos.y = this.deck; else this.pos.y += (gy - this.pos.y) * (1 - Math.exp(-dt * 16)); this.depth = this.deck != null ? 0 : waterDepth(this.pos.x, this.pos.z);
-    const r = this.h.root; r.position.copy(this.pos); r.rotation.set(0, this.yaw, 0); this.h.animate(dt, dt > 0 ? Math.min(this.speed, moved / dt * 1.02 + .01) : 0, this);
+    const r = this.h.root; r.position.copy(this.pos); if (this.lift) r.position.y += this.lift + .05 * Math.sin((this.jog = (this.jog || 0) + dt * this.speed * 1.6)) * Math.min(1, this.speed / 5); r.rotation.set(0, this.yaw, 0); this.h.animate(dt, this.mount ? 0 : dt > 0 ? Math.min(this.speed, moved / dt * 1.02 + .01) : 0, this);
     this.roll = lerp(this.roll || 0, -(this.lean || 0) * this.speed * .035, 1 - Math.exp(-dt * 6)); r.rotateZ(this.roll);
     r.updateMatrixWorld(true); if (this.main) U.uHero.value.set(this.pos.x, this.pos.y, this.pos.z, Math.max(0, this.depth));
   }

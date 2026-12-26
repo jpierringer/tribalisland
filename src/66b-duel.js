@@ -20,7 +20,7 @@ class Duel {
     $('duel').addEventListener('pointerdown', e => { if (e.target.closest('#duelrun')) return; e.preventDefault(); const mouse = e.pointerType === 'mouse', left = mouse ? e.button === 2 : e.clientX < innerWidth / 2; left ? this.dodge() : this.strike(); }); $('duel').addEventListener('contextmenu', e => e.preventDefault()); $('duelrun').addEventListener('click', e => { e.currentTarget.blur(); this.leave(); });
   }
   key(c) { if (['KeyT', 'KeyS', 'Enter', 'KeyD', 'ArrowRight', 'ArrowUp'].includes(c)) this.strike(); else if (['KeyV', 'Space', 'KeyA', 'ArrowLeft', 'ArrowDown'].includes(c)) this.dodge(); else if (c === 'Escape') this.leave(); }
-  get arm() { const W = DUEL[this.kit?.arm || this.hunt.blade] || DUEL.knife, q = this.on && this.K?.tight; return q ? { ...W, good: W.good * q, best: W.best * q } : W; }
+  get arm() { const A = this.kit?.arm || this.hunt.blade, W = DUEL[A === 'axe' && this.tools.ironaxe && this.hero === this.hunt.hero ? 'ironaxe' : A] || DUEL.knife, q = this.on && this.K?.tight; return q ? { ...W, good: W.good * q, best: W.best * q } : W; }
   get rage() { return 1 - this.hp / this.max; }
   get first() { return (this.tools.duels || 0) < 2; }
   can(H = this.hunt.hero) { const h = this.hunt; return !this.on && this.wait <= 0 && (H !== h.hero || h.blade && !h.blocksFire) && !H.carry && H.hp > 0 && H.poseT < 0 && H.throwT < 0 && H.deck == null && h.state !== 'off'; }
