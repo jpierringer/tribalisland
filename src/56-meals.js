@@ -13,13 +13,13 @@ class Meals {
   }
   /* on the way: first the packed food, then what Peng picked and knows to be good. The others don't trust wild plants enough to eat them unasked */
   trail(u) { const q = this.gather(u), B = this.boat?.(u); return (B ? this.serve(u, B, k => B[k] || 0) : null) || this.serve(u, q.pack, k => q.pack[k] || 0) || (q.expert ? this.serve(u, q.bag, k => (q.bag[k] || 0) - (q.foul[k] || 0)) : null); }
-  fresh(p) { return this.jars?.(p) || Math.hypot(p.x - POND.x, p.z - POND.z) < POND.r + 3.5 || nearestOn(CREEK, p.x, p.z).d < 5; }
+  fresh(p) { return this.jars?.(p) || this.springs?.near(p) || Math.hypot(p.x - POND.x, p.z - POND.z) < POND.r + 3.5 || nearestOn(CREEK, p.x, p.z).d < 5; }
   /* thirst: water is free at camp, the creek and the pond. A canteen carries four drinks */
   drink(u, i, near, dt, slow) {
     u.wet = Math.max(0, (u.wet ?? 100) - dt / HOUR * THIRST * slow); const has = i < (this.tools.canteen || 0), w = this.dry.get(u) || 0; if (!has) u.sip = 0;
     if ((near || this.fresh(u.pos)) && (u.wet < 92 || has && u.sip < SIPS)) { u.wet = 100; if (has) u.sip = SIPS; this.dry.delete(u); return; }
     if (u.wet <= 45 && u.sip > 0) { u.sip--; u.wet = Math.min(100, u.wet + 50); this.say(`${this.name(u)} drinks from the canteen. ${u.sip ? u.sip + (u.sip > 1 ? ' drinks' : ' drink') + ' left.' : 'It is empty now.'}`); return; }
-    const lv = u.wet <= 0 ? 2 : u.wet <= 25 ? 1 : 0; if (lv > w) { this.dry.set(u, lv); this.say(this.name(u) + (lv > 1 ? ' can’t run any more without water' : ' is thirsty. Find the creek or the pond.')); } else if (!lv && w) this.dry.delete(u);
+    const lv = u.wet <= 0 ? 2 : u.wet <= 25 ? 1 : 0; if (lv > w) { this.dry.set(u, lv); this.say(this.name(u) + (lv > 1 ? ' can’t run any more without water' : ' is thirsty. ' + (this.water?.(u) || 'Find the creek or the pond.'))); } else if (!lv && w) this.dry.delete(u);
   }
   update(dt, slow = 1) {
     if (!this.on()) return; const who = [], sum = {};

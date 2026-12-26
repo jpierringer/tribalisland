@@ -51,7 +51,7 @@ class Bench {
   close() { this.on = false; this.cv.style.cursor = ''; if (this.wheel) { this.wheel.dispose(); this.wheel = null; } this.el.hidden = true; this.stage = ''; this.onClose?.(); }
   text(h, p, go, alt) { $('benchh').textContent = h; $('benchp').textContent = touchy(p); $('benchgo').hidden = !go; $('benchgo').textContent = go || ''; $('benchalt').hidden = !alt; $('benchalt').textContent = alt || ''; $('benchgo').disabled = false; }
   menu() {
-    this.stage = 'menu'; this.text('Craft', '', null, null); $('benchmenu').hidden = false; $('benchmain').hidden = true; const M = $('benchmenu'); M.innerHTML = '<h2>Craft</h2>';
+    this.stage = 'menu'; this.text('Craft', '', null, null); $('benchmenu').hidden = false; $('benchmain').hidden = true; const M = $('benchmenu'); M.innerHTML = '<h2>Craft</h2>' + (this.field ? '<p class="field">From the bags and the boat. Houses, clay and the rest are made at home.</p>' : '');
     /* a card is a picture, a name, and what it takes. The words come out on a tap when it can't be made yet, or by holding a finger on it or resting the mouse there */
     const card = (k, name, note, need, own, dis, state) => {
       const b = document.createElement('button'), i = document.createElement('i'), h = document.createElement('h3'), u = document.createElement('ul'), q = document.createElement('p'), lack = []; i.innerHTML = ICON[k]; h.textContent = name; if (own > 0) { const n = document.createElement('b'); n.textContent = own; i.append(n); }
@@ -63,8 +63,8 @@ class Bench {
     /* the only limits are what lies in the store and, for buildings, the land. Work begun on a blade has to be finished first, and clay needs Peng's hands */
     const P = this.tools.pending, T = this.tools, S = this.stock, V = this.village, own = k => (T.spare?.[k] || 0) + (RECIPE[k].gear || k === 'knife' || k === 'axe' ? T[RECIPE[k].gear || k] ? 1 : 0 : T.carry === k ? 1 : 0);
     for (const k of ['knife', 'axe']) { const r = RECIPE[k], pend = P?.kind === k; card(k, r.name, r.note, pend ? r.bind : r.need, own(k), pend ? !this.has(r.bind) : !!P || !this.has(r.need), pend ? 'The blade is ready to be bound to its handle' : P ? 'Finish the other blade first' : ''); }
-    for (const k in BUILD) { if (k === 'grave') continue; const r = BUILD[k], n = V.all(k).length, w = Object.values(V.sites).some(q => q.k === k && q.p < 1); card(k, r.name, r.note, r.need, n, !this.has(r.need), w ? 'One is being built' : ''); }
-    if (T.peng) card('pot', RECIPE.pot.name, RECIPE.pot.note, RECIPE.pot.need, (T.pots || []).length, !this.has(RECIPE.pot.need));
+    for (const k in this.field ? {} : BUILD) { if (k === 'grave') continue; const r = BUILD[k], n = V.all(k).length, w = Object.values(V.sites).some(q => q.k === k && q.p < 1); card(k, r.name, r.note, r.need, n, !this.has(r.need), w ? 'One is being built' : ''); }
+    if (T.peng && !this.field) card('pot', RECIPE.pot.name, RECIPE.pot.note, RECIPE.pot.need, (T.pots || []).length, !this.has(RECIPE.pot.need));
     { const r = RECIPE.sling; card('sling', r.name, r.note, r.need, own('sling'), !this.has(r.need)); }
     for (const k of ['line', 'hook', 'fspear', 'net']) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, k === 'hook' ? T.hooks : own(k), !this.has(r.need)); }
     for (const k of ['satchel', 'basket']) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, own(k), !this.has(r.need)); }
@@ -72,7 +72,7 @@ class Bench {
     RECIPE.smokesea.need = S.tuna > 0 || !(S.grouper > 0) ? { tuna: 1, stick: 1 } : { grouper: 1, stick: 1 }; if (!T.bigsail && (S.cloth || T.keepers?.met)) { const r = RECIPE.bigsail; card('bigsail', r.name, r.note, r.need, 0, !this.has(r.need)); } if (!T.glass && S.obsid) { const r = RECIPE.glass; card('glass', r.name, r.note, r.need, 0, !this.has(r.need)); }
     if (T.peng && !T.torch) { const r = RECIPE.torch; card('torch', r.name, r.note, r.need, 0, !this.has(r.need)); }
     if (S.stalkhide || T.night?.kills && !T.cloak) { const r = RECIPE.cloak; card('cloak', r.name, r.note, r.need, own('cloak'), !this.has(r.need)); }
-    for (const k of ['smoked', 'smokefish', ...(T.sailed ? ['smokesea'] : [])]) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, S[k], !this.has(r.need)); }
+    if (this.field !== 'boat') for (const k of ['smoked', 'smokefish', ...(T.sailed ? ['smokesea'] : [])]) { const r = RECIPE[k]; card(k, r.name, r.note, r.need, S[k], !this.has(r.need)); }
     card('arrow', 'Arrowheads', 'Small points, knapped the same way.', {}, 0, true, 'It needs a bow first');
     M.append(...[...M.querySelectorAll('button')].sort((a, b) => (b.dataset.can === 'true') - (a.dataset.can === 'true'))); // what can be made now comes first
   }

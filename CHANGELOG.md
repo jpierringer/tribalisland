@@ -1,5 +1,10 @@
 # What's new
 
+## 0.38.0 | Dec 26 | Water and work on other islands
+- Every other island now has a spring of fresh water. A blue drop on the map and a sign show the way, and a tap on the sign sends you there.
+- Craft away from home: next to the boat, or by the fire of a pitched tent. It uses what is in the bags and the boat.
+- Before you sail, you hear how many travelers have a canteen. A canteen holds four long drinks, one canteen for each person.
+
 ## 0.37.1 | Dec 25 | A real fight on the way home
 - If the Night Stalker attacks while you bring a lost child home, you now get the full duel with dodging and striking. The child lets go of your hand, hides behind you, and takes it again afterwards.
 - A dog at your side helps in fights at night too, against the Night Stalker as well.
