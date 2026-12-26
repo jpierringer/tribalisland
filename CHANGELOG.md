@@ -1,5 +1,11 @@
 # What's new
 
+## 0.38.1 | Dec 26 | All aboard
+- Fixed: a tap on the ground while everyone walked to the boat called the trip off without saying so. Now they keep going, and a button lets you call it off.
+- Fixed: opening the chart again forgot the goods you had picked. They stay picked until the boat sails.
+- A sign at the boat shows how many are aboard. Nobody gets distracted or stuck on the way anymore.
+- Fixed: goods in the boat were lost to the store if the game was closed at sea on the way out.
+
 ## 0.38.0 | Dec 26 | Water and work on other islands
 - Every other island now has a spring of fresh water. A blue drop on the map and a sign show the way, and a tap on the sign sends you there.
 - Craft away from home: next to the boat, or by the fire of a pitched tent. It uses what is in the bags and the boat.
