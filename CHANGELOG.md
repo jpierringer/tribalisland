@@ -1,5 +1,8 @@
 # What's new
 
+## 0.36.3 | Dec 25 | One finger is one finger
+- Fixed: the game could believe that a finger was still on the screen. One finger then zoomed, and nothing could be tapped.
+
 ## 0.36.2 | Dec 25 | The view stays put
 - When you look somewhere else and send a person there, the camera stays where you are looking.
 - Tap a face at the bottom of the screen or in the tribe list to move the camera to that person.
