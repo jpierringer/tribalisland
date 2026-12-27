@@ -1,5 +1,11 @@
 # What's new
 
+## 0.41.2 | Dec 26 | Signs to what you are looking for
+- When your quest needs something that is out of sight, a sign shows where the nearest one is and how far. Tap it to go and pick it up. It works for seaweed, flint, reeds and everything else a quest asks for, until Peng knows the island.
+- The same place is marked on the map, even if you have never been there.
+- Signs no longer slide under the buttons on a phone.
+- Fixed: tapping a sign (clucking hens, somebody lives here, fresh water) did nothing. Now it takes you there.
+
 ## 0.41.1 | Dec 26 | Clearer fights
 - You can see every hit now: a burst where the blade lands with what it cost the animal, a flash over its hide, and a mark gone from its bar. A miss says so, and whether you were too early or too late.
 - Your first fights teach you more: striking too soon is forgiven a few times, and the moment to strike is a little longer.
