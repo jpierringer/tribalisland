@@ -1,5 +1,9 @@
 # What's new
 
+## 0.41.4 | Dec 26 | The Night Stalker fight
+- Fixed: attacking the Night Stalker before it had noticed you broke the game.
+- If something ever does go wrong, the message now says what, so it can be fixed quickly.
+
 ## 0.41.3 | Dec 26 | The fishing spear
 - A dashed circle on the water shows how far the fishing spear reaches. It turns green when a fish is inside, and orange when you aim too far.
 - The strike is a real lunge now: Hero throws his weight forward and the spear goes in where the water splashes. It never leaves his hand.

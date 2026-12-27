@@ -187,7 +187,7 @@ class Hunt {
   }
   /* after the hero is posed: things he carries follow his bones */
   late(dt, t) {
-    this.spearLate(dt); const B = this.prey; for (const a of [this.boar, this.sow, ...this.kids]) if (a.root.visible && a !== B && !a.held) { a.pose(dt, t); a.ground(dt); } if (!B.root.visible) return; B.pose(dt, t); const m = B.root.matrix; let to = null;
+    this.spearLate(dt); const B = this.prey; for (const a of [this.boar, this.sow, ...this.kids]) if (a.root.visible && a !== B && !a.held) { a.pose(dt, t); a.ground(dt); } if (!B.root.visible || B !== this.boar && B !== this.sow) return; /* the others move by themselves */ B.pose(dt, t); const m = B.root.matrix; let to = null;
     if (B.limp) { const b = this.hero.h.bones.sp3; to = new THREE.Matrix4().multiplyMatrices(b.matrixWorld, this.cm ??= new THREE.Matrix4().makeBasis(V3(0, -1, 0), V3(0, 0, -1), V3(1, 0, 0)).setPosition(.02, .375, .265)); }
     else if (B.spit) to = new THREE.Matrix4().makeTranslation(this.spit.position.x, this.spit.position.y + 1.15, this.spit.position.z).multiply(new THREE.Matrix4().makeRotationY(this.spit.rotation.y + Math.PI / 2)).multiply(new THREE.Matrix4().makeRotationZ(-(this.spin || 0))).multiply(new THREE.Matrix4().makeTranslation(0, -.47, .06));
     if (to) { this.bk = Math.min(1, this.bk + dt / .7); if (this.bk < 1) { const a = [V3(), new THREE.Quaternion(), V3()], b = [V3(), new THREE.Quaternion(), V3()], e = sstep(0, 1, this.bk); this.bf.decompose(...a); to.decompose(...b); m.compose(a[0].lerp(b[0], e).add(V3(0, Math.sin(e * 3.14) * .25, 0)), a[1].slerp(b[1], e), V3(1, 1, 1)); } else m.copy(to); B.root.matrixWorldNeedsUpdate = true; B.pos.setFromMatrixPosition(m); } else B.ground(dt);
