@@ -18,7 +18,7 @@ class Day {
   get n() { return Math.floor(this.h / 24) + 1; }
   get up() { return this.hour >= 6.4 && this.hour <= 17.6; }          // high enough to throw a shadow that can be read
   get dark() { return this.hour >= 18.4 || this.hour < 5.4; }
-  get words() { const h = this.hour; return h < 4 ? 'the dead of night' : h < 5.5 ? 'before dawn' : h < 7 ? 'sunrise' : h < 11 ? 'morning' : h < 13 ? 'midday' : h < 17 ? 'afternoon' : h < 18.5 ? 'sunset' : h < 21 ? 'evening' : 'night'; }
+  get words() { const h = this.hour; return h < 4 ? 'dead of night' : h < 5.5 ? 'before dawn' : h < 7 ? 'sunrise' : h < 11 ? 'morning' : h < 13 ? 'midday' : h < 17 ? 'afternoon' : h < 18.5 ? 'sunset' : h < 21 ? 'evening' : 'night'; }
   /* what a sundial can tell: to the nearest ten minutes */
   get read() { const m = Math.round(this.hour * 6) * 10, h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; }
   /* the clock on the screen, to the minute: one goes by every two and a half seconds */
