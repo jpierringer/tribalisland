@@ -1,5 +1,8 @@
 # What's new
 
+## 0.42.1 | Dec 26 | Dogs greet visitors
+- A visitor sees your dogs wherever you happen to be looking.
+
 ## 0.42.0 | Dec 26 | Visit a friend
 - Play with a friend: open your island from the settings, and send them the code. They come over the sea in their own boat, and you see each other walk around live.
 - Tap the smiling face to wave, call them over, cheer, laugh, thank them or ask for help.
