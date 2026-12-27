@@ -1,5 +1,8 @@
 # What's new
 
+## 0.43.2 | Dec 27 | Bait numbers
+- The number on the lit bait button is easy to read now.
+
 ## 0.43.1 | Dec 27 | Bait
 - While you fish with the line, grubs, small fish and catfish each have their own button, and the one on the hook is lit. On a phone, tap the bait to open them.
 - A bait you can't use yet is dimmed. Tap it to see what is missing. Before, the bait button simply disappeared when you had no bone hooks.
