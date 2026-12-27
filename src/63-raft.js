@@ -56,7 +56,7 @@ class Raft {
     this.school = new School({ scene: this.scene, mat: this.mat, geo: [F.geo.tuna[0], F.geo.tuna[1]] }); this.shark = new Shark({ scene: this.scene, mat: this.mat, fishing: F, raft: this, say: this.say });
     const G = new Geo(), wood = (i, k) => RGB(.45, .31, .17).multiplyScalar(wobble(i, k)); G.tube([V3(0, -.85, 0), V3(0, .3, 0), V3(0, 1.0, 0)], [.02, .022, .02], 7, wood); G.add(new THREE.SphereGeometry(1, 10, 8).scale(.11, .30, .018), new THREE.Matrix4().setPosition(0, -1.08, 0), RGB(.50, .36, .20), 0, 1); this.paddle = new THREE.Mesh(G.build(), this.mat); this.paddle.castShadow = true; this.paddle.frustumCulled = false; this.paddle.matrixAutoUpdate = false; this.paddle.matrix.copy(this.hm);
   }
-  get u() { return this.kai.u; }
+  get u() { return this.rider || this.kai.u; }
   /* ---- where a raft can lie: half on the sand, half afloat ---- */
   snap(g) {
     let x = g.x, z = g.z, yaw = 0; if (Math.hypot(x, z) < 90) return { x, z, yaw, why: 'A raft has to lie on the beach, by the sea' }; for (let i = 0; i < 26; i++) { const h = heightAt(x, z), gx = (heightAt(x + 1.5, z) - heightAt(x - 1.5, z)) / 3, gz = (heightAt(x, z + 1.5) - heightAt(x, z - 1.5)) / 3, s = Math.hypot(gx, gz) || .001, d = clamp((h + .30) / Math.max(s, .04), -1.5, 1.5); yaw = Math.atan2(-gx, -gz); x -= gx / s * d; z -= gz / s * d; if (Math.abs(h + .3) < .04) break; }

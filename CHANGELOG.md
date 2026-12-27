@@ -1,5 +1,13 @@
 # What's new
 
+## 0.43.0 | Dec 27 | Together
+- A visitor can now join in. Gather side by side: what one of you picks is gone for both, and whatever a visitor carries into camp goes into your store.
+- Hunt the boar together. While it is busy with one of you, the other can strike it from the side. Then it may turn around.
+- Fish together, from the shore or out on the raft, and see each other's line.
+- Sail together. When the host sets sail, the visitor can climb aboard and explore the other islands too.
+- What a visitor still has in the bag when sailing home goes to their own camp. After a feast, the host shares some of the boar.
+- Both players need this version.
+
 ## 0.42.2 | Dec 27 | Faces
 - Fixed: somebody who was inside a hut when the game loaded had a blank face, or a picture of the wall. Everybody is now pictured in the open.
 - Fixed: the number on the bait button only counted what lay at camp. The fish and grubs you carry count now too.
