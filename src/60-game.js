@@ -66,7 +66,7 @@ class HeroController {
       if (this.path.length && moved < this.speed * dt * .25) { this.stuck += dt; if (this.stuck > .7) { const e = this.path[this.path.length - 1]; if (this.retry) { this.path = []; this.retry = false; this.arrived = true; } else { this.goTo(e[0], e[1]); this.retry = true; } } } else { this.stuck = 0; if (moved > .02) this.retry = false; }
     }
     const gy = heightAt(this.pos.x, this.pos.z); if (this.deck != null) this.pos.y = this.deck; else this.pos.y += (gy - this.pos.y) * (1 - Math.exp(-dt * 16)); this.depth = this.deck != null ? 0 : waterDepth(this.pos.x, this.pos.z);
-    const r = this.h.root; r.position.copy(this.pos); if (this.lift) r.position.y += this.lift + .05 * Math.sin((this.jog = (this.jog || 0) + dt * this.speed * 1.6)) * Math.min(1, this.speed / 5); r.rotation.set(0, this.yaw, 0); this.h.animate(dt, this.mount ? 0 : dt > 0 ? Math.min(this.speed, moved / dt * 1.02 + .01) : 0, this);
+    const r = this.h.root; r.position.copy(this.pos); if (this.thrust) { r.position.x += this.thrust.x; r.position.z += this.thrust.z; } if (this.lift) r.position.y += this.lift + .05 * Math.sin((this.jog = (this.jog || 0) + dt * this.speed * 1.6)) * Math.min(1, this.speed / 5); r.rotation.set(0, this.yaw, 0); this.h.animate(dt, this.mount ? 0 : dt > 0 ? Math.min(this.speed, moved / dt * 1.02 + .01) : 0, this);
     this.roll = lerp(this.roll || 0, -(this.lean || 0) * this.speed * .035, 1 - Math.exp(-dt * 6)); r.rotateZ(this.roll);
     r.updateMatrixWorld(true); if (this.main) U.uHero.value.set(this.pos.x, this.pos.y, this.pos.z, Math.max(0, this.depth));
   }

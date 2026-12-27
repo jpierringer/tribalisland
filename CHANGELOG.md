@@ -1,5 +1,11 @@
 # What's new
 
+## 0.41.3 | Dec 26 | The fishing spear
+- A dashed circle on the water shows how far the fishing spear reaches. It turns green when a fish is inside, and orange when you aim too far.
+- The strike is a real lunge now: Hero throws his weight forward and the spear goes in where the water splashes. It never leaves his hand.
+- Letting go beyond the circle no longer wastes a strike or scares the fish.
+- The ring that shows how far you can be heard stays away while you fish.
+
 ## 0.41.2 | Dec 26 | Signs to what you are looking for
 - When your quest needs something that is out of sight, a sign shows where the nearest one is and how far. Tap it to go and pick it up. It works for seaweed, flint, reeds and everything else a quest asks for, until Peng knows the island.
 - The same place is marked on the map, even if you have never been there.
