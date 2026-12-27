@@ -95,7 +95,7 @@ class Dogs {
   }
   /* ---- the card ---- */
   hit(o, d) { for (const q of this.list) if (q.root.visible) { const v = q.pos.clone().add(V3(0, .35, 0)).sub(o); if (v.sub(d.clone().multiplyScalar(v.dot(d))).length() < .45 + this.rts.d * .009) return q; } return null; }
-  state(d) { return d.act === 'bowl' ? 'Eating' : d.want.sleep ? 'Asleep' : { follow: 'With Hero', camp: 'At camp', pen: 'Guards the pigs' }[d.mode]; }
+  state(d) { return d.act === 'bowl' ? 'Eating' : d.want.sleep ? 'Asleep' : { follow: `With ${NAMES.Hero || 'Hero'}`, camp: 'At camp', pen: 'Guards the pigs' }[d.mode]; }
   set(d, m) { d.mode = m; d.path = []; d.wait = 0; this.open = null; this.save(); this.dirty(); this.say({ follow: `${d.name} comes along`, camp: `${d.name} stays at camp`, pen: `${d.name} keeps the stork away from the pigs` }[m]); }
   info() {
     const d = this.open; if (!d) return null; const he = d.girl ? 'She' : 'He'; if (!d.pet) { const n = Math.min(d.trust, HAND); return { h: 'Wild dog', p: (d.full > 0 ? `${he} has just eaten. Give it a moment. ` : '') + (n >= HAND ? `${he} trusts you enough to eat from your hand.` : n ? `${he} has eaten your food ${n} time${n > 1 ? 's' : ''}, and lets you stand ${Math.ceil(d.comfort)} steps away.` : `${he} is afraid of you. Toss some meat or fish, and keep ${Math.ceil(d.comfort)} steps away while ${he.toLowerCase()} eats.`) + (this.food() ? '' : ' You have no meat or fish to give.'), a: [] }; }

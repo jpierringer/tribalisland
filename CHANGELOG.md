@@ -1,5 +1,9 @@
 # What's new
 
+## 0.42.2 | Dec 27 | Faces
+- Fixed: somebody who was inside a hut when the game loaded had a blank face, or a picture of the wall. Everybody is now pictured in the open.
+- When a new leader has taken over, the tribe list and the dogs use the new name.
+
 ## 0.42.1 | Dec 26 | Dogs greet visitors
 - A visitor sees your dogs wherever you happen to be looking.
 
