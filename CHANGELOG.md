@@ -1,5 +1,11 @@
 # What's new
 
+## 0.42.0 | Dec 26 | Visit a friend
+- Play with a friend: open your island from the settings, and send them the code. They come over the sea in their own boat, and you see each other walk around live.
+- Tap the smiling face to wave, call them over, cheer, laugh, thank them or ask for help.
+- The visitor's own camp is never touched. When they leave, they sail home, and it is just as they left it. If the connection is lost, they sail home too.
+- This is the first step: for now a visitor can walk and talk, but not gather, build or hunt. Islands in Survival cannot be opened yet.
+
 ## 0.41.4 | Dec 26 | The Night Stalker fight
 - Fixed: attacking the Night Stalker before it had noticed you broke the game.
 - If something ever does go wrong, the message now says what, so it can be fixed quickly.
