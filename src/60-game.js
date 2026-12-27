@@ -43,7 +43,7 @@ class HeroController {
     if (this.fallen) { /* lies where he fell */ this.path = []; this.speed = 0; this.pose = 'knock'; this.poseT = Math.min(.40, Math.max(0, this.poseT) + dt / 1.6); const r = this.h.root; this.pos.y = heightAt(this.pos.x, this.pos.z); r.position.copy(this.pos); r.rotation.set(0, this.yaw, 0); this.h.animate(dt, 0, this); r.updateMatrixWorld(true); return; }
     this.safe = Math.max(0, this.safe - dt); this.dodgeWait = Math.max(0, this.dodgeWait - dt);
     if (this.poseT >= 0) { // scripted leap or fall: slide along with it
-      this.poseT += dt / this.poseDur; const k = this.pose === 'dodge' ? sstep(1, .55, this.poseT) : sstep(.32, .05, this.poseT), sx = this.pos.x + this.shove.x * k * dt, sz = this.pos.z + this.shove.z * k * dt; if (walkable(sx, sz)) { this.pos.x = sx; this.pos.z = sz; }
+      this.poseT += dt / this.poseDur; /* knocked out: he stays down until somebody has brought him home */ if (this.hp <= 0 && this.pose === 'knock') this.poseT = Math.min(this.poseT, .42); const k = this.pose === 'dodge' ? sstep(1, .55, this.poseT) : sstep(.32, .05, this.poseT), sx = this.pos.x + this.shove.x * k * dt, sz = this.pos.z + this.shove.z * k * dt; if (walkable(sx, sz)) { this.pos.x = sx; this.pos.z = sz; }
       if (this.poseT >= 1) { this.poseT = -1; this.pose = null; this.lock = false; }
     }
     if (this.lock) { this.path = []; wish.set(0, 0); }

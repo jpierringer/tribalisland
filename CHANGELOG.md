@@ -1,5 +1,11 @@
 # What's new
 
+## 0.41.1 | Dec 26 | Clearer fights
+- You can see every hit now: a burst where the blade lands with what it cost the animal, a flash over its hide, and a mark gone from its bar. A miss says so, and whether you were too early or too late.
+- Your first fights teach you more: striking too soon is forgiven a few times, and the moment to strike is a little longer.
+- A fight no longer breaks off by itself when a rock or a tree is in the animal's way, and a boar does not run from you until you have won once.
+- Fixed: knocked out by the boar, Hero could still stab it from the ground, then wake at camp without it. Now he stays down, and you are told what happened.
+
 ## 0.41.0 | Dec 26 | The Iron Isle
 - A fifth island. Once you have found the other four, Nalu tells you about it.
 - The Wallfolk live behind a high wall and do not trust visitors. In a Night Stalker cloak you are let in. Without one, every talk makes them angrier, until their guard wants to fight. Win, and they put up with you for two days.

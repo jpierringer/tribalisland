@@ -10,6 +10,8 @@ class News {
   /* an answer to what the player just did comes at once and is not kept. News is kept and waits for its turn; alarms (they end with !) go first */
   say(b) { b = this.words(b); const answer = performance.now() - this.act < 60; this.put({ b, answer, first: answer || /!$/.test(b) }); }
   banner(a, b) { this.put({ a: this.words(a), b: this.words(b) }); }
+  /* this changes everything: warnings from before no longer matter */
+  top(a, b) { this.q = this.q.filter(o => o.a); if (this.now && !this.now.a) this.now = null; this.put({ a: this.words(a), b: this.words(b), first: true }); }
   put(m) {
     const same = o => o && o.a === m.a && o.b === m.b; if (same(this.now)) { this.now.t = performance.now(); return; } if (this.q.some(same)) return;
     if (!m.answer) { this.log.unshift([this.when(), m.a || '', m.b]); this.log.length = Math.min(this.log.length, 40); this.store.set('news', JSON.stringify(this.log)); if ($('newslog').hidden) this.unread++; else this.fill(); this.mark(); }
