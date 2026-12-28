@@ -1,5 +1,9 @@
 # What's new
 
+## 0.46.1 | Dec 28 | Whose child is it?
+- Survival: after Hero’s death, the children of Hero and Peng keep their father’s name. The game used to put the new leader’s name in his place, as if he had married Peng.
+- The hut of Hero and Peng is now the home of Peng, unless she and the new leader really marry.
+
 ## 0.46.0 | Dec 28 | The leader’s family
 - Survival: when Hero or Peng has died, whoever leads the tribe can marry again. Pick the leader, press “Find a partner”, and choose somebody grown up who is free and not of the same family.
 - Their children carry on the leader’s family. When a leader dies, a grown child of the family is first in line to lead.
