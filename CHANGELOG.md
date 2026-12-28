@@ -1,5 +1,9 @@
 # What's new
 
+## 0.46.3 | Dec 28 | A dry boat, and no more frozen game
+- The game no longer freezes on the Isle of Faces when Vei, the guard there, has already joined your tribe or died. Whoever is still there takes over: somebody else stands guard, speaks for the Keepers, helps with the fallen stone and makes the alliance.
+- The sea no longer shows inside the sailboat. You see the wood of the hull instead.
+
 ## 0.46.2 | Dec 28 | The empty cloak, and the hidden label
 - Survival: a new leader is no longer invisible when somebody else takes over their old place. Kai looked like an empty cloak when his apprentice became the new fisherman.
 - Labels over people, animals, snares and places no longer slip behind the small map, the portraits or the buttons.

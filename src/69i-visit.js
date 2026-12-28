@@ -86,7 +86,7 @@ class Visit {
   /* ---- the boat of the visitor ---- */
   port() { const c = this.camp.home; return this.P = landingNear(HOME, { x: c[0], z: c[1] }, l => this.taken().every(q => Math.hypot(q.x - l.x, q.z - l.z) > 15)); }
   boatAt(k) {
-    if (!this.boat) { const g = this.boat = new THREE.Group(), s = new THREE.Mesh(sailGeo(), this.mat); s.position.z = .05; g.add(new THREE.Mesh(boatGeo(), this.mat), s); g.traverse(m => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; }); this.scene.add(g); } if (k == null) { this.boat.visible = false; return; }
+    if (!this.boat) { const g = this.boat = new THREE.Group(), s = new THREE.Mesh(sailGeo(), this.mat); s.position.z = .05; g.add(new THREE.Mesh(boatGeo(), this.mat), s); g.traverse(m => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; }); g.add(boatLid()); this.scene.add(g); } if (k == null) { this.boat.visible = false; return; }
     const P = this.P, e = 1 - (1 - k) ** 2, d = 62 * (1 - e), x = P.x + Math.cos(P.a) * d, z = P.z + Math.sin(P.a) * d; this.place(x, z, k < 1 ? Math.atan2(-Math.cos(P.a), -Math.sin(P.a)) : P.yaw);
   }
   place(x, z, yaw) { const b = this.boat, t = this.t; if (!b.visible) b.rotation.y = yaw; b.visible = true; b.position.set(x, .02 + .07 * Math.sin(t * .9), z); b.rotation.set(.02 * Math.sin(t * .8), b.rotation.y + clamp(wrapA(yaw - b.rotation.y), -.02, .02), .035 * Math.sin(t * .7)); b.updateMatrixWorld(true); }

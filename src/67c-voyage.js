@@ -11,6 +11,12 @@ function boatGeo() { // a slim hull with a float on one side
   for (const [x, z] of [[-.25, 1.75], [.22, 1.9]]) G.tube([V3(x, .12, z), V3(x, .20, z), V3(x, .34, z), V3(x, .42, z), V3(x, .45, z)], [.10, .16, .15, .07, .09], 10, () => RGB(.55, .26, .13)); // water jars
   return G.build();
 }
+/* The sea is one great flat surface, also where a boat lies. This unseen lid, a little above the waterline, keeps it out of the hull */
+const LIDY = .24;
+function boatLid() {
+  const P = [], I = [], n = 28, L = 3.3; for (let i = 0; i <= n; i++) { const t = i / n * 2 - 1, e = Math.abs(t), w = (.64 * (1 - e ** 2.6) + .035) * .95, top = .42 + .52 * e ** 3.2, low = -.46 + .62 * e ** 3.4, c = clamp((top - LIDY) / (top - low), 0, 1) ** (1 / .75), x = w * Math.sqrt(Math.max(0, 1 - Math.min(1, c) ** 2)); P.push(-x, LIDY, t * L, x, LIDY, t * L); if (i) { const a = i * 2; I.push(a - 2, a, a - 1, a - 1, a, a + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, side: THREE.DoubleSide })); m.renderOrder = 9; m.frustumCulled = false; m.name = 'lid'; return m;
+}
 function sailGeo() { // a crab's claw, woven in panels. u runs up along the two poles, v from the lower to the upper one
   const G = new Geo(), nu = 14, nv = 10, up = t => V3(0, .35 + 4.75 * t, .75 + .15 * t - 1.75 * t * t), lo = t => V3(0, .35 + .95 * t + 1.1 * t * t, .75 - 3.0 * t), P = (u, v) => { const a = lo(u), b = up(u), p = a.lerp(b, v); p.x = .55 * Math.sin(v * Math.PI) * u; const e = (1 - (2 * v - 1) ** 2) * .55 * sstep(.55, 1, u); p.z += e * .35; p.y -= e * .4; return p; };
   for (const s of [1, -1]) { const b = G.count; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const p = P(i / nu, j / nv), q = P(Math.min(1, i / nu + .03), j / nv).sub(P(Math.max(0, i / nu - .03), j / nv)), w = P(i / nu, Math.min(1, j / nv + .04)).sub(P(i / nu, Math.max(0, j / nv - .04))), nr = q.cross(w); if (nr.lengthSq() < 1e-9) nr.set(1, 0, 0); nr.normalize().multiplyScalar(s * (nr.x < 0 ? -1 : 1)); p.x += s * .006; const band = i === 9 || i === 10; G.v(p, nr, (band ? RGB(.60, .17, .06) : RGB(.80, .68, .46).multiplyScalar(j % 2 ? 1 : .92)).multiplyScalar(.95 + .1 * wobble(i, j)), 0, 1); } for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = b + i * (nv + 1) + j, c = a + nv + 1; s > 0 ? G.i.push(a, c, a + 1, a + 1, c, c + 1) : G.i.push(a, a + 1, c, a + 1, c + 1, c); } }
@@ -32,7 +38,7 @@ class Voyage {
     Object.assign(this, o); this.state = 'none'; this.p = { x: 0, z: 0 }; this.yaw = 0; this.v = 0; this.heel = 0; this.path = []; this.goal = null; this.port = null; this.aboard = []; this.hold = {}; this.found = new Set(); this.sighted = new Set(); this.set = 0; this.calling = null;
     const g = this.m = new THREE.Group(), h = new THREE.Mesh(boatGeo(), this.mat); this.sail = new THREE.Mesh(sailGeo(), this.mat); this.sail.position.z = .05; const A = new Geo(); A.tube([V3(0, .55, 3.05), V3(.05, .1, 3.6), V3(.1, -.9, 4.6)], [.013, .013, .013], 4, () => RGB(.6, .47, .3)); this.rope = new THREE.Mesh(A.build(), this.mat);
     { const G = new Geo(), wood = (i, k) => RGB(.45, .31, .17).multiplyScalar(wobble(i, k)); G.tube([V3(0, 1.25, .45), V3(0, .35, -.1), V3(0, -.55, -.75)], [.024, .027, .024], 7, wood); G.add(new THREE.SphereGeometry(1, 10, 8).scale(.02, .42, .13), new THREE.Matrix4().makeRotationX(.95).setPosition(0, -.72, -.88), RGB(.50, .36, .20), 0, 1); this.oar = new THREE.Mesh(G.build(), this.mat); this.oar.position.set(.30, .35, -2.75); }
-    g.add(h, this.sail, this.rope, this.oar); g.traverse(m => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; }); g.visible = false; this.scene.add(g);
+    g.add(h, this.sail, this.rope, this.oar); g.traverse(m => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; }); g.add(boatLid()); g.visible = false; this.scene.add(g);
   }
   get on() { return this.state === 'sea'; }
   get at() { return this.port?.T; }
