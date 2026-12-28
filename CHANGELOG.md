@@ -1,5 +1,16 @@
 # What's new
 
+## 0.44.2 | Dec 27 | Truly one of the tribe
+- People who joined your tribe are now chosen like Peng and Kai: tap one and the ring, the camera and the buttons are theirs. Tap the ground to send them there, or a plant, stick or stone to have them bring it in.
+- You can play as them: walk, gather, fish with your own hands, craft and eat. If an animal goes for the one you are playing, you fight as them.
+- Call the tribe now calls everyone, also the people who joined, and also from their beds. They stay beside Hero until you send them back.
+- Their work is now a set of pictures in the slide-out panel, instead of a long list of buttons. A star marks work that suits them.
+- Survival: people who learn a new skill are proud of it, and a good deal happier. Skills you have already taught count too.
+- Survival: people like work that suits them, marked with a star. It slowly lifts their mood.
+- The size of your tribe, on the save game screen and at camp, now counts every grown member: Nalu and the people who joined too. Children and animals are not counted.
+- The skills list no longer says that nobody is left who knows sailing when the sailor has not come yet. It tells you how to bring him.
+- Survival: when somebody is unhappy, the game says so. Choose them to see why, and what would help.
+
 ## 0.44.1 | Dec 27 | Finding the way
 - Dogs, boars, piglets, hens and the other animals now walk around fires, huts, fences, trees and rocks. They used to push straight against them and get stuck.
 - Food tossed to a dog lands where the dog can reach it, and a dog that eats from the hand comes to whichever side is free.

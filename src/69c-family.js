@@ -18,6 +18,8 @@ class Family {
   constructor(o) { Object.assign(this, o); this.kids = []; this.wed = 0; this.homeId = null; this.hope = 0; this.due = 0; this.pause = 0; this.big = 0; this.scene2 = null; this.open = null; this.baby = new THREE.Mesh(babyGeo(), this.mat); this.baby.visible = false; this.baby.castShadow = true; this.baby.frustumCulled = false; this.baby.renderOrder = 2; this.models.girl.bones.sp3.add(this.baby); }
   get huts() { return this.village.all('hut'); }
   get people() { return this.village.members().length + this.kids.length + (this.settlers?.count || 0); }
+  /* how big the tribe is: everyone old enough to do their part. Children and animals don't count */
+  get grown() { return this.village.members().length + this.kids.filter(k => this.age(k) >= GROWN).length + (this.settlers?.list.filter(m => this.settlers.works(m)).length || 0); }
   get room() { return this.huts.length * HOMEROOM - this.people - (this.due ? 1 : 0) - (this.settlers?.due || 0); }
   get home() { return this.village.sites[this.homeId]; }
   age(k) { return Math.max(0, (this.day.h - k.born) / YEAR); }
