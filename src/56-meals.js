@@ -2,7 +2,7 @@
 const HUNGER = 1.2, THIRST = 2, MEALTIME = 65, HUNGRY = 35, SIPS = 4, PACK = 8; // points of 100 lost each hour, when they sit down to eat, and when it starts to hurt
 class Meals {
   constructor(o) { Object.assign(this, o); this.warn = new Map(); this.dry = new Map(); }
-  get need() { return (this.members().length + (this.kids?.() || 0)) * HUNGER * 24; }
+  get need() { return ((this.eaters?.() ?? this.members().length) + (this.kids?.() || 0)) * HUNGER * 24; }
   /* how long the store lasts, in days. Two small fish are kept back as bait once there is a fisherman, and a catfish once there is a raft */
   spare(k) { return Math.max(0, (this.stock[k] || 0) - (k === 'fish' && this.tools.hooks ? 2 : k === 'bigfish' && this.tools.hooks && this.tools.sailed ? 1 : 0)); }
   get days() { return Object.keys(MEAL).reduce((a, k) => a + this.spare(k) * MEAL[k][0], 0) / this.need; }

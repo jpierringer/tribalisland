@@ -1,5 +1,13 @@
 # What's new
 
+## 0.44.0 | Dec 27 | One of the tribe
+- A visitor is now one of the tribe. The inventory is shared: whatever one of you uses, makes or brings in changes for both.
+- Visitors can craft at camp from the shared store. Tools, bags, pots, lashings and everything else they make belong to the tribe.
+- Visitors can choose a spot for a new building and help build it. The tribe comes to help.
+- Visitors get hungry and thirsty like everyone else. They eat from the store at camp, or pack food for the way.
+- The island no longer stands still for your friend while you work at the bench.
+- Both players need this version.
+
 ## 0.43.3 | Dec 27 | A steady flint
 - The flint lies still while you knap. Scrolling used to turn it, so a light brush on a trackpad or mouse could push it out of line. To turn it on purpose, choose Move the flint.
 - The bench shakes less with each blow, and not at all while you aim.
