@@ -85,16 +85,15 @@ class Boar {
   }
   move(dt, top) {
     let want = 0; const ox = this.pos.x, oz = this.pos.z;
-    if (this.path.length && top) { const [tx, tz] = this.path[0], dx = tx - ox, dz = tz - oz, l = Math.hypot(dx, dz); if (l < (top > 2 ? 1 : .3)) this.path.shift(); else { const q = wrapA(Math.atan2(dx, dz) - this.yaw), r = (top > 2 ? 7 : 2.6) * dt; this.yaw += clamp(q * Math.min(1, dt * 9), -r, r); want = top * Math.max(.2, Math.cos(clamp(q, -1.4, 1.4))); this.turn = q; } }
+    if (this.path.length && top) { const [tx, tz] = this.path[0], dx = tx - ox, dz = tz - oz, l = Math.hypot(dx, dz); if (l < (top > 2 ? 1 : .3)) this.path.shift(); else { const q = wrapA(steer(this, tx, tz, .4 * Math.min(1, this.sc + .2)) - this.yaw), r = (top > 2 ? 7 : 2.6) * dt; this.yaw += clamp(q * Math.min(1, dt * 9), -r, r); want = top * Math.max(.2, Math.cos(clamp(q, -1.4, 1.4))); this.turn = q; } }
     this.speed += (want - this.speed) * (1 - Math.exp(-dt * (this.state === 'skid' ? 2.4 : top > 2 ? 4.5 : 4))); if (this.speed < .015) this.speed = 0;
-    let nx = ox + Math.sin(this.yaw) * this.speed * dt, nz = oz + Math.cos(this.yaw) * this.speed * dt; const a = nx + HALF >> 2, b = nz + HALF >> 2, w = .35 * Math.min(1, this.sc + .2); for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) for (const c of SOLID.get((a + i) + ',' + (b + j)) || []) { const ex = nx - c.x, ez = nz - c.z, q = Math.hypot(ex, ez), m = c.r + w; if (q < m && q > 1e-3) { nx = c.x + ex / q * m; nz = c.z + ez / q * m; } }
-    if (walkable(nx, nz) || !walkable(ox, oz)) { this.pos.x = nx; this.pos.z = nz; } else if (this.path.length) { this.path.shift(); }
+    step(this, ox + Math.sin(this.yaw) * this.speed * dt, oz + Math.cos(this.yaw) * this.speed * dt, .35 * Math.min(1, this.sc + .2)); if (top) unjam(this, dt);
     if (dt > 0) this.vel.set((this.pos.x - ox) / dt, 0, (this.pos.z - oz) / dt);
   }
   /* piglets: trail their mother, root when she stops, huddle when she fights */
   tag(dt, mom, i) {
-    const a = mom.yaw + Math.PI + (i - 1.5) * .75, r = 1.25 + (i % 2) * .7, hud = mom.angry, tx = hud ? (mom.den ?? mom.home)[0] + Math.cos(i * 1.6) * .55 : mom.pos.x + Math.sin(a) * r, tz = hud ? (mom.den ?? mom.home)[1] + Math.sin(i * 1.6) * .55 : mom.pos.z + Math.cos(a) * r, d = Math.hypot(tx - this.pos.x, tz - this.pos.z); this.jit -= dt;
-    if (d > 14 && this.jit < 0) { this.jit = 1.2; this.path = findPath(this.pos.x, this.pos.z, tx, tz) || []; } else if (d < 14) { this.go0 = d > (this.go0 ? .35 : 1.0); this.path = this.go0 ? [[tx, tz]] : []; }
+    const a = mom.yaw + Math.PI + (i - 1.5) * .75, r = 1.25 + (i % 2) * .7, hud = mom.angry, a0 = !hud && !roomFor(mom.pos.x + Math.sin(a) * r, mom.pos.z + Math.cos(a) * r, .15), tx = a0 ? mom.pos.x : hud ? (mom.den ?? mom.home)[0] + Math.cos(i * 1.6) * .55 : mom.pos.x + Math.sin(a) * r, tz = hud ? (mom.den ?? mom.home)[1] + Math.sin(i * 1.6) * .55 : a0 ? mom.pos.z : mom.pos.z + Math.cos(a) * r, d = Math.hypot(tx - this.pos.x, tz - this.pos.z); this.jit -= dt;
+    if (d > 14 && this.jit < 0) { this.jit = 1.2; this.path = findPath(this.pos.x, this.pos.z, tx, tz) || []; } else if (d < 14) { this.go0 = d > (this.go0 ? .35 : 1.0); if (!this.go0) this.path = []; else if (openLine(this.pos.x, this.pos.z, tx, tz, .15)) this.path = [[tx, tz]]; else if (this.jit < 0 || !this.path.length) { this.jit = .7; this.path = wayOn(this, tx, tz, .2); } }
     this.state = d > 1.4 || hud ? 'follow' : 'graze'; this.act = mom.state === 'alert' || hud ? 'scan' : 'root'; this.gaze = this.act === 'scan' ? .5 * Math.sin(this.ph * 6 + performance.now() * .002 + i) : 0; this.move(dt, d > 4 ? 6.6 : d > 1.6 ? 2.6 : 1.0);
   }
   pose(dt, t) {

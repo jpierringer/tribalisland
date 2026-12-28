@@ -1,5 +1,9 @@
 # What's new
 
+## 0.44.1 | Dec 27 | Finding the way
+- Dogs, boars, piglets, hens and the other animals now walk around fires, huts, fences, trees and rocks. They used to push straight against them and get stuck.
+- Food tossed to a dog lands where the dog can reach it, and a dog that eats from the hand comes to whichever side is free.
+
 ## 0.44.0 | Dec 27 | One of the tribe
 - A visitor is now one of the tribe. The inventory is shared: whatever one of you uses, makes or brings in changes for both.
 - Visitors can craft at camp from the shared store. Tools, bags, pots, lashings and everything else they make belong to the tribe.

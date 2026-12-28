@@ -1,13 +1,13 @@
 /* ===== Navigation: walkable grid, A*, collision ===== */
 /* one grid over the whole sea. Only the squares with ground in them are ever filled in; the rest stays closed */
-const GC = 1.5, GH = 690, NG = 920, COST = new Float32Array(NG * NG), SOLID = new Map();
+const GC = 1.5, GH = 690, NG = 920, COST = new Float32Array(NG * NG), SOLID = new Map(), CLOSED = new Uint8Array(NG * NG); // CLOSED: too steep or too deep, whatever stands there
 const cellOf = (x, z) => [clamp((x + GH) / GC | 0, 0, NG - 1), clamp((z + GH) / GC | 0, 0, NG - 1)];
 const waterDepth = (x, z) => { const h = heightAt(x, z), w = waterAt(x, z); return w > .5 && w - h < 3 ? w - h : -h; };
 function buildNav() {
   SOLID.clear();
   for (const T of TILES) { if (T !== HOME && T.nav) continue; T.nav = true; const [i0, j0] = cellOf(T.x - T.half + .1, T.z - T.half + .1), w = Math.round(2 * T.half / GC); for (let j = j0; j < j0 + w; j++) for (let i = i0; i < i0 + w; i++) {
     const x = (i + .5) * GC - GH, z = (j + .5) * GC - GH, d = waterDepth(x, z), s = slopeAt(x, z); let c = 1 + s * 1.5 + Math.max(0, d) * 3;
-    if (d > .95 || s > 1.05 || (z > FALL.lipZ - 5 && z < FALL.lipZ + 6 && Math.abs(x - FALL.x) < 4)) c = 0; COST[j * NG + i] = c;
+    if (d > .95 || s > 1.05 || (z > FALL.lipZ - 5 && z < FALL.lipZ + 6 && Math.abs(x - FALL.x) < 4)) c = 0; COST[j * NG + i] = c; CLOSED[j * NG + i] = c ? 0 : 1;
   } }
   for (const c of COLLIDERS) {
     const [a, b] = cellOf(c.x, c.z), R = Math.ceil((c.r + .4) / GC); if (c.r > .6) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const u = a + i, v = b + j; if (u < 0 || v < 0 || u >= NG || v >= NG) continue; if (Math.hypot((u + .5) * GC - GH - c.x, (v + .5) * GC - GH - c.z) < c.r + .45) COST[v * NG + u] = 0; }
@@ -19,7 +19,8 @@ function clearLine(ax, az, bx, bz) { const L = Math.hypot(bx - ax, bz - az), n =
 const nG = new Float32Array(NG * NG), nF = new Int32Array(NG * NG), nS = new Uint32Array(NG * NG); let nStamp = 0;
 function findPath(sx, sz, tx, tz) {
   if (tileAt(sx, sz) !== tileAt(tx, tz)) return null; // there is sea in between
-  let [ti, tj] = cellOf(tx, tz); const [si, sj] = cellOf(sx, sz); let moved = false;
+  let [ti, tj] = cellOf(tx, tz), [si, sj] = cellOf(sx, sz), moved = false;
+  if (!COST[sj * NG + si]) { let b = 1e9, bi = -1, bj = -1; for (let R = 1; R < 6 && bi < 0; R++) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const u = si + i, v = sj + j; if (u < 0 || v < 0 || u >= NG || v >= NG || !COST[v * NG + u]) continue; const d = Math.hypot((u + .5) * GC - GH - sx, (v + .5) * GC - GH - sz) + Math.hypot((u + .5) * GC - GH - tx, (v + .5) * GC - GH - tz) * .4; if (d < b) { b = d; bi = u; bj = v; } } if (bi >= 0) { si = bi; sj = bj; } } // close against a wall: the way begins at the nearest open square
   if (!COST[tj * NG + ti]) { let b = 1e9, bi = -1, bj = -1; for (let R = 1; R < 26 && bi < 0; R++) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const u = ti + i, v = tj + j; if (u < 0 || v < 0 || u >= NG || v >= NG || !COST[v * NG + u]) continue; const d = i * i + j * j; if (d < b) { b = d; bi = u; bj = v; } } if (bi < 0) return null; ti = bi; tj = bj; moved = true; }
   nStamp += 2; const heap = [], hk = [], push = (k, f) => { let i = heap.length; heap.push(k); hk.push(f); while (i) { const p = i - 1 >> 1; if (hk[p] <= f) break; heap[i] = heap[p]; hk[i] = hk[p]; i = p; } heap[i] = k; hk[i] = f; }, pop = () => { const t = heap[0], k = heap.pop(), f = hk.pop(), n = heap.length; if (n) { let i = 0; for (; ;) { let c = i * 2 + 1; if (c >= n) break; if (c + 1 < n && hk[c + 1] < hk[c]) c++; if (hk[c] >= f) break; heap[i] = heap[c]; hk[i] = hk[c]; i = c; } heap[i] = k; hk[i] = f; } return t; };
   const s = sj * NG + si, g = tj * NG + ti, hh = k => Math.hypot(k % NG - ti, (k / NG | 0) - tj); nG[s] = 0; nF[s] = -1; nS[s] = nStamp; push(s, hh(s)); let best = s, bh = hh(s), found = false;
@@ -29,6 +30,34 @@ function findPath(sx, sz, tx, tz) {
   }
   const P = []; for (let k = best; k !== -1; k = nF[k]) P.push([(k % NG + .5) * GC - GH, ((k / NG | 0) + .5) * GC - GH]); P.reverse(); if (found && !moved) P.push([tx, tz]);
   const O = []; let cx = sx, cz = sz, i = 0; while (i < P.length) { let j = Math.min(P.length - 1, i + 40); while (j > i && !clearLine(cx, cz, P[j][0], P[j][1])) j--; O.push(P[j]);[cx, cz] = P[j]; i = j + 1; } return O;
+}
+
+/* ===== Finding a way on foot: for the dogs, the boars, the hens and whatever else runs about ===== */
+/* The squares of the grid are coarse, and those round a fire or a hut are closed although there is room to pass. So animals go by the real outlines: everything solid is round */
+const solidsAt = (x, z, f) => { const a = x + HALF >> 2, b = z + HALF >> 2; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) for (const c of SOLID.get((a + i) + ',' + (b + j)) || []) f(c); };
+const closed = (x, z) => { const [i, j] = cellOf(x, z); return CLOSED[j * NG + i] > 0; };
+const roomFor = (x, z, w = .3) => { if (closed(x, z)) return false; let ok = true; solidsAt(x, z, c => { if (Math.hypot(c.x - x, c.z - z) < c.r + w) ok = false; }); return ok; };
+/* can it be walked in one straight line? */
+function openLine(ax, az, bx, bz, w = .3) {
+  const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / .7)); for (let i = 1; i <= n; i++) { const x = lerp(ax, bx, i / n), z = lerp(az, bz, i / n); if (closed(x, z) || waterDepth(x, z) > .3) return false; } let ok = true; const m = Math.ceil(L / 3) || 1;
+  for (let i = 0; i <= m && ok; i++) solidsAt(lerp(ax, bx, i / m), lerp(az, bz, i / m), c => { const k = clamp(((c.x - ax) * (bx - ax) + (c.z - az) * (bz - az)) / (L * L || 1), 0, 1), x = lerp(ax, bx, k), z = lerp(az, bz, k); if (Math.hypot(c.x - x, c.z - z) < c.r + w && Math.hypot(c.x - ax, c.z - az) > c.r + w - .1) ok = false; }); return ok;
+}
+/* the way there, with the last steps up to the very spot when there is room for it */
+function wayTo(p, x, z, w = .3) { if (Math.hypot(x - p.x, z - p.z) < 14 && openLine(p.x, p.z, x, z, w)) return [[x, z]]; const P = findPath(p.x, p.z, x, z); if (!P) return []; const e = P.at(-1) || [p.x, p.z], l = Math.hypot(e[0] - x, e[1] - z); if (l > .05 && l < 4 && roomFor(x, z, w) && openLine(e[0], e[1], x, z, w)) P.push([x, z]); return P; }
+/* asked again and again for nearly the same place, it stays on the way it has chosen; two ways of the same length would have it turn back and forth */
+function wayOn(o, x, z, w) { const P = o.path, e = P.at(-1), l = e ? Math.hypot(e[0] - x, e[1] - z) : 9; if (P.length > 1 && l < 1.5 && !(o.nav?.t > 1) && !(Math.hypot(x - o.pos.x, z - o.pos.z) < 14 && openLine(o.pos.x, o.pos.z, x, z, w))) { const b = P.at(-2); if (l < .05) return P; if (openLine(b[0], b[1], x, z, w)) { P[P.length - 1] = [x, z]; return P; } } return wayTo(o.pos, x, z, w); }
+/* the direction to take now: straight on, or past whatever is in the way, always round the same side of it */
+function steer(o, tx, tz, w) {
+  const p = o.pos, dx = tx - p.x, dz = tz - p.z, L = Math.hypot(dx, dz) || 1, dir = Math.atan2(dx, dz); let hit = null, near = 1.7; solidsAt(p.x, p.z, c => { const ex = c.x - p.x, ez = c.z - p.z, q = Math.hypot(ex, ez), R = c.r + w + .05, pr = (ex * dx + ez * dz) / L, lat = Math.abs(ex * dz - ez * dx) / L; if (q < .01 || pr <= 0 || lat >= R || q - R > near || Math.hypot(tx - c.x, tz - c.z) < R || L < pr - Math.sqrt(R * R - lat * lat)) return; near = q - R; hit = [c, ex, ez, q, R]; });
+  if (!hit) { if (o.round && Math.hypot(o.round.c.x - p.x, o.round.c.z - p.z) > o.round.c.r + 2.5) o.round = null; return dir; } const [c, ex, ez, q, R] = hit, a = Math.atan2(ex, ez), off = q > R ? Math.asin(R / q) : Math.PI / 2 + .25; let s = o.round?.c === c ? o.round.s : Math.sign(wrapA(dir - a)) || 1; const test = k => { const y = a + k * (off + .1), l = 1.1; return roomFor(p.x + Math.sin(y) * l, p.z + Math.cos(y) * l, w * .8); }; if (o.round?.c !== c && !test(s) && test(-s)) s = -s; o.round = { c, s }; return a + s * off;
+}
+/* one step: along whatever is touched, never through it */
+function step(o, nx, nz, w) {
+  const p = o.pos, tiny = o.free > 0; solidsAt(nx, nz, c => { if (tiny && c.r < 1) return; const ex = nx - c.x, ez = nz - c.z, q = Math.hypot(ex, ez), m = c.r + w; if (q < m && q > 1e-3) { nx = c.x + ex / q * m; nz = c.z + ez / q * m; } }); if (closed(nx, nz) && !closed(p.x, p.z)) { if (!closed(nx, p.z)) nz = p.z; else if (!closed(p.x, nz)) nx = p.x; else { nx = p.x; nz = p.z; } } const l = Math.hypot(nx - p.x, nz - p.z); p.x = nx; p.z = nz; return l;
+}
+/* no nearer for a while: look for the way once more, and if that is no help either, squeeze past the small things */
+function unjam(o, dt, w) {
+  o.free = Math.max(0, (o.free || 0) - dt); const e = o.path.at(-1); if (!e) { o.nav = null; return; } const l = Math.hypot(o.path[0][0] - o.pos.x, o.path[0][1] - o.pos.z), N = o.nav, n = o.path.length; if (!N || Math.hypot(N.e[0] - e[0], N.e[1] - e[1]) > 2 || n < N.n) { o.nav = { e: [...e], b: l, n, t: 0, k: N && Math.hypot(N.e[0] - e[0], N.e[1] - e[1]) <= 2 ? N.k : 0 }; return; } N.n = n; if (l < N.b - .1) { N.b = l; N.t = 0; return; } if ((N.t += dt) < 1.6) return; N.t = 0; N.b = 1e9; o.round = null; if (++N.k % 3 === 0) { o.path = []; o.nav = null; return; } if (N.k % 3 === 2) o.free = .8; const P = findPath(o.pos.x, o.pos.z, ...e); if (P?.length) o.path = P;
 }
 
 /* ===== Hero controller ===== */
