@@ -1,5 +1,9 @@
 # What's new
 
+## 0.46.2 | Dec 28 | The empty cloak, and the hidden label
+- Survival: a new leader is no longer invisible when somebody else takes over their old place. Kai looked like an empty cloak when his apprentice became the new fisherman.
+- Labels over people, animals, snares and places no longer slip behind the small map, the portraits or the buttons.
+
 ## 0.46.1 | Dec 28 | Whose child is it?
 - Survival: after Hero’s death, the children of Hero and Peng keep their father’s name. The game used to put the new leader’s name in his place, as if he had married Peng.
 - The hut of Hero and Peng is now the home of Peng, unless she and the new leader really marry.
