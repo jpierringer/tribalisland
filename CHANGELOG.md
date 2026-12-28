@@ -1,5 +1,10 @@
 # What's new
 
+## 0.43.3 | Dec 27 | A steady flint
+- The flint lies still while you knap. Scrolling used to turn it, so a light brush on a trackpad or mouse could push it out of line. To turn it on purpose, choose Move the flint.
+- The bench shakes less with each blow, and not at all while you aim.
+- Flint flakes now lie on the stone slab, under the flint and the hammer stone.
+
 ## 0.43.2 | Dec 27 | Bait numbers
 - The number on the lit bait button is easy to read now.
 
