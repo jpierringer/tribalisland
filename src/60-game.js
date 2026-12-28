@@ -108,12 +108,13 @@ class RTSCamera {
   pitch(d) { return lerp(.30, 1.0, Math.pow(sstep(2, 85, d), .55)); }
   pan(dx, dz) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw); this.tf.x += c * dx + s * dz; this.tf.z += -s * dx + c * dz; const B = this.base || { x: 0, z: 0, m: 215 }, X = this.tf.x - B.x, Z = this.tf.z - B.z, l = Math.hypot(X, Z), m = B.m; if (l > m) { this.tf.x = B.x + X * m / l; this.tf.z = B.z + Z * m / l; } this.follow = false; }
   zoom(k) { this.td = clamp(this.td * Math.exp(k), this.min, this.max); }
+  /* puts a camera where it would stand with these settings, never inside a hill */
+  aim(c, f, yaw, tilt, d) { const p = clamp(this.pitch(d) + tilt, .1, 1.45); c.position.set(f.x + Math.sin(yaw) * Math.cos(p) * d, f.y + Math.sin(p) * d, f.z + Math.cos(yaw) * Math.cos(p) * d); const g = Math.max(heightAt(c.position.x, c.position.z), 0) + .7; if (c.position.y < g) c.position.y = g; c.lookAt(f); }
   update(dt, target) {
     if (this.follow) this.tf.set(target.x, target.y, target.z); const k = 1 - Math.exp(-dt * (this.follow ? 9 : 11)), kz = 1 - Math.exp(-dt * (this.intro ? 1.5 : 7)); if (this.intro && Math.abs(this.d - this.td) < .8) this.intro = false;
     this.f.x += (this.tf.x - this.f.x) * k; this.f.z += (this.tf.z - this.f.z) * k; this.d += (this.td - this.d) * kz; this.yaw += (this.tyaw - this.yaw) * (1 - Math.exp(-dt * 10)); this.tilt += (this.ttilt - this.tilt) * (1 - Math.exp(-dt * 10));
-    const near = sstep(14, 4, this.d), gy = this.follow ? target.y : Math.max(heightAt(this.f.x, this.f.z), 0); this.f.y += (gy + lerp(.9, 1.15, near) - this.f.y) * (1 - Math.exp(-dt * 7));
-    const p = clamp(this.pitch(this.d) + this.tilt, .1, 1.45), c = this.cam; c.position.set(this.f.x + Math.sin(this.yaw) * Math.cos(p) * this.d, this.f.y + Math.sin(p) * this.d, this.f.z + Math.cos(this.yaw) * Math.cos(p) * this.d);
-    const g = Math.max(heightAt(c.position.x, c.position.z), 0) + .7; if (c.position.y < g) c.position.y = g; c.lookAt(this.f); c.near = clamp(this.d * .04, .12, 2); c.far = 2600; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
+    const near = sstep(14, 4, this.d), gy = this.gy != null ? this.gy : this.follow ? target.y : Math.max(heightAt(this.f.x, this.f.z), 0); this.f.y += (gy + lerp(.9, 1.15, near) - this.f.y) * (1 - Math.exp(-dt * 7));
+    const c = this.cam; this.aim(c, this.f, this.yaw, this.tilt, this.d); c.near = clamp(this.d * .04, .12, 2); c.far = 2600; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
   }
 }
 /* where a screen ray meets the island */

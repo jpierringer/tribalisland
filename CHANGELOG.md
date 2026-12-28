@@ -1,5 +1,10 @@
 # What's new
 
+## 0.44.3 | Dec 27 | Fights on a hillside
+- In a fight on a slope, the Night Stalker and the other animals stay on the ground. They used to float, and carried the rings off the top of the screen.
+- The view in a fight now finds a place that shows Hero, the animal and the whole ring, instead of looking into the hill. The rings can never leave the screen.
+- You can zoom in and out during a fight, by scrolling or with two fingers.
+
 ## 0.44.2 | Dec 27 | Truly one of the tribe
 - People who joined your tribe are now chosen like Peng and Kai: tap one and the ring, the camera and the buttons are theirs. Tap the ground to send them there, or a plant, stick or stone to have them bring it in.
 - You can play as them: walk, gather, fish with your own hands, craft and eat. If an animal goes for the one you are playing, you fight as them.
