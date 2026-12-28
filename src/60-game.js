@@ -65,11 +65,16 @@ class HeroController {
   constructor(hero, x, z) { this.h = hero; this.pos = V3(x, heightAt(x, z), z); this.yaw = .25; this.speed = 0; this.path = []; this.run = true; this.work = 0; this.sneak = false; this.carry = false; this.lock = false; this.throwT = -1; this.pose = null; this.poseT = -1; this.hp = 100; this.main = true; this.noRun = false; this.safe = 0; this.dodgeWait = 0; this.shove = V3(); this.depth = 0; this.tilt = V3(0, 1, 0); this.stuck = 0; hero.root.position.copy(this.pos); }
   goTo(x, z) { const p = findPath(this.pos.x, this.pos.z, x, z); this.path = p || []; this.stuck = 0; return this.path.length ? this.path[this.path.length - 1] : null; }
   stop() { this.path = []; }
+  /* walking, but no nearer: something stands on the spot itself, or right in the way. Close by is good enough; else squeeze past, and in the end give up */
+  closer(dt) {
+    const q = this.path[0], N = this.goal1; if (!q) { this.goal1 = null; return; } const l = Math.hypot(q[0] - this.pos.x, q[1] - this.pos.z); if (!N || Math.hypot(N.x - q[0], N.z - q[1]) > .4) { this.goal1 = { x: q[0], z: q[1], l, t: 0, k: 0 }; return; } if (l < N.l - .06) { N.l = l; N.t = 0; return; } N.t += dt;
+    if (this.path.length === 1 && l < 1 && N.t > .7) { this.path = []; this.arrived = true; this.goal1 = null; } else if (N.t > 2.4) { N.t = 0; N.l = 1e9; if (++N.k > 2) { this.path = []; this.arrived = true; this.goal1 = null; } else this.free = .8; }
+  }
   /* leap to one side; nothing can hit him mid-air */
   dodge(dx, dz) { if (this.poseT >= 0 || this.dodgeWait > 0 || this.carry || this.lock && this.throwT < 0) return false; const l = Math.hypot(dx, dz) || 1; this.throwT = -1; this.stop(); this.pose = 'dodge'; this.poseT = 0; this.poseDur = .62; this.shove.set(dx / l * 5.6, 0, dz / l * 5.6); this.yaw = Math.atan2(dx, dz); this.lock = true; this.safe = .62; this.dodgeWait = 1.15; return true; }
   hurt(n, dx, dz) { if (this.safe > 0) return false; this.hp = Math.max(0, this.hp - n); const l = Math.hypot(dx, dz) || 1; this.stop(); this.throwT = -1; this.work = 0; this.sneak = false; this.pose = 'knock'; this.poseT = 0; this.poseDur = 2.0; this.shove.set(dx / l * 4.2, 0, dz / l * 4.2); this.yaw = Math.atan2(-dx, -dz); this.lock = true; this.safe = 3.4; return true; }
   update(dt, wish, runKey) {
-    if (this.fallen) { /* lies where he fell */ this.path = []; this.speed = 0; this.pose = 'knock'; this.poseT = Math.min(.40, Math.max(0, this.poseT) + dt / 1.6); const r = this.h.root; this.pos.y = heightAt(this.pos.x, this.pos.z); r.position.copy(this.pos); r.rotation.set(0, this.yaw, 0); this.h.animate(dt, 0, this); r.updateMatrixWorld(true); return; }
+    if (this.fallen) { /* lies where he fell */ this.path = []; this.speed = 0; this.pose = 'knock'; this.poseT = Math.min(.40, Math.max(0, this.poseT) + dt / 1.6); const r = this.h.root; this.pos.y = this.deck ?? heightAt(this.pos.x, this.pos.z); r.position.copy(this.pos); r.rotation.set(0, this.yaw, 0); this.h.animate(dt, 0, this); r.updateMatrixWorld(true); return; }
     this.safe = Math.max(0, this.safe - dt); this.dodgeWait = Math.max(0, this.dodgeWait - dt);
     if (this.poseT >= 0) { // scripted leap or fall: slide along with it
       this.poseT += dt / this.poseDur; /* knocked out: he stays down until somebody has brought him home */ if (this.hp <= 0 && this.pose === 'knock') this.poseT = Math.min(this.poseT, .42); const k = this.pose === 'dodge' ? sstep(1, .55, this.poseT) : sstep(.32, .05, this.poseT), sx = this.pos.x + this.shove.x * k * dt, sz = this.pos.z + this.shove.z * k * dt; if (walkable(sx, sz)) { this.pos.x = sx; this.pos.z = sz; }
@@ -78,7 +83,7 @@ class HeroController {
     if (this.lock) { this.path = []; wish.set(0, 0); }
     let dx = 0, dz = 0, want = 0; const fast = (runKey ? !this.run : this.run) && !this.noRun && !this.led;
     if (wish.lengthSq() > .01) { this.path = []; dx = wish.x; dz = wish.y; want = 1; }
-    else if (this.path.length) { let [tx, tz] = this.path[0]; dx = tx - this.pos.x; dz = tz - this.pos.z; let l = Math.hypot(dx, dz); if (l < (this.path.length > 1 ? .7 : .14)) { this.path.shift(); if (!this.path.length) this.arrived = true; } want = this.path.length > 1 ? 1 : clamp(l / .8, .35, 1); }
+    else if (this.path.length) { let [tx, tz] = this.path[0]; dx = tx - this.pos.x; dz = tz - this.pos.z; let l = Math.hypot(dx, dz); if (l < (this.path.length > 1 ? .7 : .14)) { this.path.shift(); if (!this.path.length) this.arrived = true; } want = this.path.length > 1 ? 1 : clamp(l / .8, .35, 1); this.closer(dt); }
     let top = this.sneak ? (runKey ? 1.5 : 1.12) : this.mount ? (fast ? 9.4 : 3.6) : fast ? 4.7 : this.led ? 1.5 : 1.75; if (this.carry) top = Math.min(top, 2.1); const wd = Math.max(0, this.depth); top *= 1 - .62 * sstep(.12, .8, wd); const L = Math.hypot(dx, dz);
     if (want && L > 1e-4) {
       dx /= L; dz /= L; const ty = Math.atan2(dx, dz); let d = ((ty - this.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; const tr = (fast ? 7.5 : 6) * dt; this.lean = clamp(d, -1, 1); this.yaw += clamp(d * Math.min(1, dt * 11), -tr, tr); want *= Math.max(.25, Math.cos(clamp(d, -1.5, 1.5)));

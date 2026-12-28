@@ -45,7 +45,7 @@ class Family {
   get ripe() { return this.hoping && (this.hope ? this.day.h > this.hope : this.own.length > 0 || this.day.h - this.wed > FIRST); }
   /* her belly grows a little every few hours */
   show(k) { k = Math.round(k * 24) / 24; if (k === this.big) return; this.big = k; expect(this.tribe.u.h, k); }
-  add(d) { const k = { fed: 80, wait: Math.random() * 4, help: 0, ...d }; k.born = d.born; this.kids.push(k); return k; }
+  add(d) { const k = { fed: 80, wait: Math.random() * 4, help: 0, ...d }; k.born = Math.round(d.born * 100) / 100; /* it is part of who they are, also after the game was closed */ this.kids.push(k); return k; }
   async body(k) { // a child has the frame of a grown-up, made small, with a bigger head
     k.making = true; const from = this.models.boy, h = await createHero('hero-asset', { from }), w = new THREE.SkinnedMesh(from.parts.skin.geometry, smockMat(k.girl)); w.receiveShadow = true; w.frustumCulled = false; h.root.add(w); w.bind(h.parts.skin.skeleton, h.parts.skin.bindMatrix); h.parts.smock = w; if (!this.kids.includes(k)) return; const base = h.animate; h.animate = (dt, v, o) => base(dt, v / k.s, o); h.spear?.mesh.removeFromParent(); this.scene.add(h.root); Object.values(h.parts).forEach(m => m.renderOrder = 2); const p = this.door(); k.u = new HeroController(h, p[0], p[1]); k.u.main = false; k.u.run = false; k.h = h; k.making = false; this.grow(k);
   }

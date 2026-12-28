@@ -64,7 +64,7 @@ class Screen {
   /* is this the one who is chosen now? */
   on(m) { const M = this.man(); return M ? m.kid === M : !m.kid && m.u === this.sel(); }
   choose(m) { if (m.u && this.on(m)) { this.center(); return; } const S = this.slots(); if (!S.includes(m)) { this.third = m.id; this.store.set('slot3', m.id); } if (m.kid) this.visit(m.kid); else this.pick(m.u); this.dir(false); this.update(); }
-  dir(v) { $('tribe').hidden = !v; $('btnTribe').setAttribute('aria-expanded', v); if (v) { this.closeCards(); this.tray(false); this.list(); } }
+  dir(v) { $('tribe').hidden = !v; $('btnTribe').setAttribute('aria-expanded', v); if (v) { this.closeCards(); this.tray(false); this.stow(); this.list(); } }
   list() { $('skills').innerHTML = this.skills?.() || ''; const L = this.folk(), key = L.map(m => m.id + m.name + (m.face || '').length + this.on(m)).join(); if (key !== this.lkey) { this.lkey = key; $('members').replaceChildren(...L.map(m => { const b = document.createElement('button'), n = document.createElement('span'), a = document.createElement('b'), s = document.createElement('small'); b.append(this.face(m), n); n.append(a, s); a.textContent = m.name; b.setAttribute('aria-pressed', this.on(m)); b.onclick = () => { const q = this.who(m.id); if (q) this.choose(q); this.dir(false); }; return b; })); } [...$('members').children].forEach((b, i) => { const s = b.querySelector('small'); if (L[i] && s.textContent !== L[i].state) s.textContent = L[i].state; }); }
   face(m) { if (m.face) { const i = new Image(); i.alt = ''; i.src = m.face; return i; } const e = document.createElement('i'); e.className = 'noface'; e.textContent = m.name[0]; return e; }
   /* ---- actions ---- */
@@ -73,7 +73,7 @@ class Screen {
   can(k) { return k === 'run' || k === 'sneak' && !!this.canSneak() || !$(ACTION[k][0]).hidden; }
   label(k) { const b = $(ACTION[k][0]), l = b.querySelector('.lab') || b.querySelector('span'); return k === 'camp' ? 'Go to camp' : l.textContent; }
   run(k) { if (!this.can(k)) { this.say(ACTION[k][1]); return; } this.tray(false); $(ACTION[k][0]).click(); this.update(); }
-  tray(v) { if (!v) this.edit = false; $('tray').hidden = !v; $('qmore').setAttribute('aria-expanded', !!v); if (v) { this.closeCards(); this.dir(false); this.tkey = ''; this.fill(); } }
+  tray(v) { if (!v) this.edit = false; $('tray').hidden = !v; $('qmore').setAttribute('aria-expanded', !!v); if (v) { this.closeCards(); this.dir(false); this.stow(); this.tkey = ''; this.fill(); } }
   icon(k) { const s = $(ACTION[k][0]).querySelectorAll('svg'), i = k === 'weapon' ? { spear: 0, knife: 1, axe: 2 }[$('btnWeapon').dataset.w] || 0 : 0; const c = s[i].cloneNode(true); c.removeAttribute('class'); return c; }
   dress(b, k) { const ok = this.can(k), l = this.label(k), p = $(ACTION[k][0]).getAttribute('aria-pressed') === 'true' && k !== 'run', key = k + (k === 'weapon' ? $('btnWeapon').dataset.w : ''); if (b.dataset.k !== key) { b.dataset.k = key; b.querySelector('svg')?.remove(); b.prepend(this.icon(k)); } if (b.getAttribute('aria-label') !== l) b.setAttribute('aria-label', l); b.dataset.off = !ok; b.setAttribute('aria-pressed', p); return l; }
   /* somebody who joined: the same places on the screen, with their own work */

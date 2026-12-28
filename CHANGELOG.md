@@ -1,5 +1,19 @@
 # What's new
 
+## 0.46.4 | Dec 28 | A big round of bug hunting
+
+- One failing part no longer freezes the whole game: the rest goes on.
+- When somebody dies at sea, the raft drifts home. It used to stay out there with nobody on it.
+- A new leader chosen from the raft no longer ends up at the bottom of the sea.
+- When somebody dies on the way to the sailboat, the trip is called off instead of leaving with a ghost.
+- If Nalu dies on another island, the others can still sail home. An empty boat comes home by itself.
+- People who are away on a trip can also be chosen as the new leader.
+- Nobody walks on the spot any more when something stands where they want to go.
+- When danger comes, open panels fold away, so Dodge, Strike and Help are always free.
+- On a phone, only one panel is open at a time, and the inventory no longer opens by itself.
+- The question who leads closes other open windows first.
+- Children keep their place in the favorites after a reload.
+
 ## 0.46.3 | Dec 28 | A dry boat, and no more frozen game
 - The game no longer freezes on the Isle of Faces when Vei, the guard there, has already joined your tribe or died. Whoever is still there takes over: somebody else stands guard, speaks for the Keepers, helps with the fallen stone and makes the alliance.
 - The sea no longer shows inside the sailboat. You see the wood of the hull instead.
