@@ -1,5 +1,9 @@
 # What's new
 
+## 0.45.0 | Dec 27 | Everyone to sea
+- Any grown member of the tribe can take the raft out to sea: Hero, Peng, Kai, Nalu, and the people who joined. Tap the raft and choose who goes.
+- Up to four people who joined can come along on the sailboat. Tap their faces on the chart. On other islands they follow Hero, and you can play as them.
+
 ## 0.44.3 | Dec 27 | Fights on a hillside
 - In a fight on a slope, the Night Stalker and the other animals stay on the ground. They used to float, and carried the rings off the top of the screen.
 - The view in a fight now finds a place that shows Hero, the animal and the whole ring, instead of looking into the hill. The rings can never leave the screen.

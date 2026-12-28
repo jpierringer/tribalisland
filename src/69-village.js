@@ -9,7 +9,7 @@ const BUILD = {
   wall: { name: 'Memory wall', need: { stone: 10, clay: 4, stick: 3 }, r: 2.5, time: 20, note: 'A rock face for paintings: great catches, hunters, the family, and those who are gone.' },
   forge: { name: 'Forge', need: { stone: 12, clay: 8, stick: 6 }, r: 2.3, time: 24, note: 'A furnace, an anvil and bellows. Melts ore into iron, and turns iron into tools.' },
   sundial: { name: 'Sundial', need: { stick: 1, stone: 2, flint: 1 }, r: 2.3, time: 9, note: 'A straight stick and a row of stones. Its shadow tells the hour.' },
-  raft: { name: 'Raft', need: { stick: 16, reed: 10, rope: 2 }, r: 2, time: 22, note: 'Hero ties it together on the beach. Kai takes it out to sea for tuna and grouper.' },
+  raft: { name: 'Raft', need: { stick: 16, reed: 10, rope: 2 }, r: 2, time: 22, note: 'Hero ties it together on the beach. Anybody grown up can take it out to sea for tuna and grouper.' },
 };
 /* Pigs keep nature's proportions: a sow carries for 115 days, nurses for about seven weeks, and a piglet is grown at six months.
    Even at twelve minutes of real time a day that would be 23 hours for a litter, so for them one day on the island counts as three months. PIGMONTH = 90 days of theirs in one of ours; 1 is true to life */
