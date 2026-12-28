@@ -1,5 +1,10 @@
 # What's new
 
+## 0.46.0 | Dec 28 | The leader’s family
+- Survival: when Hero or Peng has died, whoever leads the tribe can marry again. Pick the leader, press “Find a partner”, and choose somebody grown up who is free and not of the same family.
+- Their children carry on the leader’s family. When a leader dies, a grown child of the family is first in line to lead.
+- If the new leader already has a wife or husband in the tribe, they stay together. A child that was on the way is still born.
+
 ## 0.45.0 | Dec 27 | Everyone to sea
 - Any grown member of the tribe can take the raft out to sea: Hero, Peng, Kai, Nalu, and the people who joined. Tap the raft and choose who goes.
 - Up to four people who joined can come along on the sailboat. Tap their faces on the chart. On other islands they follow Hero, and you can play as them.

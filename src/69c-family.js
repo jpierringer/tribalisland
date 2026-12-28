@@ -20,11 +20,11 @@ class Family {
   get people() { return this.village.members().length + this.kids.length + (this.settlers?.count || 0); }
   /* how big the tribe is: everyone old enough to do their part. Children and animals don't count */
   get grown() { return this.village.members().length + this.kids.filter(k => this.age(k) >= GROWN).length + (this.settlers?.list.filter(m => this.settlers.works(m)).length || 0); }
-  get room() { return this.huts.length * HOMEROOM - this.people - (this.due ? 1 : 0) - (this.settlers?.due || 0); }
+  get room() { return this.huts.length * HOMEROOM - this.people - (this.due ? 1 : 0) - (this.settlers?.due || 0) - (this.settlers?.surv?.on && this.settlers.surv.s.unborn ? 1 : 0); }
   get home() { return this.village.sites[this.homeId]; }
   age(k) { return Math.max(0, (this.day.h - k.born) / YEAR); }
-  save() { return { wed: this.wed, home: this.homeId, hope: this.hope, pause: this.pause, term: 3, due: +this.due.toFixed(2), kids: this.kids.map(k => [k.name, k.girl ? 1 : 0, +k.born.toFixed(2), +k.fed.toFixed(0), k.of || 0]) }; }
-  load(d) { if (!d) return; this.wed = d.wed || 0; this.homeId = d.home; this.hope = d.hope || 0; this.due = d.due || 0; this.pause = d.pause || 0; this.old = !d.term; for (const [name, g, born, fed, of] of d.kids || []) this.add({ name, girl: !!g, born, fed, of }); }
+  save() { return { wed: this.wed, home: this.homeId, hope: this.hope, pause: this.pause, term: 3, due: +this.due.toFixed(2), kids: this.kids.map(k => [k.name, k.girl ? 1 : 0, +k.born.toFixed(2), +k.fed.toFixed(0), k.of || 0, k.line || 0]) }; }
+  load(d) { if (!d) return; this.wed = d.wed || 0; this.homeId = d.home; this.hope = d.hope || 0; this.due = d.due || 0; this.pause = d.pause || 0; this.old = !d.term; for (const [name, g, born, fed, of, line] of d.kids || []) this.add({ name, girl: !!g, born, fed, of: of || undefined, line: line || undefined }); }
   reset() { for (const k of this.kids) k.h && this.scene.remove(k.h.root); this.kids = []; this.wed = this.hope = this.due = this.pause = 0; this.show(0); this.homeId = this.open = this.scene2 = null; this.baby.visible = false; this.tribe.line = ''; }
   /* ---- the question ---- */
   get canAsk() { return !this.over?.() && this.tribe.joined && !this.wed && !this.scene2 && this.village.done('hut') && !this.hero.lock && !this.hero.carry && !this.tribe.u.carry && !this.hunt.threat && !this.hunt.blocksFire && this.tribe.dist < 25 && !this.busy(); }
