@@ -22,7 +22,10 @@ class Hunt {
   arm(k) { this.tools.armed = k; this.approach = false; if (this.where === 'hand') this.spear('back'); if (k === 'spear' && this.hero.sneak && this.where === 'back') this.spear('hand'); this.dirty = true; }
   /* everything out there that can fight back */
   get beasts() { return [this.boar, this.sow, ...(this.stalker ? [this.stalker] : []), ...(this.claws?.L || [])]; }
-  called(b) { return b.called || b === this.stalker ? 'Night Stalker' : b === this.sow ? 'sow' : 'boar'; }
+  called(b) { return b.called ? b.called : b === this.stalker ? 'Night Stalker' : b === this.sow ? 'sow' : 'boar'; }
+  /* for the start of a label, and in the middle of a sentence */
+  title(b) { const n = this.called(b); return n[0].toUpperCase() + n.slice(1); }
+  some(b) { return (b === this.stalker ? 'the ' : 'a ') + this.called(b); }
   game(r) { let b = null; for (const a of this.beasts) if (a.root.visible && !a.dead && !a.afar) { const d = this.far(a); if (d < r && (!b || d < b[0])) b = [d, a]; } return b?.[1]; }
   get foe() { return this.threat || (this.melee && this.game(2.6)) || null; }
   get full() { return this.hero.carry && this.state !== 'carry'; }
@@ -88,8 +91,9 @@ class Hunt {
     if (!this.free || !['done', 'track'].includes(this.state) || this.hero.carry) return; const W = this.boar, S = this.sow, gone = b => !b.root.visible || (b.dead && this.state === 'done');
     if (gone(W) && (this.wt = (this.wt ?? 12) - dt) < 0) { this.wt = 80; const q = this.prey, st = this.state, seen = this.seen, w = this.where, ap = this.approach; this.start(true); this.approach = ap; if (st === 'done') { this.state = 'done'; } else { this.prey = this.tg = q; this.seen = seen; } this.where = w; this.dirty = true; this.say('A boar has come to feed on the island'); }
     if (gone(S) && !this.kids.some(k => k.root.visible) && (this.ft = (this.ft ?? 30) - dt) < 0) { this.ft = 220; if (S.dead) this.clearSpit(); S.limp = S.spit = false; this.family(); this.dirty = true; }
-    // he has lost interest in it, or it in him
-    if (this.state === 'track' && !this.approach && this.where !== 'air' && this.hero.throwT < 0) { this.lost = this.dist > 48 ? (this.lost || 0) + dt : 0; if (this.lost > 10) { this.lost = 0; this.state = 'done'; this.dirty = true; } }
+    // he has lost interest in it, or it in him, or it is gone
+    const B0 = this.prey;
+    if (this.state === 'track' && !this.approach && this.where !== 'air' && this.hero.throwT < 0) { this.lost = this.dist > 48 || !B0.root.visible ? (this.lost || 0) + dt * (B0.root.visible ? 1 : 9) : 0; if (this.lost > 10) { this.lost = 0; this.state = 'done'; this.dirty = true; } }
   }
   start(quiet) {
     const c = this.camp.home, r = Math.random; let best = null; for (let i = 0; i < 500; i++) { const a = r() * 6.28, d = 46 + r() * 34, x = c[0] + Math.cos(a) * d, z = c[1] + Math.sin(a) * d; if (!boarGround(x, z) || this.camp.within({ x, z }, 34) || slopeAt(x, z) > .28 || nearestOn(CREEK, x, z).d < 9) continue; let near = 0; for (const q of COLLIDERS) { const e = Math.hypot(q.x - x, q.z - z); if (e < 2.6) near += 3; else if (e < 11) near++; } const f = fbm(x * .017, z * .017, 3, 70), s = -Math.abs(near - 4) - Math.abs(f) * 12 - (Math.hypot(x - this.hero.pos.x, z - this.hero.pos.z) < 32 ? 9 : 0); if (!best || s > best[0]) { const p = findPath(c[0] + 2, c[1] + 2, x, z); if (p && p.length && Math.hypot(p[p.length - 1][0] - x, p[p.length - 1][1] - z) < 2) best = [s, x, z]; } }

@@ -1,5 +1,12 @@
 # What's new
 
+## 0.46.5 | Dec 28 | The right name for the beast
+
+- The label over the Night Stalker says Night Stalker. It used to say Boar.
+- When something comes after you while you hunt, the label points at that, and not at your prey.
+- Ripclaws are called ripclaws, in messages and when somebody dies.
+- The label goes away when the beast is gone.
+
 ## 0.46.4 | Dec 28 | A big round of bug hunting
 
 - One failing part no longer freezes the whole game: the rest goes on.
