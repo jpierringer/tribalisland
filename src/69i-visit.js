@@ -97,7 +97,7 @@ class Visit {
     this.boatAt(1); if (this.ph === 'walk') { this.wt += dt; const [x, z] = this.P.stand, d = Math.hypot(H.pos.x - x, H.pos.z - z); if (d < 1.8 || this.wt > 70) this.cast(); else if (this.steering()) { this.ph = 'stay'; this.changed?.(); } else if (!H.path.length && H.speed < .1) H.goTo(x, z); }
   }
   /* ---- everybody, as numbers ---- */
-  pack() { const s = JSON.parse(this.save()); delete s.stuff.other; delete s.stuff.glory; const T = s.stuff.tools || {}; for (const k of ['wall', 'hearth']) delete T[k]; return s; }
+  pack() { const s = JSON.parse(this.save()); delete s.stuff.glory; const T = s.stuff.tools || {}; for (const k of ['wall', 'hearth']) delete T[k]; return s; }
   one(id, u) { const p = u.poseT >= 0 ? Math.round(u.poseT * 100) : -1, th = u.throwT >= 0; return [id, Math.round(u.pos.x * 100), Math.round(u.pos.z * 100), Math.round(wrapA(u.yaw) * 100), Math.round(u.speed * 10), th ? 2 : Math.max(0, VPOSE.indexOf(u.pose)), th ? Math.round(u.throwT * 100) : p, Math.round((u.poseDur || 1) * 10), (u.sneak ? 1 : 0) | (u.carry ? 2 : 0) | (u.work ? 4 : 0) | (th ? 8 : 0), u.deck == null ? null : Math.round(u.deck * 100)]; }
   mine() { const o = { me: this.one('v', this.hero) }; if (this.boat?.visible && this.ph !== 'stay') o.b = [this.boat.position.x, this.boat.position.z, this.boat.rotation.y].map(v => +v.toFixed(2)); return this.mate.mine(o); }
   all() {

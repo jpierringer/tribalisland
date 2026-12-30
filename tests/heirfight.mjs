@@ -19,7 +19,7 @@ await p.evaluate(()=>{document.getElementById('survdlg').close();for(const [i] o
 await R('story before',()=>{__game.stock.pearl=7;return[__game.glory.points,__game.day.n]});
 await tp('#btnSettings');await tp('#btnSurv');await pic('sv-open');
 const simS=await p.evaluate(()=>sim.toString());const load=async f=>{await p.evaluate(()=>document.body.classList.remove('ready'));await f();await p.waitForTimeout(1500);await p.waitForFunction('document.body.classList.contains("ready")',null,{timeout:120000});await p.evaluate(S=>{window.sim=eval('('+S+')');__game.setQuality('low');sim(20)},simS)};
-await load(()=>p.evaluate(()=>[...document.querySelectorAll('#svbody button')].find(b=>b.textContent=='Begin survival').click()));
+await load(()=>p.evaluate(()=>document.querySelector('[aria-label="New game, Survival, slot 1"]').click()));
 await R('survival',()=>{const g=__game;return{on:g.surv.on,day:g.day.h,stock:g.stock,peng:g.tribe.state,kai:g.kai.state,goal:document.getElementById('goal')?.innerText,q:g.quests?.().map(q=>q.id)}});await pic('sv-start');
 await R('Kai comes',()=>{const g=__game;let n=0;while(!g.kai.joined&&n<60){sim(200);if(g.kai.state==='waiting')g.kai.greet?.();g.hero.fed=g.tribe.u.fed=90;g.hero.wet=g.tribe.u.wet=90;n++}return[g.kai.state,n]});
 p.on('console',m=>m.type()=='error'&&console.log('ERR',m.text().slice(0,900)));await p.evaluate(()=>{const e=console.error;console.error=(...a)=>e(...a.map(x=>x?.stack||x))});

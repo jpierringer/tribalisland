@@ -1,5 +1,14 @@
 # What's new
 
+## 0.47.0 | Dec 30 | Three slots for each kind of game
+
+- Saved games, in the settings: three slots for campaigns and three for survival. One never overwrites the other.
+- Every save says whether it is a campaign or survival, with its slot, its day and how many are in the tribe.
+- The game you play saves by itself in its own slot. "Save a copy here" keeps a moment you can go back to.
+- Your games from before are still here: each moved into slot 1 of its kind.
+- An earlier save that you bring back goes into a free slot. It used to replace the game you were playing.
+- With an account, games from two devices are put side by side. You no longer have to choose one of them.
+
 ## 0.46.5 | Dec 28 | The right name for the beast
 
 - The label over the Night Stalker says Night Stalker. It used to say Boar.

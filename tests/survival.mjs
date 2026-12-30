@@ -19,7 +19,7 @@ await p.evaluate(()=>{document.getElementById('survdlg').close();for(const [i] o
 await R('story before',()=>{__game.stock.pearl=7;return[__game.glory.points,__game.day.n]});
 await tp('#btnSettings');await tp('#btnSurv');await pic('sv-open');
 const simS=await p.evaluate(()=>sim.toString());const load=async f=>{await p.evaluate(()=>document.body.classList.remove('ready'));await f();await p.waitForTimeout(1500);await p.waitForFunction('document.body.classList.contains("ready")',null,{timeout:120000});await p.evaluate(S=>{window.sim=eval('('+S+')');__game.setQuality('low');sim(20)},simS)};
-await load(()=>p.evaluate(()=>[...document.querySelectorAll('#svbody button')].find(b=>b.textContent=='Begin survival').click()));
+await load(()=>p.evaluate(()=>document.querySelector('[aria-label="New game, Survival, slot 1"]').click()));
 await R('survival',()=>{const g=__game;return{on:g.surv.on,day:g.day.h,stock:g.stock,peng:g.tribe.state,kai:g.kai.state,goal:document.getElementById('goal')?.innerText,q:g.quests?.().map(q=>q.id)}});await pic('sv-start');
 await R('Kai comes',()=>{const g=__game;let n=0;while(!g.kai.joined&&n<60){sim(200);if(g.kai.state==='waiting')g.kai.greet?.();g.hero.fed=g.tribe.u.fed=90;g.hero.wet=g.tribe.u.wet=90;n++}return[g.kai.state,n]});
 await R('Peng starves',()=>{const g=__game,u=g.tribe.u;for(const k in g.stock)if(k!='stick')delete g.stock[k];g.hero.pos.set(23,g.hero.pos.y,-40);u.pos.set(25,u.pos.y,-41);u.fed=0;u.hp=2;for(let i=0;i<200&&!u.fallen;i++){g.hero.fed=g.hero.wet=90;sim(10)}sim(50);return[u.fallen,u.hp,g.surv.falls.map(f=>[f.name,f.cause])]});await p.evaluate(()=>{const g=__game;g.rts.follow=false;g.rts.tf.set(g.tribe.u.pos.x,0,g.tribe.u.pos.z);g.rts.td=9;sim(40)});await pic('sv-dead');
@@ -40,6 +40,6 @@ await p.evaluate(()=>document.querySelector('#heir .heirs button').click());awai
 await R('new leader',()=>{const g=__game;sim(60);return[g.hero.fallen,g.hero.hp,g.kai.state,g.tools.heir,g.tools.fallen.map(f=>f.name),g.tools.graves]});await p.evaluate(()=>{const g=__game;g.rts.follow=false;g.rts.tf.set(g.hero.pos.x,0,g.hero.pos.z);g.rts.td=6;sim(40)});await pic('sv-leader');
 await load(()=>p.evaluate(()=>location.reload()));await R('after a reload',()=>{const g=__game;return[g.surv.on,g.tools.heir,g.tribe.state,g.kai.state,g.surv.guises.length,g.tools.fallen.length]});await pic('sv-reload');
 await R('end',()=>{const g=__game;g.surv.die(g.hero);for(let i=0;i<12;i++)sim(10);return document.getElementById('heir').innerText});await pic('sv-end');
-await load(()=>p.evaluate(()=>[...document.querySelectorAll('#heir button')].find(b=>/story/.test(b.textContent)).click()));
+await load(()=>p.evaluate(()=>[...document.querySelectorAll('#heir button')].find(b=>/campaign/.test(b.textContent)).click()));
 await R('story again',()=>{const g=__game;return[g.surv.on,g.stock.pearl,g.tribe.state,g.tribe.name,g.glory.points,g.glory.v.best]});
 await b.close();
